@@ -21,10 +21,14 @@ export type DeputyDeanQuery =
   | (DisciplineRoute & { view: DeputyDeanView.Sheet; monitoringId: number })
   | { view: DeputyDeanView.Summary; departmentId?: number };
 
+interface GroupReference {
+  id: number;
+  name: string;
+}
+
 export interface DeputyDeanGroup {
-  groupId: number;
   course: number;
-  group: string;
+  group: GroupReference;
   curator: string;
   department: string;
 }
@@ -33,8 +37,7 @@ export interface DeputyDeanAgreement {
   studentId: number;
   fullName: string;
   status: string;
-  groupId: number;
-  group: string;
+  group: GroupReference;
   department: string;
   hasAgreement: boolean;
   acceptedAt: string | null;

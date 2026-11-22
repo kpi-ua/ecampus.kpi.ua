@@ -12,7 +12,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { TableExpandButton } from '@/components/ui/table-expand-button';
 import { Show } from '@/components/utils/show';
 import { useServerErrorToast } from '@/hooks/use-server-error-toast';
-import { useTableSort } from '@/hooks/use-table-sort';
 import { Link } from '@/i18n/routing';
 import { formatDate } from '@/lib/utils';
 
@@ -30,8 +29,6 @@ export const DeputyDeanGroupsTable = ({ groups }: Props) => {
   const [studentsByGroup, setStudentsByGroup] = useState<Record<number, DeputyDeanAgreement[]>>({});
   const studentsMutation = useMutation({ mutationFn: getDeputyDeanAgreements });
   const { errorToast } = useServerErrorToast();
-
-  const { sortedRows, sortHandlers } = useTableSort(groups, undefined, ['course', 'group', 'curator', 'department']);
 
   const toggleGroup = async (groupId: number) => {
     if (expandedGroupId === groupId) {
@@ -63,43 +60,35 @@ export const DeputyDeanGroupsTable = ({ groups }: Props) => {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead sortHandlers={sortHandlers} sortHeader="course">
-                  {t('columns.course')}
-                </TableHead>
-                <TableHead sortHandlers={sortHandlers} sortHeader="group">
-                  {t('columns.group')}
-                </TableHead>
-                <TableHead sortHandlers={sortHandlers} sortHeader="department">
-                  {t('columns.department')}
-                </TableHead>
-                <TableHead sortHandlers={sortHandlers} sortHeader="curator">
-                  {t('columns.curator')}
-                </TableHead>
+                <TableHead>{t('columns.course')}</TableHead>
+                <TableHead>{t('columns.group')}</TableHead>
+                <TableHead>{t('columns.department')}</TableHead>
+                <TableHead>{t('columns.curator')}</TableHead>
                 <TableHead className="w-12">
                   <span className="sr-only">{t('actions')}</span>
                 </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {sortedRows.map((row) => (
-                <Fragment key={row.groupId}>
-                  <TableRow key={row.groupId}>
+              {groups.map((row) => (
+                <Fragment key={row.group.id}>
+                  <TableRow>
                     <TableCell className="whitespace-pre-wrap">{row.course}</TableCell>
-                    <TableCell className="whitespace-pre-wrap">{row.group}</TableCell>
+                    <TableCell className="whitespace-pre-wrap">{row.group.name}</TableCell>
                     <TableCell className="whitespace-pre-wrap">{row.department}</TableCell>
                     <TableCell className="whitespace-pre-wrap">{row.curator}</TableCell>
                     <TableCell>
                       <TableExpandButton
-                        expanded={expandedGroupId === row.groupId}
-                        onToggle={() => void toggleGroup(row.groupId)}
+                        expanded={expandedGroupId === row.group.id}
+                        onToggle={() => void toggleGroup(row.group.id)}
                       />
                     </TableCell>
                   </TableRow>
-                  <Show when={expandedGroupId === row.groupId}>
-                    <TableRow key={`${row.groupId}-agreements`}>
+                  <Show when={expandedGroupId === row.group.id}>
+                    <TableRow>
                       <TableCell colSpan={5} className="bg-neutral-50 p-4">
                         <Show
-                          when={!(studentsMutation.isPending && studentsMutation.variables === row.groupId)}
+                          when={!(studentsMutation.isPending && studentsMutation.variables === row.group.id)}
                           fallback={<Paragraph>{t('loading')}</Paragraph>}
                         >
                           <div className="overflow-x-auto rounded-md border bg-white">
@@ -112,13 +101,13 @@ export const DeputyDeanGroupsTable = ({ groups }: Props) => {
                                 </TableRow>
                               </TableHeader>
                               <TableBody>
-                                {(studentsByGroup[row.groupId] ?? []).map((student) => (
+                                {(studentsByGroup[row.group.id] ?? []).map((student) => (
                                   <TableRow key={student.studentId}>
                                     <TableCell className="whitespace-pre-wrap">
                                       <Link
                                         href={getDeputyDeanReportPath({
                                           view: DeputyDeanView.Results,
-                                          groupId: student.groupId,
+                                          groupId: student.group.id,
                                           studentId: student.studentId,
                                         })}
                                         className="underline"
@@ -140,7 +129,7 @@ export const DeputyDeanGroupsTable = ({ groups }: Props) => {
                                 ))}
                               </TableBody>
                             </Table>
-                            <Show when={(studentsByGroup[row.groupId] ?? []).length === 0}>
+                            <Show when={(studentsByGroup[row.group.id] ?? []).length === 0}>
                               <Paragraph className="py-6 text-center text-sm text-muted-foreground">
                                 {t('empty')}
                               </Paragraph>
