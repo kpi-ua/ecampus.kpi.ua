@@ -76,16 +76,6 @@ const nextConfig = {
         destination: '/:locale/module/dean/:path+',
         permanent: false,
       },
-      {
-        source: '/:locale(uk|en)/module/dean',
-        destination: '/:locale/module/dean/employees',
-        permanent: false,
-      },
-      {
-        source: '/module/dean',
-        destination: '/module/dean/employees',
-        permanent: false,
-      },
     ];
   },
   output: 'standalone',
