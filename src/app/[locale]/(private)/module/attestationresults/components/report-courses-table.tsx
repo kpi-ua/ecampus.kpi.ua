@@ -41,8 +41,11 @@ export const ReportCoursesTable = ({ groups, query }: Props) => {
     }),
   );
   return (
-    <Show when={rows.length > 0} fallback={<Paragraph>{t('empty')}</Paragraph>}>
-      <Table>
+    <Show
+      when={rows.length > 0}
+      fallback={<Paragraph className="my-0 py-8 text-center text-sm text-muted-foreground">{t('empty')}</Paragraph>}
+    >
+      <Table className="min-w-[760px] [&_th]:h-10">
         <TableHeader>
           <TableRow>
             {columns.map(({ key, label }) => (

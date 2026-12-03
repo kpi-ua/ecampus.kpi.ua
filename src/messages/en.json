@@ -1538,15 +1538,17 @@
       "all-courses": "All courses",
       "attestationId": "Attestation",
       "course": "Course",
+      "course-filter-all": "All",
       "curator": "Curator",
       "departmentId": "Department",
       "details": "Study group details",
       "discipline": "Discipline",
       "empty": "No data found",
-      "export": "Export to Excel",
+      "export": "Download CSV",
       "facultyId": "Faculty",
-      "first-semester": "First half-year",
+      "first-semester": "First",
       "group": "Study group",
+      "group-filter": "Group",
       "lecturer": "Lecturer",
       "missing": "No mark",
       "result": {
@@ -1556,7 +1558,7 @@
         "ov": "No mark"
       },
       "results": "Export",
-      "second-semester": "Second half-year",
+      "second-semester": "Second",
       "semester": "Half-year",
       "student": "Student",
       "views": {
@@ -1565,7 +1567,7 @@
         "groups": "Study groups",
         "students": "Students"
       },
-      "yearId": "Academic year"
+      "yearId": "Year"
     },
     "attestation-results": {
       "title": "Calendar control results",

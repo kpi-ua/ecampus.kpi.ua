@@ -1538,15 +1538,17 @@
       "all-courses": "Усі курси",
       "attestationId": "Атестація",
       "course": "Курс",
+      "course-filter-all": "Усі",
       "curator": "ПІБ куратора",
       "departmentId": "Кафедра",
       "details": "Опис навчальної групи",
       "discipline": "Дисципліна",
       "empty": "Дані відсутні",
-      "export": "Експорт до Excel",
+      "export": "Завантажити CSV",
       "facultyId": "Факультет",
-      "first-semester": "Перше півріччя",
+      "first-semester": "Перше",
       "group": "Навчальна група",
+      "group-filter": "Група",
       "lecturer": "Викладач",
       "missing": "Оцінка відсутня",
       "result": {
@@ -1556,8 +1558,8 @@
         "ov": "Оцінка відсутня"
       },
       "results": "Експорт",
-      "second-semester": "Друге півріччя",
-      "semester": "Навчальне півріччя",
+      "second-semester": "Друге",
+      "semester": "Півріччя",
       "student": "ПІБ студента",
       "views": {
         "courses": "Навчальні групи кафедри по курсах",
@@ -1565,7 +1567,7 @@
         "groups": "Навчальна група",
         "students": "Студент"
       },
-      "yearId": "Навчальний рік"
+      "yearId": "Рік"
     },
     "attestation-results": {
       "title": "Результати календарного контролю",

@@ -6,6 +6,7 @@ import { useState } from 'react';
 
 import { Paragraph } from '@/components/typography';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Show } from '@/components/utils/show';
 import { useTableSort } from '@/hooks/use-table-sort';
@@ -34,21 +35,33 @@ export const ReportGroupsTable = ({ groups, query }: Props) => {
       () => '',
     ),
   );
+  const courses = [...new Set(groups.map(({ course }) => course))].sort((a, b) => a - b);
+  const selectedCourse = courses.find((course) => String(course) === filters.course);
   const filteredRows = groups.filter((row) =>
     listify(filters, (key, value) =>
-      String(row[key])
-        .toLocaleLowerCase()
-        .includes((value ?? '').trim().toLocaleLowerCase()),
+      key === 'course'
+        ? selectedCourse === undefined || row.course === selectedCourse
+        : String(row[key])
+            .toLocaleLowerCase()
+            .includes((value ?? '').trim().toLocaleLowerCase()),
     ).every(Boolean),
   );
   const { sortedRows, sortHandlers } = useTableSort(filteredRows, undefined, ['course', 'name', 'curator', 'details']);
   return (
-    <Show when={groups.length > 0} fallback={<Paragraph>{t('empty')}</Paragraph>}>
-      <Table>
+    <Show
+      when={groups.length > 0}
+      fallback={<Paragraph className="my-0 py-8 text-center text-sm text-muted-foreground">{t('empty')}</Paragraph>}
+    >
+      <Table className="min-w-[760px] [&_th]:h-10">
         <TableHeader>
           <TableRow>
             {columns.map(({ key, label }) => (
-              <TableHead key={key} sortHandlers={sortHandlers} sortHeader={key}>
+              <TableHead
+                key={key}
+                className={key === 'curator' ? 'w-[36%]' : undefined}
+                sortHandlers={sortHandlers}
+                sortHeader={key}
+              >
                 {t(label)}
               </TableHead>
             ))}
@@ -57,17 +70,48 @@ export const ReportGroupsTable = ({ groups, query }: Props) => {
           <TableRow>
             {columns.map(({ key, label }) => (
               <TableCell key={key}>
-                <Input
-                  placeholder={t(label)}
-                  value={filters[key] ?? ''}
-                  onChange={(event) => setFilters((current) => ({ ...current, [key]: event.target.value }))}
-                />
+                {key === 'course' ? (
+                  <Select
+                    value={selectedCourse === undefined ? 'all' : String(selectedCourse)}
+                    onValueChange={(value) => setFilters((current) => ({ ...current, course: value }))}
+                  >
+                    <SelectTrigger
+                      variant="small"
+                      className="w-max gap-2 bg-white text-left [&>span]:whitespace-nowrap [&>svg]:shrink-0"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">{t('course-filter-all')}</SelectItem>
+                      {courses.map((course) => (
+                        <SelectItem key={course} value={String(course)}>
+                          {course}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                ) : (
+                  <Input
+                    placeholder={t(key === 'name' ? 'group-filter' : label)}
+                    size="small"
+                    className="bg-white"
+                    value={filters[key] ?? ''}
+                    onChange={(event) => setFilters((current) => ({ ...current, [key]: event.target.value }))}
+                  />
+                )}
               </TableCell>
             ))}
             <TableCell />
           </TableRow>
         </TableHeader>
         <TableBody>
+          <Show when={sortedRows.length === 0}>
+            <TableRow>
+              <TableCell colSpan={columns.length + 1} className="text-center text-muted-foreground">
+                {t('empty')}
+              </TableCell>
+            </TableRow>
+          </Show>
           {sortedRows.map((row) => (
             <TableRow key={row.id}>
               {columns.map(({ key }) => (
