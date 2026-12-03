@@ -92,11 +92,7 @@ export default async function Page({
             return (
               <TableRow key={student.id}>
                 <TableCell>{index + 1}</TableCell>
-                <TableCell>
-                  <Link href={href} className="text-basic-blue underline">
-                    {student.name}
-                  </Link>
-                </TableCell>
+                <TableCell>{student.name}</TableCell>
                 <TableCell>{student.mark ?? EMPTY_VALUE}</TableCell>
                 <TableCell>
                   {student.attendance ? (

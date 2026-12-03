@@ -4,13 +4,15 @@ import { useTranslations } from 'next-intl';
 import { dash } from 'radash';
 import { useState } from 'react';
 
-import { CheckRegular, EyeRegular } from '@/app/images';
+import { EyeRegular } from '@/app/images';
 import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Link } from '@/i18n/routing';
 import { EMPTY_VALUE } from '@/lib/constants/common';
-import { cn, formatDateOrPlaceholder } from '@/lib/utils';
+import { formatDateOrPlaceholder } from '@/lib/utils';
 import { type SessionSheet, SessionSheetStatus } from '@/types/models/session-administration';
 
 import { CourseFilter } from './course-filter';
@@ -32,114 +34,74 @@ interface Props {
 export function SessionSheetsTable({ sheets, course, lecturerView }: Props) {
   const t = useTranslations('private.session-administration');
   const tStudyForm = useTranslations('global.enums.study-form');
-  const [hiddenStatuses, setHiddenStatuses] = useState<SessionSheetStatus[]>([]);
-  const [hiddenRetakes, setHiddenRetakes] = useState<number[]>([]);
-  const [form, setForm] = useState('');
+  const [status, setStatus] = useState('all');
+  const [sheetType, setSheetType] = useState('all');
+  const [form, setForm] = useState('all');
   const studyModes = new Map(
     sheets
       .filter(({ educationFormId, educationForm }) => educationFormId && educationForm)
       .map(({ educationFormId, educationForm }) => [educationFormId, educationForm] as const),
   );
-  const formOptions = [
-    { value: '', label: t('all') },
-    ...Array.from(studyModes, ([value, studyForm]) => ({ value, label: tStudyForm(dash(studyForm)) })),
-  ];
   const retakes = [...new Set([0, 1, 2, ...sheets.map(({ retake }) => retake)])].sort((a, b) => a - b);
   const rows = sheets.filter(
     (sheet) =>
-      !hiddenStatuses.includes(sheet.status) &&
-      !hiddenRetakes.includes(sheet.retake) &&
-      (!form || sheet.educationFormId === form),
+      (status === 'all' || sheet.status === status) &&
+      (sheetType === 'all' || String(sheet.retake) === sheetType) &&
+      (form === 'all' || sheet.educationFormId === form),
   );
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         {!lecturerView && <CourseFilter />}
-        <fieldset className="flex flex-wrap items-center gap-3">
-          <legend className="sr-only">{t('educationForm')}</legend>
-          <span className="text-sm font-medium" aria-hidden="true">
-            {t('educationForm')}
-          </span>
-          <div className="flex flex-wrap gap-1 rounded-md border border-neutral-300 p-1">
-            {formOptions.map(({ value, label }) => (
-              <label key={value} className="cursor-pointer">
-                <input
-                  type="radio"
-                  name="session-study-form"
-                  className="peer sr-only"
-                  checked={form === value}
-                  onChange={() => setForm(value)}
-                />
-                <span className="block rounded px-3 py-1 text-sm peer-checked:bg-basic-blue peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-ring">
-                  {label}
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-      </div>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <fieldset className="flex flex-wrap items-center gap-2">
-          <legend className="sr-only">{t('sheetStatus')}</legend>
-          <span className="mr-1 text-sm font-medium" aria-hidden="true">
-            {t('sheetStatus')}
-          </span>
-          {statuses.map((status) => {
-            const selected = !hiddenStatuses.includes(status);
-
-            return (
-              <Button
-                key={status}
-                type="button"
-                variant="secondary"
-                size="small"
-                aria-pressed={selected}
-                className={cn(
-                  'px-2 py-1.5 font-medium',
-                  selected && status === SessionSheetStatus.Open && 'border-green-400 bg-green-50 text-green-700',
-                  selected && status === SessionSheetStatus.Upcoming && 'border-basic-blue bg-brand-00 text-basic-blue',
-                )}
-                onClick={() =>
-                  setHiddenStatuses((previous) =>
-                    previous.includes(status) ? previous.filter((item) => item !== status) : [...previous, status],
-                  )
-                }
-              >
-                {t(status)}
-                {selected && <CheckRegular />}
-              </Button>
-            );
-          })}
-        </fieldset>
-        <fieldset className="flex flex-wrap items-center gap-2">
-          <legend className="sr-only">{t('retake')}</legend>
-          <span className="mr-1 text-sm font-medium" aria-hidden="true">
-            {t('retake')}
-          </span>
-          {retakes.map((retake) => {
-            const selected = !hiddenRetakes.includes(retake);
-
-            return (
-              <Button
-                key={retake}
-                type="button"
-                variant="secondary"
-                size="small"
-                aria-pressed={selected}
-                className="px-2 py-1.5 font-medium"
-                onClick={() =>
-                  setHiddenRetakes((previous) =>
-                    previous.includes(retake) ? previous.filter((item) => item !== retake) : [...previous, retake],
-                  )
-                }
-              >
-                {retake === 0 ? t('main') : t('retakeOption', { number: retake })}
-                {selected && <CheckRegular />}
-              </Button>
-            );
-          })}
-        </fieldset>
+        <div className="flex items-center gap-3">
+          <Label htmlFor="session-study-form">{t('educationForm')}</Label>
+          <Select value={form} onValueChange={setForm}>
+            <SelectTrigger id="session-study-form" variant="small">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t('all')}</SelectItem>
+              {Array.from(studyModes, ([value, studyForm]) => (
+                <SelectItem key={value} value={value}>
+                  {tStudyForm(dash(studyForm))}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="flex items-center gap-3">
+          <Label htmlFor="session-sheet-status">{t('sheetStatus')}</Label>
+          <Select value={status} onValueChange={setStatus}>
+            <SelectTrigger id="session-sheet-status" variant="small">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t('all')}</SelectItem>
+              {statuses.map((value) => (
+                <SelectItem key={value} value={value}>
+                  {t(value)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="flex items-center gap-3">
+          <Label htmlFor="session-sheet-type">{t('retake')}</Label>
+          <Select value={sheetType} onValueChange={setSheetType}>
+            <SelectTrigger id="session-sheet-type" variant="small">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t('all')}</SelectItem>
+              {retakes.map((retake) => (
+                <SelectItem key={retake} value={String(retake)}>
+                  {retake === 0 ? t('main') : t('retakeOption', { number: retake })}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
       <Table className="min-w-[66rem]">
         <TableHeader>
