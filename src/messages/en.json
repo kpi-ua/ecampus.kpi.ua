@@ -320,6 +320,14 @@
   },
   "private": {
     "session-administration": {
+      "title": "Session Administrator",
+      "description": "Monitor assessment sheets within your faculty, review student results, and view grades submitted by lecturers.",
+      "rowNumber": "№",
+      "all": "All",
+      "sheetStatus": "Sheet status",
+      "actions": "Actions",
+      "points": "Points",
+      "lecturerName": "Lecturer name",
       "course": "Course",
       "courseOption": "Year {course}",
       "mastersCourse": "Master’s year {course}",

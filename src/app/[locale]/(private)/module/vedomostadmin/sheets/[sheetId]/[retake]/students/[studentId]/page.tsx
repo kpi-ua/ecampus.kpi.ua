@@ -3,8 +3,8 @@ import { notFound } from 'next/navigation';
 import { type SearchParams } from 'nuqs/server';
 
 import { getSessionAdministrationMarks } from '@/actions/session-administration.actions';
+import { SessionAdministrationContent } from '@/app/[locale]/(private)/module/vedomostadmin/components/session-administration-content';
 import { Heading2 } from '@/components/typography';
-import { Card } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { EMPTY_VALUE } from '@/lib/constants/common';
 
@@ -30,26 +30,30 @@ export default async function Page({
   }
 
   return (
-    <Card className="flex min-w-0 flex-col gap-5 p-4 sm:p-6">
+    <SessionAdministrationContent studentName={result.name || t('studentMarks')}>
       <Heading2 className="text-xl leading-tight lg:text-xl lg:leading-tight">
         {result.name || t('studentMarks')}
       </Heading2>
-      <Table>
+      <Table className="min-w-[28rem]">
         <TableHeader>
           <TableRow>
-            <TableHead>{t('discipline')}</TableHead>
-            <TableHead>{t('assessment')}</TableHead>
+            <TableHead className="w-12">{t('rowNumber')}</TableHead>
+            <TableHead className="w-full">{t('discipline')}</TableHead>
+            <TableHead className="whitespace-nowrap">{t('assessment')}</TableHead>
             <TableHead>{t('mark')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {result.marks.length === 0 && (
             <TableRow>
-              <TableCell colSpan={3}>{t('empty')}</TableCell>
+              <TableCell colSpan={4} className="text-center text-muted-foreground">
+                {t('empty')}
+              </TableCell>
             </TableRow>
           )}
           {result.marks.map((row, index) => (
             <TableRow key={index}>
+              <TableCell>{index + 1}</TableCell>
               <TableCell>{row.discipline}</TableCell>
               <TableCell>{row.assessment}</TableCell>
               <TableCell>{row.mark ?? EMPTY_VALUE}</TableCell>
@@ -57,6 +61,6 @@ export default async function Page({
           ))}
         </TableBody>
       </Table>
-    </Card>
+    </SessionAdministrationContent>
   );
 }

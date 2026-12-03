@@ -1,12 +1,12 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { dash, select } from 'radash';
+import { dash } from 'radash';
 import { useState } from 'react';
 
-import { Paragraph } from '@/components/typography';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { CheckRegular, EyeRegular } from '@/app/images';
+import { Badge, type BadgeProps } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Link } from '@/i18n/routing';
 import { EMPTY_VALUE } from '@/lib/constants/common';
@@ -15,144 +15,184 @@ import { type SessionSheet, SessionSheetStatus } from '@/types/models/session-ad
 
 import { CourseFilter } from './course-filter';
 
-enum RetakeFilter {
-  All = 'all',
-  Main = '0',
-  Additional = 'additional',
-  First = '1',
-  Second = '2',
-}
-
 const statuses = Object.values(SessionSheetStatus);
-const statusStyles: Record<SessionSheetStatus, string> = {
-  [SessionSheetStatus.Open]: 'bg-green-50',
-  [SessionSheetStatus.Closed]: '',
-  [SessionSheetStatus.Upcoming]: 'bg-blue-50',
-  [SessionSheetStatus.Unscheduled]: '',
+const statusVariants: Record<SessionSheetStatus, BadgeProps['variant']> = {
+  [SessionSheetStatus.Open]: 'success',
+  [SessionSheetStatus.Closed]: 'neutral',
+  [SessionSheetStatus.Upcoming]: 'blue',
+  [SessionSheetStatus.Unscheduled]: 'default',
 };
 
-export function SessionSheetsTable({
-  sheets,
-  course,
-  lecturerView,
-}: {
+interface Props {
   sheets: SessionSheet[];
   course: number;
   lecturerView: boolean;
-}) {
+}
+
+export function SessionSheetsTable({ sheets, course, lecturerView }: Props) {
   const t = useTranslations('private.session-administration');
   const tStudyForm = useTranslations('global.enums.study-form');
   const [hiddenStatuses, setHiddenStatuses] = useState<SessionSheetStatus[]>([]);
-  const [retake, setRetake] = useState(RetakeFilter.All);
-  const [form, setForm] = useState('all');
+  const [hiddenRetakes, setHiddenRetakes] = useState<number[]>([]);
+  const [form, setForm] = useState('');
   const studyModes = new Map(
-    select(
-      sheets,
-      ({ educationFormId, educationForm }) => [educationFormId, educationForm] as const,
-      ({ educationFormId, educationForm }) => Boolean(educationFormId && educationForm),
-    ),
+    sheets
+      .filter(({ educationFormId, educationForm }) => educationFormId && educationForm)
+      .map(({ educationFormId, educationForm }) => [educationFormId, educationForm] as const),
   );
+  const formOptions = [
+    { value: '', label: t('all') },
+    ...Array.from(studyModes, ([value, studyForm]) => ({ value, label: tStudyForm(dash(studyForm)) })),
+  ];
+  const retakes = [...new Set([0, 1, 2, ...sheets.map(({ retake }) => retake)])].sort((a, b) => a - b);
   const rows = sheets.filter(
     (sheet) =>
       !hiddenStatuses.includes(sheet.status) &&
-      (retake === RetakeFilter.All ||
-        (retake === RetakeFilter.Additional ? sheet.retake > 0 : String(sheet.retake) === retake)) &&
-      (form === 'all' || sheet.educationFormId === form),
+      !hiddenRetakes.includes(sheet.retake) &&
+      (!form || sheet.educationFormId === form),
   );
-
-  const handleRetakeChange = (value: string) => {
-    const selected = Object.values(RetakeFilter).find((option) => option === value);
-    if (!!selected) {
-      setRetake(selected);
-    }
-  };
-
-  const handleFormChange = (value: string) => {
-    setForm(value);
-  };
-
-  const handleStatusChange = (status: SessionSheetStatus) => (checked: boolean | 'indeterminate') => {
-    setHiddenStatuses((previous) =>
-      checked === true ? previous.filter((item) => item !== status) : [...previous, status],
-    );
-  };
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
-      <div className={cn('grid gap-4', lecturerView ? 'sm:grid-cols-2' : 'md:grid-cols-3')}>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         {!lecturerView && <CourseFilter />}
-        <Select value={retake} onValueChange={handleRetakeChange}>
-          <SelectTrigger className="w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={RetakeFilter.All}>{t('allSheetTypes')}</SelectItem>
-            <SelectItem value={RetakeFilter.Main}>{t('main')}</SelectItem>
-            <SelectItem value={RetakeFilter.Additional}>{t('additionalSheets')}</SelectItem>
-            <SelectItem value={RetakeFilter.First}>{t('retakeOption', { number: 1 })}</SelectItem>
-            <SelectItem value={RetakeFilter.Second}>{t('retakeOption', { number: 2 })}</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select value={form} onValueChange={handleFormChange}>
-          <SelectTrigger className="w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{t('allForms')}</SelectItem>
-            {Array.from(studyModes, ([value, studyForm]) => (
-              <SelectItem key={value} value={value}>
-                {tStudyForm(dash(studyForm))}
-              </SelectItem>
+        <fieldset className="flex flex-wrap items-center gap-3">
+          <legend className="sr-only">{t('educationForm')}</legend>
+          <span className="text-sm font-medium" aria-hidden="true">
+            {t('educationForm')}
+          </span>
+          <div className="flex flex-wrap gap-1 rounded-md border border-neutral-300 p-1">
+            {formOptions.map(({ value, label }) => (
+              <label key={value} className="cursor-pointer">
+                <input
+                  type="radio"
+                  name="session-study-form"
+                  className="peer sr-only"
+                  checked={form === value}
+                  onChange={() => setForm(value)}
+                />
+                <span className="block rounded px-3 py-1 text-sm peer-checked:bg-basic-blue peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-ring">
+                  {label}
+                </span>
+              </label>
             ))}
-          </SelectContent>
-        </Select>
+          </div>
+        </fieldset>
       </div>
-      <fieldset className="flex min-w-0 flex-wrap gap-x-5 gap-y-3">
-        <legend className="mb-2 text-sm font-medium">{t('status')}</legend>
-        {statuses.map((value) => (
-          <label key={value} className="flex items-center gap-2 text-sm">
-            <Checkbox checked={!hiddenStatuses.includes(value)} onCheckedChange={handleStatusChange(value)} />
-            {t(value)}
-          </label>
-        ))}
-      </fieldset>
-      <div className="flex min-w-0 flex-col gap-3">
-        <Paragraph className="my-0 text-sm leading-normal text-muted-foreground">
-          {t('count', { visible: rows.length, total: sheets.length })}
-        </Paragraph>
-        <Table className="min-w-[72rem] table-fixed">
-          <TableHeader>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <fieldset className="flex flex-wrap items-center gap-2">
+          <legend className="sr-only">{t('sheetStatus')}</legend>
+          <span className="mr-1 text-sm font-medium" aria-hidden="true">
+            {t('sheetStatus')}
+          </span>
+          {statuses.map((status) => {
+            const selected = !hiddenStatuses.includes(status);
+
+            return (
+              <Button
+                key={status}
+                type="button"
+                variant="secondary"
+                size="small"
+                aria-pressed={selected}
+                className={cn(
+                  'px-2 py-1.5 font-medium',
+                  selected && status === SessionSheetStatus.Open && 'border-green-400 bg-green-50 text-green-700',
+                  selected && status === SessionSheetStatus.Upcoming && 'border-basic-blue bg-brand-00 text-basic-blue',
+                )}
+                onClick={() =>
+                  setHiddenStatuses((previous) =>
+                    previous.includes(status) ? previous.filter((item) => item !== status) : [...previous, status],
+                  )
+                }
+              >
+                {t(status)}
+                {selected && <CheckRegular />}
+              </Button>
+            );
+          })}
+        </fieldset>
+        <fieldset className="flex flex-wrap items-center gap-2">
+          <legend className="sr-only">{t('retake')}</legend>
+          <span className="mr-1 text-sm font-medium" aria-hidden="true">
+            {t('retake')}
+          </span>
+          {retakes.map((retake) => {
+            const selected = !hiddenRetakes.includes(retake);
+
+            return (
+              <Button
+                key={retake}
+                type="button"
+                variant="secondary"
+                size="small"
+                aria-pressed={selected}
+                className="px-2 py-1.5 font-medium"
+                onClick={() =>
+                  setHiddenRetakes((previous) =>
+                    previous.includes(retake) ? previous.filter((item) => item !== retake) : [...previous, retake],
+                  )
+                }
+              >
+                {retake === 0 ? t('main') : t('retakeOption', { number: retake })}
+                {selected && <CheckRegular />}
+              </Button>
+            );
+          })}
+        </fieldset>
+      </div>
+      <Table className="min-w-[66rem]">
+        <TableHeader>
+          <TableRow>
+            <TableHead>{t('rowNumber')}</TableHead>
+            <TableHead>{t('course')}</TableHead>
+            <TableHead>{t('status')}</TableHead>
+            <TableHead>{t('group')}</TableHead>
+            <TableHead>{t('opensAt')}</TableHead>
+            <TableHead>{t('examAt')}</TableHead>
+            <TableHead>{t('closesAt')}</TableHead>
+            <TableHead>{t('discipline')}</TableHead>
+            <TableHead>{t('lecturer')}</TableHead>
+            <TableHead>{t('actions')}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.length === 0 && (
             <TableRow>
-              <TableHead className="w-[9%]">{t('number')}</TableHead>
-              <TableHead className="w-[5%]">{t('course')}</TableHead>
-              <TableHead className="w-[9%]">{t('opensAt')}</TableHead>
-              <TableHead className="w-[9%]">{t('examAt')}</TableHead>
-              <TableHead className="w-[9%]">{t('closesAt')}</TableHead>
-              <TableHead className="w-[7%]">{t('group')}</TableHead>
-              <TableHead className="w-[7%]">{t('sheet')}</TableHead>
-              <TableHead className="w-[9%]">{t('retake')}</TableHead>
-              <TableHead className="w-[10%]">{t('assessment')}</TableHead>
-              <TableHead className="w-[14%]">{t('discipline')}</TableHead>
-              <TableHead className="w-[12%]">{t('lecturer')}</TableHead>
+              <TableCell colSpan={10} className="text-center text-muted-foreground">
+                {t('empty')}
+              </TableCell>
             </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={11}>{t('empty')}</TableCell>
-              </TableRow>
-            )}
-            {rows.map((sheet) => (
-              <TableRow key={sheet.id + ':' + sheet.retake} className={statusStyles[sheet.status]}>
-                <TableCell>{sheet.number ?? EMPTY_VALUE}</TableCell>
-                <TableCell>{sheet.course}</TableCell>
-                <TableCell>{formatDateOrPlaceholder(sheet.opensAt)}</TableCell>
-                <TableCell>{formatDateOrPlaceholder(sheet.examAt)}</TableCell>
-                <TableCell>{formatDateOrPlaceholder(sheet.closesAt)}</TableCell>
-                <TableCell className="wrap-anywhere">{sheet.group ?? EMPTY_VALUE}</TableCell>
-                <TableCell>
+          )}
+          {rows.map((sheet) => (
+            <TableRow key={sheet.id + ':' + sheet.retake}>
+              <TableCell>{sheet.number ?? EMPTY_VALUE}</TableCell>
+              <TableCell>{sheet.course}</TableCell>
+              <TableCell>
+                <Badge variant={statusVariants[sheet.status]} className="border whitespace-nowrap">
+                  {t(sheet.status)}
+                </Badge>
+              </TableCell>
+              <TableCell>{sheet.group ?? EMPTY_VALUE}</TableCell>
+              <TableCell>{formatDateOrPlaceholder(sheet.opensAt)}</TableCell>
+              <TableCell>{formatDateOrPlaceholder(sheet.examAt)}</TableCell>
+              <TableCell>{formatDateOrPlaceholder(sheet.closesAt)}</TableCell>
+              <TableCell>{sheet.discipline ?? EMPTY_VALUE}</TableCell>
+              <TableCell>
+                {!lecturerView && sheet.employeeId && sheet.employeeId !== '0' ? (
                   <Link
-                    className="underline"
+                    className="text-basic-blue underline"
+                    href={{ pathname: '/module/vedomostadmin', query: { employeeId: sheet.employeeId } }}
+                  >
+                    {sheet.lecturer ?? EMPTY_VALUE}
+                  </Link>
+                ) : (
+                  (sheet.lecturer ?? EMPTY_VALUE)
+                )}
+              </TableCell>
+              <TableCell>
+                <Button asChild variant="secondary" size="small" icon={<EyeRegular />} className="px-2 py-1.5">
+                  <Link
                     href={{
                       pathname: '/module/vedomostadmin/sheets/' + encodeURIComponent(sheet.id) + '/' + sheet.retake,
                       query: { course: lecturerView ? 0 : course },
@@ -160,27 +200,12 @@ export function SessionSheetsTable({
                   >
                     {t('view')}
                   </Link>
-                </TableCell>
-                <TableCell>{t(sheet.retake === 0 ? 'main' : 'retakeOption', { number: sheet.retake })}</TableCell>
-                <TableCell className="wrap-anywhere">{sheet.assessment ?? EMPTY_VALUE}</TableCell>
-                <TableCell className="wrap-anywhere">{sheet.discipline ?? EMPTY_VALUE}</TableCell>
-                <TableCell className="wrap-anywhere">
-                  {!lecturerView && sheet.employeeId && sheet.employeeId !== '0' ? (
-                    <Link
-                      className="underline"
-                      href={{ pathname: '/module/vedomostadmin', query: { employeeId: sheet.employeeId } }}
-                    >
-                      {sheet.lecturer ?? EMPTY_VALUE}
-                    </Link>
-                  ) : (
-                    (sheet.lecturer ?? EMPTY_VALUE)
-                  )}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+                </Button>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useQueryState } from 'nuqs';
 
+import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 import { sessionAdministrationSearchParams } from '../search-params';
@@ -30,17 +31,20 @@ export function CourseFilter() {
   };
 
   return (
-    <Select value={String(course)} onValueChange={handleCourseChange}>
-      <SelectTrigger className="w-full">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {COURSES.map(({ value, label, year }) => (
-          <SelectItem key={value} value={value}>
-            {t(label, { course: year })}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <div className="flex items-center gap-3">
+      <Label htmlFor="session-course">{t('course')}</Label>
+      <Select value={String(course)} onValueChange={handleCourseChange}>
+        <SelectTrigger id="session-course" variant="small">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {COURSES.map(({ value, label, year }) => (
+            <SelectItem key={value} value={value}>
+              {t(label, { course: year })}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
   );
 }
