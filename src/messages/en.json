@@ -1533,6 +1533,45 @@
         "results": "Survey results",
         "criteria": "Criteria descriptions"
       }
+    },
+    "attestation-reports": {
+      "all-courses": "All courses",
+      "attestationId": "Attestation",
+      "course": "Course",
+      "course-filter-all": "All",
+      "curator": "Curator",
+      "departmentId": "Department",
+      "details": "Study group details",
+      "discipline": "Discipline",
+      "empty": "No data found",
+      "export": "Download CSV",
+      "facultyId": "Faculty",
+      "first-semester": "First",
+      "group": "Study group",
+      "group-filter": "Group",
+      "lecturer": "Lecturer",
+      "missing": "No mark",
+      "result": {
+        "a": "Attested",
+        "na": "Not attested",
+        "nv": "Not studying",
+        "ov": "No mark"
+      },
+      "results": "Export",
+      "second-semester": "Second",
+      "semester": "Half-year",
+      "student": "Student",
+      "views": {
+        "courses": "Department groups by course",
+        "department": "All department groups",
+        "groups": "Study groups",
+        "students": "Students"
+      },
+      "yearId": "Year"
+    },
+    "attestation-results": {
+      "title": "Calendar control results",
+      "subtitle": "This presents the results of calendar controls by semester, indicating disciplines, teachers, and grades according to the educational process schedule."
     }
   }
 }
