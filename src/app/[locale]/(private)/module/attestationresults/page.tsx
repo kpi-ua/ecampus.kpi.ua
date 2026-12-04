@@ -16,9 +16,10 @@ import { ReportStudentsTable } from '@/app/[locale]/(private)/module/attestation
 import { ReportYearFilter } from '@/app/[locale]/(private)/module/attestationresults/components/report-year-filter';
 import { AttestationReportView } from '@/app/[locale]/(private)/module/attestationresults/constants';
 import { getAttestationReportQuery } from '@/app/[locale]/(private)/module/attestationresults/utils/report-query';
-import { Heading2 } from '@/components/typography';
+import { Heading2, Paragraph } from '@/components/typography';
 import { Card } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Show } from '@/components/utils/show';
 import { LocaleProps } from '@/types/locale-props';
 
 const INTL_NAMESPACE = 'private.attestation-results';
@@ -44,6 +45,8 @@ export default async function AttestationResultsPage({ searchParams }: Props) {
     getAttestationReportGroups(query),
     getAttestationReportStudents(query),
   ]);
+  const groupIds = new Set(groups.map(({ id }) => id));
+  const hasStudents = students.some(({ groupId }) => groupIds.has(groupId));
   const reports = {
     [AttestationReportView.Groups]: <ReportGroupsTable groups={groups} query={query} />,
     [AttestationReportView.Courses]: <ReportCoursesTable groups={groups} query={query} />,
@@ -80,7 +83,14 @@ export default async function AttestationResultsPage({ searchParams }: Props) {
                 <ReportDepartmentFilter departments={options.departments} departmentId={query.departmentId} />
               </div>
             </div>
-            {reports[view]}
+            <Show
+              when={view === AttestationReportView.Students ? hasStudents : groups.length > 0}
+              fallback={
+                <Paragraph className="my-0 py-8 text-center text-sm text-muted-foreground">{t('empty')}</Paragraph>
+              }
+            >
+              {reports[view]}
+            </Show>
           </Card>
         </TabsContent>
       ))}
