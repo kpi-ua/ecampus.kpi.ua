@@ -7,8 +7,7 @@ import { Fragment, useState } from 'react';
 import { revokeAllSbpRightsForUser } from '@/actions/sbp-rights.actions';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { DATE_FORMAT, EMPTY_VALUE } from '@/lib/constants/common';
-import { formatDate } from '@/lib/utils';
+import { formatDateOrPlaceholder } from '@/lib/utils';
 import { SbpRightsHolder } from '@/types/models/sbp-rights';
 
 import { useUserRights } from '../hooks/use-user-rights';
@@ -110,7 +109,7 @@ function HolderRows({ holder }: { holder: SbpRightsHolder }) {
                 </div>
               </TableCell>
               <TableCell className="text-right whitespace-nowrap text-muted-foreground">
-                {item.changeDate ? formatDate(item.changeDate, DATE_FORMAT) : EMPTY_VALUE}
+                {formatDateOrPlaceholder(item.changeDate)}
               </TableCell>
               <TableCell className="text-right">
                 <RevokeDialog
