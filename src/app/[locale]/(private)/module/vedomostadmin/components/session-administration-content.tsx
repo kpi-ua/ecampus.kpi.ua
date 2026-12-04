@@ -20,8 +20,8 @@ export const SessionAdministrationContent = async ({ children, studentName }: Pr
       className="block"
     >
       <Heading1 className="text-3xl leading-tight lg:text-4xl lg:leading-tight">{t('title')}</Heading1>
-      <Paragraph className="mt-3 mb-6 max-w-3xl text-sm text-muted-foreground">{t('description')}</Paragraph>
-      <Card className="flex min-w-0 flex-col gap-5 rounded-3xl p-4 sm:p-6">{children}</Card>
+      <Paragraph className="mt-3 mb-6 max-w-2xl text-sm text-muted-foreground">{t('description')}</Paragraph>
+      <Card className="flex min-w-0 flex-col gap-6 rounded-3xl p-4 sm:p-6">{children}</Card>
     </SubLayout>
   );
 };

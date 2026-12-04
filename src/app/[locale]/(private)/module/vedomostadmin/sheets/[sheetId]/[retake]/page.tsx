@@ -38,9 +38,9 @@ export default async function Page({
   const fields = [
     [t('number'), sheet.number],
     [t('group'), sheet.group],
-    [t('opensAt'), formatDateOrPlaceholder(sheet.opensAt, 'DD.MM.YYYY HH:mm')],
-    [t('examAt'), formatDateOrPlaceholder(sheet.examAt, 'DD.MM.YYYY HH:mm')],
-    [t('closesAt'), formatDateOrPlaceholder(sheet.closesAt, 'DD.MM.YYYY HH:mm')],
+    [t('opensAt'), formatDateOrPlaceholder(sheet.opensAt, 'YYYY-MM-DD HH:mm:ss')],
+    [t('examAt'), formatDateOrPlaceholder(sheet.examAt, 'YYYY-MM-DD HH:mm:ss')],
+    [t('closesAt'), formatDateOrPlaceholder(sheet.closesAt, 'YYYY-MM-DD HH:mm:ss')],
     [t('assessment'), sheet.assessment],
     [t('retake'), t(sheet.retake === 0 ? 'main' : 'retakeOption', { number: sheet.retake })],
     [t('discipline'), sheet.discipline],
@@ -58,7 +58,7 @@ export default async function Page({
           </div>
         ))}
       </dl>
-      <Table className="min-w-[43rem]">
+      <Table className="min-w-[43rem] [&_th]:h-10">
         <TableHeader>
           <TableRow>
             <TableHead>{t('rowNumber')}</TableHead>
@@ -92,7 +92,11 @@ export default async function Page({
             return (
               <TableRow key={student.id}>
                 <TableCell>{index + 1}</TableCell>
-                <TableCell>{student.name}</TableCell>
+                <TableCell>
+                  <Link className="text-basic-blue underline" href={href}>
+                    {student.name}
+                  </Link>
+                </TableCell>
                 <TableCell>{student.mark ?? EMPTY_VALUE}</TableCell>
                 <TableCell>
                   {student.attendance ? (

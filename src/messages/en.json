@@ -16,6 +16,8 @@
       "view": "View"
     },
     "combobox": {
+      "toggle": "Toggle options",
+      "remove": "Remove {item}",
       "placeholder": "Select...",
       "search": "Search...",
       "loading": "Loading...",
@@ -321,9 +323,10 @@
   "private": {
     "session-administration": {
       "title": "Session Administrator",
-      "description": "Monitor assessment sheets within your faculty, review student results, and view grades submitted by lecturers.",
+      "description": "Monitor examination sheets for your assigned faculties and view student results and lecturer workloads.",
       "rowNumber": "№",
       "all": "All",
+
       "sheetStatus": "Sheet status",
       "actions": "Actions",
       "points": "Points",

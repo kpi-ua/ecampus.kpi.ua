@@ -34,7 +34,7 @@ export default async function Page({
       <Heading2 className="text-xl leading-tight lg:text-xl lg:leading-tight">
         {result.name || t('studentMarks')}
       </Heading2>
-      <Table className="min-w-[28rem]">
+      <Table className="min-w-[28rem] [&_th]:h-10">
         <TableHeader>
           <TableRow>
             <TableHead className="w-12">{t('rowNumber')}</TableHead>
