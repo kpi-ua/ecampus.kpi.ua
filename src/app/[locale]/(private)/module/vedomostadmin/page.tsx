@@ -15,7 +15,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
       {employeeId && sheets[0]?.lecturer && (
         <Heading2 className="text-xl leading-tight lg:text-xl lg:leading-tight">{sheets[0].lecturer}</Heading2>
       )}
-      <SessionSheetsTable sheets={sheets} course={course} lecturerView={employeeId !== null} />
+      <SessionSheetsTable
+        key={`${course}:${employeeId ?? ''}`}
+        sheets={sheets}
+        course={course}
+        lecturerView={employeeId !== null}
+      />
     </SessionAdministrationContent>
   );
 }
