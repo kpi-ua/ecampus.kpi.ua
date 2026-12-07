@@ -63,7 +63,7 @@
     "react-hook-form": "7.65.0",
     "react19-google-recaptcha-v3": "1.0.0",
     "server-only": "0.0.1",
-    "tailwind-merge": "^3.3.1",
+    "tailwind-merge": "^3.7.3",
     "tailwindcss-animate": "^1.0.7",
     "ua-parser-js": "2.0.10",
     "url-pattern": "1.0.3",
