@@ -40,13 +40,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
   const locale = await getLocale();
   const score = (value: number | null) => (value === null ? EMPTY_VALUE : formatNumber(value, 2, locale));
 
-  const { pageSize = 1, totalCount = 0 } = surveyPage ?? {};
+  const { items = [], pageSize = 1, totalCount = 0 } = surveyPage ?? {};
 
   return (
     <>
       <DeanDepartmentFilter departments={departments} />
       <section>
-        {' '}
         <Heading2 className="mb-3 text-base leading-7 lg:text-base lg:leading-7">{t('lecturerSurveys')}</Heading2>
         <Table aria-label={t('lecturerSurveys')}>
           <TableHeader>
@@ -59,10 +58,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
             </TableRow>
           </TableHeader>
           <TableBody>
-            <Show when={surveyPage?.surveys.length === 0}>
+            <Show when={items.length === 0}>
               <TableEmptyRow colSpan={5}>{t('empty')}</TableEmptyRow>
             </Show>
-            {surveyPage?.surveys.map((survey) => (
+            {items.map((survey) => (
               <LecturerSurveyRow
                 key={survey.employeeId}
                 lecturer={survey.lecturer}

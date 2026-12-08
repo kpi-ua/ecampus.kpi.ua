@@ -12,6 +12,7 @@ import {
   type Responsibility,
   type SessionResult,
   type StudentDirectoryEntry,
+  type StudentGradeJournal,
   type StudentRecord,
 } from '@/types/models/dean';
 
@@ -43,6 +44,17 @@ export async function getDeanStudent(studentId: number) {
   return response.json();
 }
 
+export async function getDeanGradeJournal(studentId: number, sheetId: number) {
+  const response = await campusFetch<StudentGradeJournal>(`/dean/students/${studentId}/monitoring/${sheetId}`);
+  if (response.status === 404 || response.status === 403) {
+    return null;
+  }
+  if (!response.ok) {
+    throw new Error(`${response.status} Error`);
+  }
+  return response.json();
+}
+
 export async function getDeanSessionResults(studentId: number) {
   const response = await campusFetch<SessionResult[]>(`/dean/students/${studentId}/session-results`);
   if (!response.ok) {
@@ -65,7 +77,7 @@ export async function getDeanLecturerSurveys(filters: { page: number; department
     { url: '/dean/lecturer-surveys', query: filters },
     { skipEmptyString: true, skipNull: true },
   );
-  const response = await campusFetch<{ surveys: LecturerSurveySummary[]; totalCount: number; pageSize: number }>(url);
+  const response = await campusFetch<{ items: LecturerSurveySummary[]; totalCount: number; pageSize: number }>(url);
   if (!response.ok) {
     throw new Error(`${response.status} Error`);
   }

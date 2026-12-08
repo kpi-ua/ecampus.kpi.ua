@@ -1,3 +1,5 @@
+import { type StudyForm } from '@/types/enums/study-form';
+
 export interface Department {
   id: number;
   name: string;
@@ -47,22 +49,39 @@ export interface StudentAttestation {
   result: 'attested' | 'notAttested' | 'notStudying' | null;
 }
 
-export interface StudentMonitoringResult {
+export interface StudentMonitoringSheet {
   sheetId: number;
   studyYear: string;
   semester: number;
   discipline: string;
+  lecturers: string[];
+}
+
+interface StudentMonitoringMark {
   lecturer: string;
   assessment: string;
   assessmentDate: string | null;
   mark: number | null;
 }
 
+export interface StudentGradeJournal {
+  studentName: string;
+  sheetId: number;
+  discipline: string;
+  marks: StudentMonitoringMark[];
+}
+
 export interface StudentRecord {
   fullName: string;
+  studyForm?: StudyForm;
+  speciality?: string | null;
+  specialityCode?: string | null;
+  course?: number | null;
+  department?: string | null;
+  groupName?: string | null;
   surveys: StudentSurvey[];
   attestations: StudentAttestation[];
-  monitoring: StudentMonitoringResult[];
+  monitoringSheets: StudentMonitoringSheet[];
 }
 
 export interface SessionResult {
