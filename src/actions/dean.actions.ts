@@ -101,7 +101,7 @@ export async function getDeanStudents(filters: {
     { url: '/dean/students', query: filters },
     { skipEmptyString: true, skipNull: true },
   );
-  const response = await campusFetch<{ students: StudentDirectoryEntry[]; totalCount: number; pageSize: number }>(url);
+  const response = await campusFetch<{ items: StudentDirectoryEntry[]; totalCount: number; pageSize: number }>(url);
   if (!response.ok) {
     throw new Error(`${response.status} Error`);
   }

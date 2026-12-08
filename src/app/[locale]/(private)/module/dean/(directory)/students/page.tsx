@@ -45,7 +45,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
     <Card className="grid min-w-0 gap-6 rounded-3xl p-4 sm:p-6">
       <Heading2 className="text-2xl leading-8 lg:text-2xl lg:leading-8">{t('students')}</Heading2>
       <StudentDirectoryFilters departments={departments} groups={groups} />
-      <StudentDirectoryTable students={studentPage?.students ?? []} />
+      <StudentDirectoryTable students={studentPage?.items ?? []} />
       <Show when={totalCount > pageSize}>
         <div className="mt-4">
           <PaginationWithLinks page={params.page} pageSize={pageSize} totalCount={totalCount} />
