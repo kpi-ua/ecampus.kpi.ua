@@ -8,6 +8,7 @@ import { type StudentDirectoryEntry } from '@/types/models/dean';
 
 export async function StudentDirectoryTable({ students }: { students: StudentDirectoryEntry[] }) {
   const t = await getTranslations('private.dean');
+  const tEducationLevel = await getTranslations('global.enums.education-level');
   return (
     <Table>
       <TableHeader>
@@ -33,8 +34,12 @@ export async function StudentDirectoryTable({ students }: { students: StudentDir
                 }
               </TableCell>
               <TableCell>{row.groupName ?? EMPTY_VALUE}</TableCell>
-              <TableCell>{row.course == null ? EMPTY_VALUE : t('courseLabel', { course: row.course })}</TableCell>
-              <TableCell>{row.educationLevel ?? EMPTY_VALUE}</TableCell>
+              <TableCell>{row.course ?? EMPTY_VALUE}</TableCell>
+              <TableCell>
+                {row.educationLevel && tEducationLevel.has(row.educationLevel)
+                  ? tEducationLevel(row.educationLevel)
+                  : EMPTY_VALUE}
+              </TableCell>
             </TableRow>
           ))}
         </Show>

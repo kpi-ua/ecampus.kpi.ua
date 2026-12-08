@@ -98,6 +98,13 @@
       "administrative-staff": "Administrative staff"
     },
     "enums": {
+      "education-level": {
+        "Bachelor": "Bachelor",
+        "MasterProfessional": "Professional master",
+        "MasterScientific": "Research master",
+        "PhD": "Doctor of Philosophy",
+        "Other": "Other"
+      },
       "academic-degree": {
         "none": "Not specified",
         "candidate-of-sciences": "Candidate of Sciences",
@@ -1183,13 +1190,6 @@
             "educationLevel": "Education Level",
             "studyForm": "Form of Study",
             "options": {
-              "educationLevel": {
-                "Bachelor": "Bachelor",
-                "MasterProfessional": "Professional master",
-                "MasterScientific": "Research master",
-                "PhD": "Doctor of Philosophy",
-                "Other": "Other"
-              },
               "studyForm": {
                 "None": "Not specified",
                 "Evening": "Evening",

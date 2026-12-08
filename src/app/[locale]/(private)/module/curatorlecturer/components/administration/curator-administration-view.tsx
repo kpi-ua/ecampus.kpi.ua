@@ -37,6 +37,7 @@ interface Props {
 export const CuratorAdministrationView = ({ initialGroups, initialLecturers, departments, currentYear }: Props) => {
   const yearId = currentYear?.id;
   const t = useTranslations('private.curatorlecturer.group-curator.administration');
+  const tEducationLevel = useTranslations('global.enums.education-level');
   const { errorToast } = useServerErrorToast();
   const exportMutation = useMutation({
     mutationFn: exportCuratorAdministration,
@@ -65,7 +66,12 @@ export const CuratorAdministrationView = ({ initialGroups, initialLecturers, dep
 
     return uniqueValues.map((value) => ({
       value,
-      label: key === 'course' ? value : t(`filters.options.${key}.${value}`),
+      label:
+        key === 'educationLevel'
+          ? tEducationLevel(value)
+          : key === 'studyForm'
+            ? t(`filters.options.studyForm.${value}`)
+            : value,
     }));
   };
 

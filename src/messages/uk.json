@@ -98,6 +98,13 @@
       "administrative-staff": "Адміністративний персонал"
     },
     "enums": {
+      "education-level": {
+        "Bachelor": "Бакалавр",
+        "MasterProfessional": "Магістр ОПП",
+        "MasterScientific": "Магістр ОНП",
+        "PhD": "Доктор філософії",
+        "Other": "Інше"
+      },
       "academic-degree": {
         "none": "Не вказано",
         "candidate-of-sciences": "Кандидат наук",
@@ -1183,13 +1190,6 @@
             "educationLevel": "Рівень освіти",
             "studyForm": "Форма навчання",
             "options": {
-              "educationLevel": {
-                "Bachelor": "Бакалавр",
-                "MasterProfessional": "Магістр ОПП",
-                "MasterScientific": "Магістр ОНП",
-                "PhD": "Доктор філософії",
-                "Other": "Інше"
-              },
               "studyForm": {
                 "None": "Не вказано",
                 "Evening": "Вечірня",
