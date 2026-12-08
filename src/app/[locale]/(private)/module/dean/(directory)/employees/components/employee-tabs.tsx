@@ -6,6 +6,7 @@ import { useQueryState } from 'nuqs';
 import queryString from 'query-string';
 import { type ReactNode } from 'react';
 
+import { Heading2 } from '@/components/typography';
 import { Card } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useRouter } from '@/i18n/routing';
@@ -14,8 +15,8 @@ import { departmentSearchParams } from '../../../search-params';
 
 const paths = {
   staffDirectory: '/module/dean/employees',
-  lecturerSurveys: '/module/dean/employees/lecturer-surveys',
   contacts: '/module/dean/employees/contacts',
+  lecturerSurveys: '/module/dean/employees/lecturer-surveys',
 } as const;
 const views = Object.keys(paths) as (keyof typeof paths)[];
 
@@ -38,18 +39,23 @@ export function EmployeeTabs({ children }: { children: ReactNode }) {
         )
       }
     >
-      <Card className="overflow-x-auto rounded-none px-6 pt-4 shadow-none">
-        <TabsList size="small" className="bg-white" aria-label={t('employees')}>
-          {views.map((view) => (
-            <TabsTrigger key={view} value={view}>
-              {t(view)}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+      <Card className="grid min-w-0 gap-6 rounded-3xl p-4 sm:p-6">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-3">
+          <Heading2 className="text-2xl leading-8 lg:text-2xl lg:leading-8">{t('employees')}</Heading2>
+          <div className="max-w-full overflow-x-auto">
+            <TabsList size="small" className="bg-white" aria-label={t('employees')}>
+              {views.map((view) => (
+                <TabsTrigger key={view} value={view}>
+                  {t(view)}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </div>
+        </div>
+        <TabsContent value={active} className="mt-0 grid min-w-0 gap-6">
+          {children}
+        </TabsContent>
       </Card>
-      <TabsContent value={active} className="mt-0">
-        {children}
-      </TabsContent>
     </Tabs>
   );
 }

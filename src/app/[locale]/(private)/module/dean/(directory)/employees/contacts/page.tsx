@@ -2,7 +2,6 @@ import { getTranslations } from 'next-intl/server';
 import { type SearchParams } from 'nuqs/server';
 
 import { getDeanContacts } from '@/actions/dean.actions';
-import { Card } from '@/components/ui/card';
 import { Show } from '@/components/utils/show';
 import { type LocaleProps } from '@/types/locale-props';
 
@@ -28,22 +27,18 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
   const otherStaff = contacts?.otherStaff ?? [];
 
   return (
-    <div className="grid min-w-0 gap-6">
-      <Card className="min-w-0 rounded-t-none p-6">
-        <DeanDepartmentFilter departments={departments} />
-        <div className="grid min-w-0 gap-6">
-          <EmployeeContactsTable title="teachingStaffContacts" employees={contacts?.teachingStaff ?? []} />
-          <Show when={otherStaff.length > 0}>
-            <EmployeeContactsTable title="otherStaffContacts" employees={otherStaff} />
-          </Show>
-        </div>
-      </Card>
-      <Card className="min-w-0 p-6">
-        <EmployeeContactsTable title="researchStaffContacts" employees={contacts?.researchStaff ?? []} />
-      </Card>
-      <Card className="min-w-0 p-6">
-        <EmployeeContactsTable title="supportStaffContacts" employees={contacts?.supportStaff ?? []} />
-      </Card>
-    </div>
+    <>
+      <DeanDepartmentFilter departments={departments} />
+      <div className="grid min-w-0 gap-6">
+        <EmployeeContactsTable title="teachingStaffContacts" employees={contacts?.teachingStaff ?? []} />
+        <Show when={otherStaff.length > 0}>
+          <EmployeeContactsTable title="otherStaffContacts" employees={otherStaff} />
+        </Show>
+      </div>
+
+      <EmployeeContactsTable title="researchStaffContacts" employees={contacts?.researchStaff ?? []} />
+
+      <EmployeeContactsTable title="supportStaffContacts" employees={contacts?.supportStaff ?? []} />
+    </>
   );
 }

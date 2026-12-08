@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { type SearchParams } from 'nuqs/server';
 
 import { getDeanGroups, getDeanStudents } from '@/actions/dean.actions';
+import { Heading2 } from '@/components/typography';
 import { Card } from '@/components/ui/card';
 import { PaginationWithLinks } from '@/components/ui/pagination-with-links';
 import { Show } from '@/components/utils/show';
@@ -37,12 +38,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
       ])
     : [[], null];
 
+  const t = await getTranslations(INTL_NAMESPACE);
   const { pageSize = 1, totalCount = 0 } = studentPage ?? {};
 
   return (
-    <Card className="min-w-0 rounded-t-none p-6">
+    <Card className="grid min-w-0 gap-6 rounded-3xl p-4 sm:p-6">
+      <Heading2 className="text-2xl leading-8 lg:text-2xl lg:leading-8">{t('students')}</Heading2>
       <StudentDirectoryFilters departments={departments} groups={groups} />
-      <StudentDirectoryTable department={selected?.name} students={studentPage?.students ?? []} />
+      <StudentDirectoryTable students={studentPage?.students ?? []} />
       <Show when={totalCount > pageSize}>
         <div className="mt-4">
           <PaginationWithLinks page={params.page} pageSize={pageSize} totalCount={totalCount} />

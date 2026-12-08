@@ -3,7 +3,6 @@ import { type SearchParams } from 'nuqs/server';
 
 import { getDeanLecturerSurveys } from '@/actions/dean.actions';
 import { Heading2 } from '@/components/typography';
-import { Card } from '@/components/ui/card';
 import { PaginationWithLinks } from '@/components/ui/pagination-with-links';
 import { Table, TableBody, TableEmptyRow, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Show } from '@/components/utils/show';
@@ -44,41 +43,44 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
   const { pageSize = 1, totalCount = 0 } = surveyPage ?? {};
 
   return (
-    <Card className="min-w-0 rounded-t-none p-6">
+    <>
       <DeanDepartmentFilter departments={departments} />
-      <Heading2 className="mb-3 text-lg leading-7 lg:text-lg lg:leading-7">{t('lecturerSurveys')}</Heading2>
-      <Table aria-label={t('lecturerSurveys')}>
-        <TableHeader>
-          <TableRow>
-            <TableHead>{t('lecturer')}</TableHead>
-            <TableHead>{t('responses')}</TableHead>
-            <TableHead>{t('average')}</TableHead>
-            <TableHead>{t('weightedAverage')}</TableHead>
-            <TableHead className="w-16">{null}</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          <Show when={surveyPage?.surveys.length === 0}>
-            <TableEmptyRow colSpan={5}>{t('empty')}</TableEmptyRow>
-          </Show>
-          {surveyPage?.surveys.map((survey) => (
-            <LecturerSurveyRow
-              key={survey.employeeId}
-              lecturer={survey.lecturer}
-              responses={survey.responses}
-              average={score(survey.average)}
-              weightedAverage={score(survey.weightedAverage)}
-            >
-              <LecturerSurveyDetailsTable lecturer={survey.lecturer} details={survey.details} />
-            </LecturerSurveyRow>
-          ))}
-        </TableBody>
-      </Table>
+      <section>
+        {' '}
+        <Heading2 className="mb-3 text-base leading-7 lg:text-base lg:leading-7">{t('lecturerSurveys')}</Heading2>
+        <Table aria-label={t('lecturerSurveys')}>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t('lecturer')}</TableHead>
+              <TableHead>{t('responses')}</TableHead>
+              <TableHead>{t('average')}</TableHead>
+              <TableHead>{t('weightedAverage')}</TableHead>
+              <TableHead className="w-16">{null}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <Show when={surveyPage?.surveys.length === 0}>
+              <TableEmptyRow colSpan={5}>{t('empty')}</TableEmptyRow>
+            </Show>
+            {surveyPage?.surveys.map((survey) => (
+              <LecturerSurveyRow
+                key={survey.employeeId}
+                lecturer={survey.lecturer}
+                responses={survey.responses}
+                average={score(survey.average)}
+                weightedAverage={score(survey.weightedAverage)}
+              >
+                <LecturerSurveyDetailsTable lecturer={survey.lecturer} details={survey.details} />
+              </LecturerSurveyRow>
+            ))}
+          </TableBody>
+        </Table>
+      </section>
       <Show when={totalCount > pageSize}>
         <div className="mt-4">
           <PaginationWithLinks page={params.page} pageSize={pageSize} totalCount={totalCount} />
         </div>
       </Show>
-    </Card>
+    </>
   );
 }

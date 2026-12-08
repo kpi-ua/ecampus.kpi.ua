@@ -16,12 +16,13 @@ export function DeanDepartmentFilter({ departments }: Props) {
   const [{ departmentId }, setFilters] = useQueryStates(surveySearchParams, { shallow: false, history: 'replace' });
 
   return (
-    <div className="max-w-sm py-4">
+    <label className="flex w-full max-w-[440px] items-center gap-4 text-sm font-medium text-neutral-700">
+      {t('department')}
       <Select
         value={departmentId?.toString() ?? 'all'}
         onValueChange={(value) => void setFilters({ departmentId: value === 'all' ? null : Number(value), page: null })}
       >
-        <SelectTrigger aria-label={t('department')}>
+        <SelectTrigger variant="small" className="min-w-0 flex-1 bg-white" aria-label={t('department')}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -33,6 +34,6 @@ export function DeanDepartmentFilter({ departments }: Props) {
           ))}
         </SelectContent>
       </Select>
-    </div>
+    </label>
   );
 }

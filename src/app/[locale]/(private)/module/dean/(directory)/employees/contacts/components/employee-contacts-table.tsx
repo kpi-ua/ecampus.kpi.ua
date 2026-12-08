@@ -6,6 +6,8 @@ import { Show } from '@/components/utils/show';
 import { EMPTY_VALUE } from '@/lib/constants/common';
 import { type DeanContactDirectory } from '@/types/models/dean';
 
+import { EmployeeStatusBadge } from '../../components/employee-status-badge';
+
 type Title = 'teachingStaffContacts' | 'otherStaffContacts' | 'researchStaffContacts' | 'supportStaffContacts';
 
 export async function EmployeeContactsTable({
@@ -43,7 +45,9 @@ export async function EmployeeContactsTable({
                 <TableCell>{employee.fullName || EMPTY_VALUE}</TableCell>
                 <TableCell>{employee.workplace || EMPTY_VALUE}</TableCell>
                 <TableCell>{employee.position || EMPTY_VALUE}</TableCell>
-                <TableCell>{employee.status || EMPTY_VALUE}</TableCell>
+                <TableCell>
+                  <EmployeeStatusBadge status={employee.status} />
+                </TableCell>
                 <TableCell className="whitespace-nowrap">{employee.contractEnd || EMPTY_VALUE}</TableCell>
                 <TableCell>{contact ? t(`contactTypes.${contact.contactTypeId}`) : EMPTY_VALUE}</TableCell>
                 <TableCell className="wrap-anywhere">{contact?.value || EMPTY_VALUE}</TableCell>

@@ -2,6 +2,7 @@
 
 import { type ReactNode, useState } from 'react';
 
+import { Badge } from '@/components/ui/badge';
 import { TableCell, TableRow } from '@/components/ui/table';
 import { TableExpandButton } from '@/components/ui/table-expand-button';
 import { Show } from '@/components/utils/show';
@@ -26,14 +27,22 @@ export function LecturerSurveyRow({
       <TableRow>
         <TableCell>{lecturer}</TableCell>
         <TableCell>{responses}</TableCell>
-        <TableCell>{average}</TableCell>
-        <TableCell>{weightedAverage}</TableCell>
+        <TableCell>
+          <Badge variant="default" className="border">
+            {average}
+          </Badge>
+        </TableCell>
+        <TableCell>
+          <Badge variant="default" className="border">
+            {weightedAverage}
+          </Badge>
+        </TableCell>
         <TableCell>
           <TableExpandButton expanded={expanded} onToggle={() => setExpanded((value) => !value)} />
         </TableCell>
       </TableRow>
       <TableRow hidden={!expanded}>
-        <TableCell colSpan={5}>
+        <TableCell colSpan={5} className="px-3 pt-0 pb-3">
           <Show when={expanded}>{children}</Show>
         </TableCell>
       </TableRow>

@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useQueryState } from 'nuqs';
 
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 import { employeeSearchParams } from '../../../search-params';
 
@@ -14,21 +14,19 @@ export function EmployeeSourceFilter({ hasSelectedDepartment }: { hasSelectedDep
     employeeSearchParams.view.withOptions({ shallow: false, history: 'replace' }),
   );
   return (
-    <div className="max-w-sm py-4">
-      <Select
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <span className="text-sm font-medium text-neutral-700">{t('employeeSource')}</span>
+      <Tabs
         value={hasSelectedDepartment ? view : 'campus'}
         onValueChange={(value) => void setView(value === 'personnel' ? 'personnel' : null)}
       >
-        <SelectTrigger aria-label={t('employeeSource')}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="campus">{t('campusDirectory')}</SelectItem>
-          <SelectItem value="personnel" disabled={!hasSelectedDepartment}>
-            {t('personnel')}
-          </SelectItem>
-        </SelectContent>
-      </Select>
+        <TabsList size="small" aria-label={t('employeeSource')}>
+          <TabsTrigger value="campus">{t('campusDirectory')}</TabsTrigger>
+          <TabsTrigger value="personnel" disabled={!hasSelectedDepartment}>
+            {t('personnelSource')}
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
     </div>
   );
 }

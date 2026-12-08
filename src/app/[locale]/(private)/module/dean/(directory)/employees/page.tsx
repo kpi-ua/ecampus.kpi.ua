@@ -1,7 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { type SearchParams } from 'nuqs/server';
 
-import { Card } from '@/components/ui/card';
 import { type LocaleProps } from '@/types/locale-props';
 
 import { DeanDepartmentFilter } from '../../components/dean-department-filter';
@@ -25,12 +24,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
   const { departments, selected } = await getDeanDepartmentSelection(departmentId);
 
   return (
-    <Card className="min-w-0 rounded-t-none p-6">
-      <div className="grid max-w-3xl gap-x-4 sm:grid-cols-2">
+    <>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <DeanDepartmentFilter departments={departments} />
         <EmployeeSourceFilter hasSelectedDepartment={!!selected} />
       </div>
       <EmployeeDirectoryTab selected={selected} hasDepartments={departments.length > 0} view={view} />
-    </Card>
+    </>
   );
 }

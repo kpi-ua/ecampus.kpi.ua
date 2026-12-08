@@ -17,5 +17,5 @@ export async function EmployeeDirectoryTab({
   }
 
   const employees = hasDepartments ? await getDeanEmployees(selected?.id) : [];
-  return <EmployeeDirectoryTable employees={employees} department={selected?.name} />;
+  return <EmployeeDirectoryTable employees={employees} />;
 }

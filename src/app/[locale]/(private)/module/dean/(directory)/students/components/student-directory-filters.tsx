@@ -32,18 +32,18 @@ export function StudentDirectoryFilters({ departments, groups }: Props) {
   ];
   const fields = [
     {
-      key: 'course',
-      value: course?.toString(),
-      options: courses.map((item) => ({ value: item.toString(), label: t('courseLabel', { course: item }) })),
-      onChange: (value: string | null) =>
-        setFilters({ course: value === null ? null : Number(value), group: null, page: null }),
-    },
-    {
       key: 'department',
       value: departmentId?.toString(),
       options: departments.map((item) => ({ value: item.id.toString(), label: item.name })),
       onChange: (value: string | null) =>
         setFilters({ departmentId: value === null ? null : Number(value), group: null, page: null }),
+    },
+    {
+      key: 'course',
+      value: course?.toString(),
+      options: courses.map((item) => ({ value: item.toString(), label: t('courseLabel', { course: item }) })),
+      onChange: (value: string | null) =>
+        setFilters({ course: value === null ? null : Number(value), group: null, page: null }),
     },
     {
       key: 'group',
@@ -54,16 +54,22 @@ export function StudentDirectoryFilters({ departments, groups }: Props) {
   ] as const;
 
   return (
-    <div className="grid gap-4 py-4 sm:grid-cols-3">
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
       {fields.map(({ key, value, options, onChange }) => (
-        <label key={key} className="flex min-w-0 flex-col gap-1">
+        <label key={key} className="flex min-w-0 items-center gap-4 text-sm font-medium text-neutral-700">
           {t(key)}
           <Select value={value ?? '__all'} onValueChange={(next) => void onChange(next === '__all' ? null : next)}>
-            <SelectTrigger className="w-full" aria-label={t(key)}>
+            <SelectTrigger
+              variant="small"
+              className={key === 'department' ? 'w-full min-w-0 bg-white sm:w-[355px]' : 'min-w-28 bg-white'}
+              aria-label={t(key)}
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="__all">{t('allFilterValues')}</SelectItem>
+              <SelectItem value="__all">
+                {t({ department: 'allDepartments', course: 'allCourses', group: 'allGroups' }[key])}
+              </SelectItem>
               {options.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
                   {option.label}

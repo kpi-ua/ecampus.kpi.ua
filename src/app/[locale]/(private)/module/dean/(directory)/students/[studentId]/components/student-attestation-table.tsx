@@ -1,9 +1,12 @@
 import { getTranslations } from 'next-intl/server';
 
+import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableEmptyRow, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Show } from '@/components/utils/show';
 import { EMPTY_VALUE } from '@/lib/constants/common';
 import { type StudentAttestation } from '@/types/models/dean';
+
+const attestationVariants = { attested: 'success', notAttested: 'error', notStudying: 'default' } as const;
 
 export async function StudentAttestationTable({ attestations }: { attestations: StudentAttestation[] }) {
   const t = await getTranslations('private.dean');
@@ -28,7 +31,15 @@ export async function StudentAttestationTable({ attestations }: { attestations: 
               <TableCell>{row.discipline ?? EMPTY_VALUE}</TableCell>
               <TableCell>{row.lecturer ?? EMPTY_VALUE}</TableCell>
               <TableCell>{row.assessment ?? EMPTY_VALUE}</TableCell>
-              <TableCell>{row.result ? t(`attestationStatuses.${row.result}`) : EMPTY_VALUE}</TableCell>
+              <TableCell>
+                {row.result ? (
+                  <Badge variant={attestationVariants[row.result]} className="border whitespace-nowrap">
+                    {t(`attestationStatuses.${row.result}`)}
+                  </Badge>
+                ) : (
+                  EMPTY_VALUE
+                )}
+              </TableCell>
             </TableRow>
           ))}
         </Show>
