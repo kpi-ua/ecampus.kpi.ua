@@ -4,4 +4,5 @@ export enum EmploymentType {
   PartTime = 'PartTime',
   PartTimeInternal = 'PartTimeInternal',
   PartTimeExternal = 'PartTimeExternal',
+  HourlyPay = 'HourlyPay',
 }
