@@ -8,7 +8,10 @@ import { type Employee } from '@/types/models/dean';
 import { EmployeeStatusBadge } from './employee-status-badge';
 
 export async function EmployeeDirectoryTable({ employees }: { employees: Employee[] }) {
-  const t = await getTranslations('private.dean');
+  const [t, tEmployment] = await Promise.all([
+    getTranslations('private.dean'),
+    getTranslations('global.enums.employment-type'),
+  ]);
   return (
     <Table>
       <TableHeader>
@@ -27,7 +30,9 @@ export async function EmployeeDirectoryTable({ employees }: { employees: Employe
               <TableCell>{row.fullName ?? EMPTY_VALUE}</TableCell>
               <TableCell>{row.department ?? EMPTY_VALUE}</TableCell>
               <TableCell>{row.position ?? EMPTY_VALUE}</TableCell>
-              <TableCell>{row.employment ?? EMPTY_VALUE}</TableCell>
+              <TableCell>
+                {row.employment && tEmployment.has(row.employment) ? tEmployment(row.employment) : EMPTY_VALUE}
+              </TableCell>
               <TableCell>
                 <EmployeeStatusBadge status={row.status} />
               </TableCell>

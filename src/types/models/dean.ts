@@ -1,5 +1,6 @@
 import { type AttestationResult } from '@/types/enums/attestation-result';
 import { type DeanEmployeeStatus } from '@/types/enums/dean-employee-status';
+import { type EmploymentType } from '@/types/enums/employment-type';
 import { type StudyForm } from '@/types/enums/study-form';
 
 export interface Department {
@@ -15,7 +16,7 @@ export interface Employee {
   departmentId: number;
   department: string;
   position: string;
-  employment: string;
+  employment: EmploymentType;
   status: DeanEmployeeStatus | null;
 }
 

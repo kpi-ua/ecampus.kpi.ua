@@ -1,3 +1,5 @@
+import { AttestationResult } from '@/types/enums/attestation-result';
+
 import type { CuratorAttestationTotals } from './types';
 
 export const CURATOR_ADMIN_MODULE = 'kurator';
@@ -35,13 +37,12 @@ export const ATTESTATION_RESULT = {
 } as const;
 
 export const ATTESTATION_COLUMNS = [
-  { key: 'attested', label: 'attested', code: 'attested-code', variant: 'success' },
-  { key: 'missing', label: 'missing', code: 'missing-code', variant: 'yellow' },
-  { key: 'notAttested', label: 'not-attested', code: 'not-attested-code', variant: 'error' },
-  { key: 'notStudying', label: 'not-studying', code: 'not-studying-code', variant: 'neutral' },
+  { key: AttestationResult.Attested, label: 'attested', code: 'attested-code' },
+  { key: 'missing', label: 'missing', code: 'missing-code' },
+  { key: AttestationResult.NotAttested, label: 'not-attested', code: 'not-attested-code' },
+  { key: AttestationResult.NotStudying, label: 'not-studying', code: 'not-studying-code' },
 ] as const satisfies readonly {
   key: keyof CuratorAttestationTotals;
   label: string;
   code: string;
-  variant: string;
 }[];

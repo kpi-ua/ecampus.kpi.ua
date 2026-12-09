@@ -100,6 +100,14 @@
       "administrative-staff": "Administrative staff"
     },
     "enums": {
+      "employment-type": {
+        "Unknown": "Unknown",
+        "FullTime": "Full-time",
+        "PartTime": "Part-time",
+        "PartTimeInternal": "Internal part-time",
+        "PartTimeExternal": "External part-time",
+        "HourlyPay": "Hourly pay"
+      },
       "education-level": {
         "Bachelor": "Bachelor",
         "MasterProfessional": "Professional master",

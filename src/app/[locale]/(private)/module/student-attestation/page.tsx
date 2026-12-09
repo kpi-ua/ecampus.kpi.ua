@@ -1,13 +1,14 @@
 import { getTranslations } from 'next-intl/server';
 
 import { getAttestationResults } from '@/actions/attestation.actions';
-import { AttestationBadge } from '@/app/[locale]/(private)/module/student-attestation/components/attestation-badge';
 import { AttestationHeader } from '@/app/[locale]/(private)/module/student-attestation/components/attestation-header';
 import { LecturerItemCell } from '@/app/[locale]/(private)/module/studysheet/[id]/components/lecturer-item-cell';
 import { Paragraph } from '@/components/typography';
+import { AttestationBadge } from '@/components/ui/attestation-badge';
 import { Card } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Link } from '@/i18n/routing';
+import { AttestationResult } from '@/types/enums/attestation-result';
 import { LocaleProps } from '@/types/locale-props';
 import { Attestation } from '@/types/models/attestation-results/attestation-result';
 
@@ -88,7 +89,14 @@ export default async function AttestationResultsPage() {
                     const currentResult = getAttestationResult(result?.attestations, semester, number);
                     return (
                       <TableCell key={`${semester}-${number}`}>
-                        {currentResult !== null && <AttestationBadge result={currentResult} />}
+                        {currentResult !== null && (
+                          <AttestationBadge
+                            className="flex justify-center border"
+                            result={currentResult ? AttestationResult.Attested : AttestationResult.NotAttested}
+                          >
+                            {t(currentResult ? 'success-attestation' : 'fail-attestation')}
+                          </AttestationBadge>
+                        )}
                       </TableCell>
                     );
                   }),
