@@ -4,9 +4,14 @@ import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableEmptyRow, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Show } from '@/components/utils/show';
 import { EMPTY_VALUE } from '@/lib/constants/common';
+import { AttestationResult } from '@/types/enums/attestation-result';
 import { type StudentAttestation } from '@/types/models/dean';
 
-const attestationVariants = { attested: 'success', notAttested: 'error', notStudying: 'default' } as const;
+const attestationVariants = {
+  [AttestationResult.Attested]: 'success',
+  [AttestationResult.NotAttested]: 'error',
+  [AttestationResult.NotStudying]: 'default',
+} as const;
 
 export async function StudentAttestationTable({ attestations }: { attestations: StudentAttestation[] }) {
   const t = await getTranslations('private.dean');

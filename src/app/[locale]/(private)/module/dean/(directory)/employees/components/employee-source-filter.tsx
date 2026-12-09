@@ -13,13 +13,14 @@ export function EmployeeSourceFilter({ hasSelectedDepartment }: { hasSelectedDep
     'view',
     employeeSearchParams.view.withOptions({ shallow: false, history: 'replace' }),
   );
+  const handleSourceChange = (value: string) => {
+    void setView(value === 'personnel' ? 'personnel' : null);
+  };
+
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       <span className="text-sm font-medium text-neutral-700">{t('employeeSource')}</span>
-      <Tabs
-        value={hasSelectedDepartment ? view : 'campus'}
-        onValueChange={(value) => void setView(value === 'personnel' ? 'personnel' : null)}
-      >
+      <Tabs value={hasSelectedDepartment ? view : 'campus'} onValueChange={handleSourceChange}>
         <TabsList size="small" aria-label={t('employeeSource')}>
           <TabsTrigger value="campus">{t('campusDirectory')}</TabsTrigger>
           <TabsTrigger value="personnel" disabled={!hasSelectedDepartment}>

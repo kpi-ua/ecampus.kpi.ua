@@ -22,6 +22,8 @@ export function LecturerSurveyRow({
 }) {
   const [expanded, setExpanded] = useState(false);
 
+  const handleToggle = () => setExpanded((value) => !value);
+
   return (
     <>
       <TableRow>
@@ -38,7 +40,7 @@ export function LecturerSurveyRow({
           </Badge>
         </TableCell>
         <TableCell>
-          <TableExpandButton expanded={expanded} onToggle={() => setExpanded((value) => !value)} />
+          <TableExpandButton expanded={expanded} onToggle={handleToggle} />
         </TableCell>
       </TableRow>
       <TableRow hidden={!expanded}>

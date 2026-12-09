@@ -1,3 +1,5 @@
+import { type AttestationResult } from '@/types/enums/attestation-result';
+import { type DeanEmployeeStatus } from '@/types/enums/dean-employee-status';
 import { type StudyForm } from '@/types/enums/study-form';
 
 export interface Department {
@@ -14,7 +16,7 @@ export interface Employee {
   department: string;
   position: string;
   employment: string;
-  status: string;
+  status: DeanEmployeeStatus | null;
 }
 
 export interface StudentDirectoryEntry {
@@ -46,7 +48,7 @@ export interface StudentAttestation {
   discipline: string;
   lecturer: string;
   assessment: string;
-  result: 'attested' | 'notAttested' | 'notStudying' | null;
+  result: AttestationResult | null;
 }
 
 export interface StudentMonitoringSheet {
@@ -127,7 +129,7 @@ export interface EmployeeContacts {
   fullName: string;
   workplace: string;
   position: string;
-  status: string;
+  status: DeanEmployeeStatus | null;
   contractEnd: string | null;
   contacts: { contactTypeId: number; value: string }[];
 }

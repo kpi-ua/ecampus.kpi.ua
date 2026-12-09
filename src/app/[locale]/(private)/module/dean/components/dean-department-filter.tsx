@@ -15,13 +15,14 @@ export function DeanDepartmentFilter({ departments }: Props) {
   const t = useTranslations('private.dean');
   const [{ departmentId }, setFilters] = useQueryStates(surveySearchParams, { shallow: false, history: 'replace' });
 
+  const handleDepartmentChange = (value: string) => {
+    void setFilters({ departmentId: value === 'all' ? null : Number(value), page: null });
+  };
+
   return (
     <label className="flex w-full max-w-[440px] items-center gap-4 text-sm font-medium text-neutral-700">
       {t('department')}
-      <Select
-        value={departmentId?.toString() ?? 'all'}
-        onValueChange={(value) => void setFilters({ departmentId: value === 'all' ? null : Number(value), page: null })}
-      >
+      <Select value={departmentId?.toString() ?? 'all'} onValueChange={handleDepartmentChange}>
         <SelectTrigger variant="small" className="min-w-0 flex-1 bg-white" aria-label={t('department')}>
           <SelectValue />
         </SelectTrigger>

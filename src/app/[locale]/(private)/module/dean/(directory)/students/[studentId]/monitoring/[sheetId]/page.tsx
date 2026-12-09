@@ -28,10 +28,6 @@ export default async function StudentGradeJournalPage({ params }: Props) {
   const id = Number(studentId);
   const sheet = Number(sheetId);
 
-  if (!/^[1-9]\d*$/.test(studentId) || !/^[1-9]\d*$/.test(sheetId) || id > 2147483647 || sheet > 2147483647) {
-    notFound();
-  }
-
   const journal = await getDeanGradeJournal(id, sheet);
   if (!journal) {
     notFound();

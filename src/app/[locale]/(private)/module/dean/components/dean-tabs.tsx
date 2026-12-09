@@ -12,8 +12,10 @@ export function DeanTabs({ children, section }: { children: ReactNode; section: 
   const t = useTranslations('private.dean');
   const router = useRouter();
 
+  const handleSectionChange = (value: string) => router.push(`/module/dean/${value}`);
+
   return (
-    <Tabs value={section ?? ''} activationMode="manual" onValueChange={(value) => router.push(`/module/dean/${value}`)}>
+    <Tabs value={section ?? ''} activationMode="manual" onValueChange={handleSectionChange}>
       <div className="overflow-x-auto">
         <TabsList className="bg-white" size="medium" aria-label={t('title')}>
           {sections.map((item) => (

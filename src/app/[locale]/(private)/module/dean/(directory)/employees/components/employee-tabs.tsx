@@ -26,19 +26,13 @@ export function EmployeeTabs({ children }: { children: ReactNode }) {
   const segment = useSelectedLayoutSegment();
   const active = segment === 'lecturer-surveys' ? 'lecturerSurveys' : (segment ?? 'staffDirectory');
   const [departmentId] = useQueryState('departmentId', departmentSearchParams.departmentId);
+  const handleViewChange = (view: string) =>
+    router.push(
+      queryString.stringifyUrl({ url: paths[view as keyof typeof paths], query: { departmentId } }, { skipNull: true }),
+    );
+
   return (
-    <Tabs
-      value={active}
-      activationMode="manual"
-      onValueChange={(view) =>
-        router.push(
-          queryString.stringifyUrl(
-            { url: paths[view as keyof typeof paths], query: { departmentId } },
-            { skipNull: true },
-          ),
-        )
-      }
-    >
+    <Tabs value={active} activationMode="manual" onValueChange={handleViewChange}>
       <Card className="grid min-w-0 gap-6 rounded-3xl p-4 sm:p-6">
         <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-3">
           <Heading2 className="text-2xl leading-8 lg:text-2xl lg:leading-8">{t('employees')}</Heading2>

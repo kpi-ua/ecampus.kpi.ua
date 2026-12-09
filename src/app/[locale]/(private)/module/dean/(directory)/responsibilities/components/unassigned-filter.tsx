@@ -15,10 +15,14 @@ export const UnassignedFilter = () => {
     unassignedSearchParam.withOptions({ shallow: false }),
   );
 
+  const handleUnassignedChange = (checked: boolean) => {
+    void setUnassigned(checked);
+  };
+
   return (
     <Label className="flex items-center gap-3 text-neutral-700">
       {t('unassignedOnly')}
-      <Switch checked={unassigned} onCheckedChange={(checked) => void setUnassigned(checked)} />
+      <Switch checked={unassigned} onCheckedChange={handleUnassignedChange} />
     </Label>
   );
 };
