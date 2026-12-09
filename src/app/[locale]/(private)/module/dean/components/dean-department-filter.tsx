@@ -3,38 +3,37 @@
 import { useTranslations } from 'next-intl';
 import { useQueryStates } from 'nuqs';
 
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { FilterSelect } from '@/components/ui/filter-select';
 
-import { surveySearchParams } from '../search-params';
+import { studentSearchParams, surveySearchParams } from '../search-params';
+
+const departmentFilterParams = { ...surveySearchParams, group: studentSearchParams.group };
 
 interface Props {
   departments: { id: number; name: string }[];
+  clearGroup?: boolean;
 }
 
-export function DeanDepartmentFilter({ departments }: Props) {
+export function DeanDepartmentFilter({ departments, clearGroup = false }: Props) {
   const t = useTranslations('private.dean');
-  const [{ departmentId }, setFilters] = useQueryStates(surveySearchParams, { shallow: false, history: 'replace' });
+  const [{ departmentId }, setFilters] = useQueryStates(departmentFilterParams, { shallow: false });
 
-  const handleDepartmentChange = (value: string) => {
-    void setFilters({ departmentId: value === 'all' ? null : Number(value), page: null });
+  const handleDepartmentChange = (value: number | null) => {
+    void setFilters({
+      departmentId: value,
+      page: null,
+      ...(clearGroup && { group: null }),
+    });
   };
 
   return (
-    <label className="flex w-full max-w-[440px] items-center gap-4 text-sm font-medium text-neutral-700">
-      {t('department')}
-      <Select value={departmentId?.toString() ?? 'all'} onValueChange={handleDepartmentChange}>
-        <SelectTrigger variant="small" className="min-w-0 flex-1 bg-white" aria-label={t('department')}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{t('allDepartments')}</SelectItem>
-          {departments.map(({ id, name }) => (
-            <SelectItem key={id} value={id.toString()}>
-              {name}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </label>
+    <FilterSelect
+      label={t('department')}
+      allLabel={t('allDepartments')}
+      value={departmentId}
+      options={departments.map(({ id, name }) => ({ value: id, label: name }))}
+      onChange={handleDepartmentChange}
+      className="w-full max-w-[440px] gap-4"
+    />
   );
 }

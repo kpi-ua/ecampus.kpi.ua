@@ -1,13 +1,15 @@
 import { getTranslations } from 'next-intl/server';
 import { type SearchParams } from 'nuqs/server';
 
+import { getDeanEmployees, getDeanPersonnel } from '@/actions/dean.actions';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { type LocaleProps } from '@/types/locale-props';
 
 import { DeanDepartmentFilter } from '../../components/dean-department-filter';
-import { loadEmployeeSearchParams } from '../../search-params';
+import { loadDepartmentSearchParams } from '../../search-params';
 import { getDeanDepartmentSelection } from '../../utils/dean-departments';
-import { EmployeeDirectoryTab } from './components/employee-directory-tab';
-import { EmployeeSourceFilter } from './components/employee-source-filter';
+import { EmployeeDirectoryTable } from './components/employee-directory-table';
+import { EmployeePersonnelTable } from './components/employee-personnel-table';
 
 const INTL_NAMESPACE = 'private.dean';
 
@@ -20,16 +22,37 @@ export async function generateMetadata({ params }: LocaleProps) {
 }
 
 export default async function Page({ searchParams }: { searchParams: Promise<SearchParams> }) {
-  const { departmentId, view } = await loadEmployeeSearchParams(searchParams);
+  const { departmentId } = await loadDepartmentSearchParams(searchParams);
   const { departments, selected } = await getDeanDepartmentSelection(departmentId);
 
+  const [employees, personnel, t] = await Promise.all([
+    departments.length > 0 ? getDeanEmployees(selected?.id) : [],
+    selected ? getDeanPersonnel(selected.id) : null,
+    getTranslations(INTL_NAMESPACE),
+  ]);
+
   return (
-    <>
+    <Tabs key={selected ? 'department' : 'all'} defaultValue="campus">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <DeanDepartmentFilter departments={departments} />
-        <EmployeeSourceFilter hasSelectedDepartment={!!selected} />
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <span className="text-sm font-medium text-neutral-700">{t('employeeSource')}</span>
+          <TabsList size="small" aria-label={t('employeeSource')}>
+            <TabsTrigger value="campus">{t('campusDirectory')}</TabsTrigger>
+            <TabsTrigger value="personnel" disabled={!selected}>
+              {t('personnelSource')}
+            </TabsTrigger>
+          </TabsList>
+        </div>
       </div>
-      <EmployeeDirectoryTab selected={selected} hasDepartments={departments.length > 0} view={view} />
-    </>
+      <TabsContent value="campus" className="mt-6 min-w-0">
+        <EmployeeDirectoryTable employees={employees} />
+      </TabsContent>
+      {selected && (
+        <TabsContent value="personnel" className="mt-6 min-w-0">
+          <EmployeePersonnelTable personnel={personnel} />
+        </TabsContent>
+      )}
+    </Tabs>
   );
 }

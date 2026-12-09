@@ -3,20 +3,19 @@
 import { useTranslations } from 'next-intl';
 import { useQueryState } from 'nuqs';
 
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { FilterSelect } from '@/components/ui/filter-select';
 
 import { sessionAdministrationSearchParams } from '../search-params';
 
 const COURSES = [
-  { value: '1', label: 'courseOption', year: 1 },
-  { value: '2', label: 'courseOption', year: 2 },
-  { value: '3', label: 'courseOption', year: 3 },
-  { value: '4', label: 'courseOption', year: 4 },
-  { value: '5', label: 'mastersCourse', year: 1 },
-  { value: '6', label: 'mastersCourse', year: 2 },
-  { value: '7', label: 'phdCourse', year: 1 },
-  { value: '8', label: 'phdCourse', year: 2 },
+  { value: 1, label: 'courseOption', year: 1 },
+  { value: 2, label: 'courseOption', year: 2 },
+  { value: 3, label: 'courseOption', year: 3 },
+  { value: 4, label: 'courseOption', year: 4 },
+  { value: 5, label: 'mastersCourse', year: 1 },
+  { value: 6, label: 'mastersCourse', year: 2 },
+  { value: 7, label: 'phdCourse', year: 1 },
+  { value: 8, label: 'phdCourse', year: 2 },
 ] as const;
 
 export function CourseFilter() {
@@ -26,25 +25,18 @@ export function CourseFilter() {
     sessionAdministrationSearchParams.course.withOptions({ shallow: false, history: 'replace' }),
   );
 
-  const handleCourseChange = (value: string) => {
-    void setCourse(Number(value));
+  const handleCourseChange = (value: number | null) => {
+    if (value !== null) {
+      void setCourse(value);
+    }
   };
 
   return (
-    <div className="flex items-center gap-3">
-      <Label htmlFor="session-course">{t('course')}</Label>
-      <Select value={String(course)} onValueChange={handleCourseChange}>
-        <SelectTrigger id="session-course" variant="small">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {COURSES.map(({ value, label, year }) => (
-            <SelectItem key={value} value={value}>
-              {t(label, { course: year })}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
+    <FilterSelect
+      label={t('course')}
+      value={course}
+      options={COURSES.map(({ value, label, year }) => ({ value, label: t(label, { course: year }) }))}
+      onChange={handleCourseChange}
+    />
   );
 }

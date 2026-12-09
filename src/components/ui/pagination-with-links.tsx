@@ -96,8 +96,6 @@ export function PaginationWithLinks({
           <PaginationItem>
             <PaginationNext
               href={buildLink(Math.min(page + 1, totalPageCount))}
-              aria-disabled={page >= totalPageCount}
-              tabIndex={page >= totalPageCount ? -1 : undefined}
               className={`text-lg font-semibold text-neutral-900 ${
                 page >= totalPageCount ? 'pointer-events-none opacity-50' : undefined
               }`}

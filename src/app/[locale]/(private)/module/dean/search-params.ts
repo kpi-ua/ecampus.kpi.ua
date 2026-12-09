@@ -1,4 +1,4 @@
-import { createLoader, createParser, parseAsBoolean, parseAsString, parseAsStringLiteral } from 'nuqs/server';
+import { createLoader, createParser, parseAsBoolean, parseAsString } from 'nuqs/server';
 
 const parseAsId = createParser({
   parse(value) {
@@ -21,11 +21,6 @@ export const studentSearchParams = {
   }),
   group: parseAsString,
 };
-export const employeeSearchParams = {
-  ...departmentSearchParams,
-  view: parseAsStringLiteral(['campus', 'personnel']).withDefault('campus'),
-};
-
 export const unassignedSearchParam = parseAsBoolean.withDefault(false);
 export const loadResponsibilitySearchParams = createLoader({
   ...departmentSearchParams,
@@ -35,4 +30,3 @@ export const loadResponsibilitySearchParams = createLoader({
 export const loadDepartmentSearchParams = createLoader(departmentSearchParams);
 export const loadSurveySearchParams = createLoader(surveySearchParams);
 export const loadStudentSearchParams = createLoader(studentSearchParams);
-export const loadEmployeeSearchParams = createLoader(employeeSearchParams);
