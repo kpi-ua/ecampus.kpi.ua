@@ -4,7 +4,9 @@ import { useTranslations } from 'next-intl';
 import { dash } from 'radash';
 import { useState } from 'react';
 
+import { getSessionSheetRowLinks } from '@/app/[locale]/(private)/module/vedomostadmin/utils/get-session-sheet-row-links';
 import { EyeRegular } from '@/app/images';
+import { Paragraph } from '@/components/typography';
 import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -23,16 +25,17 @@ const statusVariants: Record<SessionSheetStatus, BadgeProps['variant']> = {
   [SessionSheetStatus.Open]: 'success',
   [SessionSheetStatus.Closed]: 'neutral',
   [SessionSheetStatus.Upcoming]: 'blue',
-  [SessionSheetStatus.Unscheduled]: 'default',
+  [SessionSheetStatus.Unscheduled]: 'yellow',
 };
 
 interface Props {
   sheets: SessionSheet[];
   course: number;
-  lecturerView: boolean;
+  employeeId: string | null;
 }
 
-export function SessionSheetsTable({ sheets, course, lecturerView }: Props) {
+export function SessionSheetsTable({ sheets, course, employeeId }: Props) {
+  const lecturerView = employeeId !== null;
   const t = useTranslations('private.session-administration');
   const tStudyForm = useTranslations('global.enums.study-form');
   const [selectedStatuses, setSelectedStatuses] = useState<Option[]>([]);
@@ -100,6 +103,9 @@ export function SessionSheetsTable({ sheets, course, lecturerView }: Props) {
           </div>
         </div>
       </div>
+      <Paragraph role="status" className="m-0 text-sm font-semibold">
+        {t('count', { visible: rows.length, total: sheets.length })}
+      </Paragraph>
       <Table className="min-w-[66rem] [&_th]:h-10">
         <TableHeader>
           <TableRow>
@@ -123,46 +129,45 @@ export function SessionSheetsTable({ sheets, course, lecturerView }: Props) {
               </TableCell>
             </TableRow>
           )}
-          {rows.map((sheet) => (
-            <TableRow key={sheet.id + ':' + sheet.retake}>
-              <TableCell>{sheet.number ?? EMPTY_VALUE}</TableCell>
-              <TableCell>{sheet.course}</TableCell>
-              <TableCell>
-                <Badge variant={statusVariants[sheet.status]} className="border whitespace-nowrap">
-                  {t(sheet.status)}
-                </Badge>
-              </TableCell>
-              <TableCell>{sheet.group ?? EMPTY_VALUE}</TableCell>
-              <TableCell>{formatDateOrPlaceholder(sheet.opensAt)}</TableCell>
-              <TableCell>{formatDateOrPlaceholder(sheet.examAt)}</TableCell>
-              <TableCell>{formatDateOrPlaceholder(sheet.closesAt)}</TableCell>
-              <TableCell>{sheet.discipline ?? EMPTY_VALUE}</TableCell>
-              <TableCell>
-                {!lecturerView && sheet.employeeId && sheet.employeeId !== '0' ? (
-                  <Link
-                    className="text-basic-blue underline"
-                    href={{ pathname: '/module/vedomostadmin', query: { employeeId: sheet.employeeId } }}
-                  >
-                    {sheet.lecturer ?? EMPTY_VALUE}
-                  </Link>
-                ) : (
-                  (sheet.lecturer ?? EMPTY_VALUE)
-                )}
-              </TableCell>
-              <TableCell>
-                <Button asChild variant="secondary" size="small" icon={<EyeRegular />} className="px-2 py-1.5">
-                  <Link
-                    href={{
-                      pathname: '/module/vedomostadmin/sheets/' + encodeURIComponent(sheet.id) + '/' + sheet.retake,
-                      query: { course: lecturerView ? 0 : course },
-                    }}
-                  >
-                    {t('view')}
-                  </Link>
-                </Button>
-              </TableCell>
-            </TableRow>
-          ))}
+          {rows.map((sheet) => {
+            const { sheetHref, lecturerCellHref, lecturerLabel } = getSessionSheetRowLinks(
+              sheet,
+              course,
+              employeeId,
+              t,
+            );
+
+            return (
+              <TableRow key={sheet.id + ':' + sheet.retake}>
+                <TableCell>{sheet.number ?? EMPTY_VALUE}</TableCell>
+                <TableCell>{sheet.course}</TableCell>
+                <TableCell>
+                  <Badge variant={statusVariants[sheet.status]} className="border whitespace-nowrap">
+                    {t(sheet.status)}
+                  </Badge>
+                </TableCell>
+                <TableCell className="whitespace-nowrap">{sheet.group ?? EMPTY_VALUE}</TableCell>
+                <TableCell>{formatDateOrPlaceholder(sheet.opensAt)}</TableCell>
+                <TableCell>{formatDateOrPlaceholder(sheet.examAt)}</TableCell>
+                <TableCell>{formatDateOrPlaceholder(sheet.closesAt)}</TableCell>
+                <TableCell>{sheet.discipline ?? EMPTY_VALUE}</TableCell>
+                <TableCell>
+                  {lecturerCellHref ? (
+                    <Link className="text-basic-blue underline" href={lecturerCellHref}>
+                      {lecturerLabel}
+                    </Link>
+                  ) : (
+                    lecturerLabel
+                  )}
+                </TableCell>
+                <TableCell>
+                  <Button asChild variant="secondary" size="small" icon={<EyeRegular />} className="px-2 py-1.5">
+                    <Link href={sheetHref}>{t('view')}</Link>
+                  </Button>
+                </TableCell>
+              </TableRow>
+            );
+          })}
         </TableBody>
       </Table>
     </div>
