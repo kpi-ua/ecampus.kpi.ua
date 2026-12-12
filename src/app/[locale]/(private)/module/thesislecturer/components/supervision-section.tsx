@@ -6,6 +6,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { ThesisSupervisedCampaign } from '@/types/models/thesis';
 
 import { academicYearLabel } from '../utils/academic-year';
+import { AdmissionBadge } from './admission-badge';
+import { DefenceSummary } from './defence-summary';
 import { StudentLink } from './student-link';
 
 interface Props {
@@ -44,6 +46,7 @@ export const SupervisionSection = ({ supervision }: Props) => {
                   <TableHead>{t('group')}</TableHead>
                   <TableHead>{t('topic')}</TableHead>
                   <TableHead>{t('items')}</TableHead>
+                  <TableHead>{t('defence')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -61,6 +64,10 @@ export const SupervisionSection = ({ supervision }: Props) => {
                       </Badge>
                     </TableCell>
                     <TableCell>{t('items-done', { done: work.itemsDone, total: campaign.items.length })}</TableCell>
+                    <TableCell>
+                      <AdmissionBadge admission={work.admission} />
+                      <DefenceSummary defence={work.defence} className="my-1 text-xs text-neutral-600" />
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>

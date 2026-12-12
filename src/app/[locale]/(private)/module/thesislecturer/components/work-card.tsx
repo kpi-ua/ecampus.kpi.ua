@@ -20,7 +20,9 @@ import {
 
 import { MARK_BADGE } from '../constants';
 import { markOptions } from '../utils/mark-options';
+import { AdmissionBadge } from './admission-badge';
 import { AssignDialog } from './assign-dialog';
+import { DefenceSummary } from './defence-summary';
 import { MarkDialog, ReturnTarget } from './mark-dialog';
 import { MarkMenu } from './mark-menu';
 import { NotesPanel } from './notes-panel';
@@ -209,6 +211,12 @@ export const WorkCard = ({ card, supervisors }: Props) => {
         );
       })}
       <Description className="my-0">{t(hint)}</Description>
+
+      <div className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
+        <Heading4 className="mt-0 mb-2">{t('defence')}</Heading4>
+        <AdmissionBadge admission={work.admission} items={campaign.items} withMissing />
+        <DefenceSummary defence={work.defence} className="my-2" />
+      </div>
 
       {card.notes && (
         <div className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">

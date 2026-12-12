@@ -1751,7 +1751,17 @@
         "NOT_NEEDED": "The department marked the item «Not needed». Only the coordinator can change it.",
         "COMMENT_LENGTH": "The comment is too long.",
         "NOTE_REQUIRED": "The note is empty.",
-        "NOTE_LENGTH": "The note is too long."
+        "NOTE_LENGTH": "The note is too long.",
+        "BOARD_NUMBER": "Enter the board number (up to 32 characters).",
+        "MEMBERS_LENGTH": "The list of board members is too long.",
+        "BOARD_DATES": "Add at least one session day.",
+        "R5": "The date is outside the campaign's academic year.",
+        "BOARD_EXISTS": "The campaign already has a board with this number.",
+        "DATE_IN_USE": "Students are already queued for this day, so it cannot be removed.",
+        "BOARD_HAS_STUDENTS": "Students are queued for this board, so it cannot be deleted.",
+        "DATE_NOT_IN_BOARD": "The board does not sit on this day.",
+        "NOT_ADMITTED": "The student is not admitted to the defence: {count, plural, one {# required item is not done} other {# required items are not done}}.",
+        "NOT_QUEUED": "The student is not in a defence queue."
       },
       "form": {
         "title": "New campaign",
@@ -1805,7 +1815,8 @@
           "None": "No supervisor",
           "Pending": "Application pending",
           "Assigned": "Assigned"
-        }
+        },
+        "defence": "Admission and defence"
       },
       "assign": {
         "title": "Assign a supervisor",
@@ -1946,7 +1957,8 @@
         "required": "required for admission",
         "hint-coordinator": "The coordinator marks their own items and can mark any item «Not needed». The supervisor's items are read-only here.",
         "hint-supervisor": "The supervisor marks their own items and can change or take a mark back. The coordinator's items are read-only here.",
-        "hint-viewer": "Items are marked by the supervisor and the department's coordinator. An item's deadline is a guide."
+        "hint-viewer": "Items are marked by the supervisor and the department's coordinator. An item's deadline is a guide.",
+        "defence": "Defence"
       },
       "mark": {
         "open": "Mark",
@@ -2017,7 +2029,8 @@
         "group": "Group",
         "topic": "Topic",
         "items": "Items",
-        "items-done": "{done} of {total}"
+        "items-done": "{done} of {total}",
+        "defence": "Admission and defence"
       },
       "admission": {
         "tab": "Admission",
@@ -2029,7 +2042,8 @@
         "stopped": "Marked: {count}. Stopped at student {student}",
         "select-all": "Select all",
         "student": "Student",
-        "legend": "✓ done, «—» not done, ! returned for rework, n/a not needed. * An item required for admission. The coordinator can only mark the supervisor's items «Not needed»; a return for rework needs a comment. Who marked an item and when is on the thesis card."
+        "legend": "✓ done, «—» not done, ! returned for rework, n/a not needed. * An item required for admission. The coordinator can only mark the supervisor's items «Not needed»; a return for rework needs a comment. Who marked an item and when is on the thesis card.",
+        "admitted": "Admission"
       },
       "items": {
         "tab": "Campaign",
@@ -2041,6 +2055,66 @@
         "required": "Required for admission",
         "save": "Save changes ({count})",
         "saved": "Campaign items saved"
+      },
+      "defence": {
+        "admitted": "Admitted to the defence",
+        "not-admitted": "Not admitted",
+        "missing": "Not done: {items}",
+        "placed-at": "Board {board}, {date}, No. {position}",
+        "not-placed": "Not assigned to a board",
+        "move-title": "Move the defence",
+        "place-title": "Add to the defence queue",
+        "dialog-description": "{student}, {group}",
+        "board": "Examination board",
+        "board-placeholder": "Choose a board",
+        "board-name": "Board {number}",
+        "day": "Session day",
+        "day-placeholder": "Choose a day",
+        "at-end": "The student goes to the end of that day's queue; use the arrows to change the order.",
+        "cancel": "Cancel",
+        "submit": "Save",
+        "placed": "Queue updated"
+      },
+      "boards": {
+        "tab": "Boards and defence",
+        "title": "Examination boards",
+        "empty": "No boards yet.",
+        "edit": "Edit",
+        "delete": "Delete",
+        "deleted": "Board deleted",
+        "members-value": "Members: {members}",
+        "day-chip": "{date} · {count}",
+        "dates-hint": "Session days must fall within the campaign's academic year. A day that already has a queue cannot be removed.",
+        "queue-title": "Board {board} queue for {date}: {count}",
+        "queue-empty": "Nobody is queued for this day.",
+        "student": "Student",
+        "topic": "Topic",
+        "supervisor": "Supervisor",
+        "actions": "Actions",
+        "up": "Move up",
+        "down": "Move down",
+        "moved": "Order changed",
+        "move": "Move",
+        "remove": "Remove from queue",
+        "removed": "Student removed from the queue",
+        "move-hint": "The number in the queue sets the order of defences that day. Moving or removing a student shifts the numbers of the rest.",
+        "waiting-title": "Not queued yet: {count}",
+        "waiting-empty": "Every student has been assigned to a board.",
+        "admission": "Admission",
+        "place": "Add to queue",
+        "waiting-hint": "Only an admitted student can be queued: every required item must be done or marked «Not needed».",
+        "edit-title": "Board {number}",
+        "add-title": "New board",
+        "number": "Number",
+        "members": "Members",
+        "members-placeholder": "Chair, members, secretary",
+        "dates": "Session days",
+        "remove-date": "Remove {date}",
+        "add-date": "Add day",
+        "save": "Save",
+        "add": "Add board",
+        "cancel": "Cancel",
+        "saved": "Board saved"
       }
     },
     "thesis": {
