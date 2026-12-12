@@ -1870,13 +1870,8 @@
       "unassign": {
         "title": "Зняти закріплення",
         "description": "{student}, керівник {supervisor}. Місце керівника звільниться.",
-        "comment": "Коментар (обов'язково)",
-        "cancel": "Скасувати",
         "submit": "Зняти",
-        "done": "Закріплення знято",
-        "validation": {
-          "comment-required": "Додайте коментар"
-        }
+        "done": "Закріплення знято"
       },
       "distribution": {
         "tab": "Розподіл (без керівника: {count})",

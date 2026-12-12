@@ -1870,13 +1870,8 @@
       "unassign": {
         "title": "Remove the assignment",
         "description": "{student}, supervisor {supervisor}. The supervisor's place becomes free.",
-        "comment": "Comment (required)",
-        "cancel": "Cancel",
         "submit": "Remove",
-        "done": "Assignment removed",
-        "validation": {
-          "comment-required": "Add a comment"
-        }
+        "done": "Assignment removed"
       },
       "distribution": {
         "tab": "Distribution (no supervisor: {count})",
