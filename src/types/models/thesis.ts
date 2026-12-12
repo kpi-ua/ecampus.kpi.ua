@@ -46,6 +46,19 @@ export interface ThesisStudent {
 
 export type ThesisAssignmentState = 'None' | 'Pending' | 'Assigned';
 
+/** `Agreed` is ready for the submission; `Ordered` carries the order's wording, number and date. */
+export type ThesisTopicState = 'None' | 'Proposed' | 'Returned' | 'Agreed' | 'Ordered';
+
+export interface ThesisTopic {
+  state: ThesisTopicState;
+  uk: string | null;
+  en: string | null;
+  /** The supervisor's comment on a returned topic. */
+  comment: string | null;
+  orderNumber: string | null;
+  orderDate: string | null;
+}
+
 /** A row of the campaign's list of works; `workId` is null until the first action on the student. */
 export interface ThesisWorkSummary {
   workId: number | null;
@@ -57,6 +70,7 @@ export interface ThesisWorkSummary {
   supervisorId: number | null;
   supervisorName: string | null;
   assignmentState: ThesisAssignmentState;
+  topic: ThesisTopic;
   /** False for a student who left the study plan; null when the study plan could not be read. */
   inStudyPlan: boolean | null;
 }
@@ -91,6 +105,20 @@ export interface ThesisDepartmentStaff {
 export interface ThesisStudentView {
   campaign: ThesisCampaign | null;
   studyPlanAvailable: boolean;
+}
+
+/** Without a wording the order approves the student's current topic. */
+export interface ThesisOrderItem {
+  studentId: number;
+  topicUk: string | null;
+  topicEn: string | null;
+}
+
+export interface ThesisOrderPayload {
+  number: string;
+  /** YYYY-MM-DD */
+  date: string;
+  items: ThesisOrderItem[];
 }
 
 export interface CreateThesisCampaignPayload {

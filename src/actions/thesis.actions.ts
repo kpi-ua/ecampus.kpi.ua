@@ -10,6 +10,7 @@ import {
   ThesisCampaignWorks,
   ThesisDepartment,
   ThesisDepartmentStaff,
+  ThesisOrderPayload,
   ThesisStudentView,
   ThesisSupervisor,
 } from '@/types/models/thesis';
@@ -124,4 +125,39 @@ export const unassignThesisSupervisor = async (campaignId: number, studentId: nu
     body: JSON.stringify({ comment }),
   });
   return toResult(response, 'Failed to take the supervisor away');
+};
+
+export const setThesisTopic = async (campaignId: number, studentId: number, topicUk: string, topicEn: string) => {
+  const response = await campusFetch(`thesis/campaigns/${campaignId}/students/${studentId}/topic`, {
+    method: 'PUT',
+    body: JSON.stringify({ topicUk, topicEn }),
+  });
+  return toResult(response, 'Failed to set the topic');
+};
+
+export const applyThesisOrder = async (campaignId: number, payload: ThesisOrderPayload) => {
+  const response = await campusFetch(`thesis/campaigns/${campaignId}/orders`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+  return toResult(response, 'Failed to apply the order');
+};
+
+/** The submission (DOCX) of the chosen students, or of all with an agreed topic when none are chosen. */
+export const getThesisSubmission = async (
+  campaignId: number,
+  studentIds: number[],
+  notOrdered: boolean,
+): Promise<{ ok: true; file: Blob } | { ok: false; code: string; count: number | null }> => {
+  const query = new URLSearchParams({ notOrdered: String(notOrdered) });
+  studentIds.forEach((id) => query.append('studentIds', String(id)));
+  const response = await campusFetch(`thesis/campaigns/${campaignId}/submission?${query}`, {
+    headers: { Accept: '*/*' },
+  });
+  if (response.ok) {
+    return { ok: true, file: await response.blob() };
+  }
+
+  const result = await toResult(response, 'Failed to export the submission');
+  return result.ok ? { ok: false, code: 'UNKNOWN', count: null } : result;
 };
