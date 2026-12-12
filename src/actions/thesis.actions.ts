@@ -7,13 +7,15 @@ import {
   CreateThesisCampaignPayload,
   ThesisActionResult,
   ThesisCampaign,
-  ThesisCampaignStudents,
+  ThesisCampaignWorks,
   ThesisDepartment,
+  ThesisDepartmentStaff,
   ThesisStudentView,
+  ThesisSupervisor,
 } from '@/types/models/thesis';
 
-// URL pathname (no [locale] prefix, no route group).
-const THESIS_LECTURER_PATH = '/module/thesislecturer';
+// The route of the staff module, so that its nested campaign pages are revalidated too.
+const THESIS_LECTURER_ROUTE = '/[locale]/(private)/module/thesislecturer';
 
 const read = async <T>(url: string, failure: string): Promise<T> => {
   const response = await campusFetch<T>(url);
@@ -29,31 +31,40 @@ export const getThesisDepartments = async (): Promise<ThesisDepartment[]> =>
 export const getThesisCampaigns = async (): Promise<ThesisCampaign[]> =>
   read<ThesisCampaign[]>('thesis/campaigns', 'Failed to fetch thesis campaigns');
 
-/** `null` when the campaign is unknown or belongs to a department the user does not coordinate or head. */
-export const getThesisCampaignStudents = async (id: number): Promise<ThesisCampaignStudents | null> => {
-  const response = await campusFetch<ThesisCampaignStudents>(`thesis/campaigns/${id}/students`);
+/** `null` when the campaign is unknown or the user may not see it. */
+const readCampaignPart = async <T>(url: string, failure: string): Promise<T | null> => {
+  const response = await campusFetch<T>(url);
   if (response.status === 403 || response.status === 404) {
     return null;
   }
   if (!response.ok) {
-    throw new Error(`Failed to fetch thesis students: ${response.status} ${response.statusText}`);
+    throw new Error(`${failure}: ${response.status} ${response.statusText}`);
   }
-  return (await response.json()) as ThesisCampaignStudents;
+  return (await response.json()) as T;
 };
+
+export const getThesisCampaignWorks = async (id: number): Promise<ThesisCampaignWorks | null> =>
+  readCampaignPart<ThesisCampaignWorks>(`thesis/campaigns/${id}/works`, 'Failed to fetch thesis works');
+
+export const getThesisSupervisors = async (id: number): Promise<ThesisSupervisor[] | null> =>
+  readCampaignPart<ThesisSupervisor[]>(`thesis/campaigns/${id}/supervisors`, 'Failed to fetch thesis supervisors');
+
+export const getThesisStaff = async (id: number): Promise<ThesisDepartmentStaff | null> =>
+  readCampaignPart<ThesisDepartmentStaff>(`thesis/campaigns/${id}/staff`, 'Failed to fetch the department staff');
 
 export const getThesisStudentView = async (): Promise<ThesisStudentView> =>
   read<ThesisStudentView>('thesis/my', 'Failed to fetch the thesis student view');
 
 const toResult = async (response: Response, failure: string): Promise<ThesisActionResult> => {
   if (response.ok) {
-    revalidatePath(THESIS_LECTURER_PATH);
+    revalidatePath(THESIS_LECTURER_ROUTE, 'layout');
     return { ok: true };
   }
 
   if (response.status === 400) {
-    const body = (await response.json().catch(() => null)) as { code?: string } | null;
+    const body = (await response.json().catch(() => null)) as { code?: string; count?: number | null } | null;
     if (body?.code) {
-      return { ok: false, code: body.code };
+      return { ok: false, code: body.code, count: body.count ?? null };
     }
   }
 
@@ -68,4 +79,49 @@ export const createThesisCampaign = async (payload: CreateThesisCampaignPayload)
 export const deleteThesisCampaign = async (id: number): Promise<ThesisActionResult> => {
   const response = await campusFetch(`thesis/campaigns/${id}`, { method: 'DELETE' });
   return toResult(response, 'Failed to delete the thesis campaign');
+};
+
+export const setThesisDefaultQuota = async (campaignId: number, defaultQuota: number | null) => {
+  const response = await campusFetch(`thesis/campaigns/${campaignId}/default-quota`, {
+    method: 'PUT',
+    body: JSON.stringify({ defaultQuota }),
+  });
+  return toResult(response, 'Failed to set the default plan');
+};
+
+/** Adds the supervisor or changes the plan; a null `quota` gives a new supervisor the default plan. */
+export const setThesisQuota = async (campaignId: number, supervisorId: number, quota: number | null) => {
+  const response = await campusFetch(`thesis/campaigns/${campaignId}/supervisors/${supervisorId}`, {
+    method: 'PUT',
+    body: JSON.stringify({ quota }),
+  });
+  return toResult(response, 'Failed to set the plan of places');
+};
+
+export const removeThesisSupervisor = async (campaignId: number, supervisorId: number) => {
+  const response = await campusFetch(`thesis/campaigns/${campaignId}/supervisors/${supervisorId}`, {
+    method: 'DELETE',
+  });
+  return toResult(response, 'Failed to remove the supervisor');
+};
+
+export const assignThesisSupervisor = async (
+  campaignId: number,
+  studentId: number,
+  supervisorId: number,
+  comment: string | null,
+) => {
+  const response = await campusFetch(`thesis/campaigns/${campaignId}/students/${studentId}/supervisor`, {
+    method: 'PUT',
+    body: JSON.stringify({ supervisorId, comment }),
+  });
+  return toResult(response, 'Failed to assign the supervisor');
+};
+
+export const unassignThesisSupervisor = async (campaignId: number, studentId: number, comment: string) => {
+  const response = await campusFetch(`thesis/campaigns/${campaignId}/students/${studentId}/unassign`, {
+    method: 'POST',
+    body: JSON.stringify({ comment }),
+  });
+  return toResult(response, 'Failed to take the supervisor away');
 };

@@ -25,6 +25,8 @@ export interface ThesisCampaign {
   level: ThesisLevel;
   state: ThesisCampaignState;
   items: ThesisCampaignItem[];
+  /** The plan of places offered to a supervisor added to the campaign. */
+  defaultQuota: number | null;
   createdAt: string;
 }
 
@@ -42,11 +44,48 @@ export interface ThesisStudent {
   groupName: string;
 }
 
-/** `studyPlanAvailable` is false when the study plan could not be read: the lists are then empty. */
-export interface ThesisCampaignStudents {
-  students: ThesisStudent[];
+export type ThesisAssignmentState = 'None' | 'Pending' | 'Assigned';
+
+/** A row of the campaign's list of works; `workId` is null until the first action on the student. */
+export interface ThesisWorkSummary {
+  workId: number | null;
+  /** The student's Campus user account. */
+  studentId: number;
+  deanStudentId: string | null;
+  fullName: string;
+  groupName: string;
+  supervisorId: number | null;
+  supervisorName: string | null;
+  assignmentState: ThesisAssignmentState;
+  /** False for a student who left the study plan; null when the study plan could not be read. */
+  inStudyPlan: boolean | null;
+}
+
+/** `studyPlanAvailable` is false when the study plan could not be read: only the module's works are listed. */
+export interface ThesisCampaignWorks {
+  works: ThesisWorkSummary[];
   unmatched: ThesisStudent[];
   studyPlanAvailable: boolean;
+}
+
+export interface ThesisSupervisor {
+  userAccountId: number;
+  fullName: string;
+  quota: number;
+  assigned: number;
+  free: number;
+}
+
+export interface ThesisStaffMember {
+  userAccountId: number;
+  fullName: string;
+  position: string;
+}
+
+/** `available` is false when the department's staff could not be read. */
+export interface ThesisDepartmentStaff {
+  members: ThesisStaffMember[];
+  available: boolean;
 }
 
 export interface ThesisStudentView {
@@ -60,5 +99,8 @@ export interface CreateThesisCampaignPayload {
   level: ThesisLevel;
 }
 
-/** A broken campaign rule (R3, E4) comes back as its code, so the page can explain it. */
-export type ThesisActionResult = { ok: true } | { ok: false; code: string };
+/**
+ * A broken rule comes back as its code (R3, R4, E4, NO_PLACE, …), so the page can explain it; `count` is the
+ * number the message names, such as the students already assigned (R4).
+ */
+export type ThesisActionResult = { ok: true } | { ok: false; code: string; count: number | null };
