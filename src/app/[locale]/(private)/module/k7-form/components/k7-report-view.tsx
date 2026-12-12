@@ -1,10 +1,12 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { getK7FormRequests } from '@/actions/k7-form.actions';
 import { K7UniversityFilterSelection } from '@/app/[locale]/(private)/module/k7-form/components/types';
 import { SpinnerGap } from '@/app/images';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Card } from '@/components/ui/card';
 import { useServerErrorToast } from '@/hooks/use-server-error-toast';
 import {
@@ -50,6 +52,7 @@ export const K7ReportView = ({
   hasDepartmentProfiles,
   all,
 }: Props) => {
+  const t = useTranslations('private.k-7.generation');
   const [reports, setReports] = useState(initialReports);
   const [universitySelection, setUniversitySelection] = useState<K7UniversityFilterSelection>({});
   const [isLoadingReports, setIsLoadingReports] = useState(false);
@@ -142,6 +145,12 @@ export const K7ReportView = ({
 
   return (
     <>
+      {!filters.generationEnabled && (
+        <Alert>
+          <AlertTitle>{t('pausedTitle')}</AlertTitle>
+          <AlertDescription>{t('pausedDescription')}</AlertDescription>
+        </Alert>
+      )}
       <Card className="min-w-0 overflow-hidden rounded-lg border border-neutral-divider bg-white shadow-none">
         <K7DashboardNavigation
           activeView={activeView}
@@ -158,6 +167,7 @@ export const K7ReportView = ({
           )}
           {activeView === K7_DASHBOARD_VIEW.Department && (
             <K7DepartmentReportFilters
+              generationEnabled={filters.generationEnabled}
               years={filters.years}
               profiles={departmentProfiles}
               reports={visibleReports}
@@ -166,6 +176,7 @@ export const K7ReportView = ({
           )}
           {activeView === K7_DASHBOARD_VIEW.University && (
             <K7UniversityReportFilters
+              generationEnabled={filters.generationEnabled}
               years={filters.years}
               faculties={filters.faculties}
               cathedras={filters.cathedras}
@@ -187,7 +198,12 @@ export const K7ReportView = ({
             <SpinnerGap className="text-basic-blue" />
           </div>
         ) : (
-          <K7ReportsTable reports={visibleReports} departmentNames={departmentNames} all={all} />
+          <K7ReportsTable
+            generationEnabled={filters.generationEnabled}
+            reports={visibleReports}
+            departmentNames={departmentNames}
+            all={all}
+          />
         )}
       </div>
     </>

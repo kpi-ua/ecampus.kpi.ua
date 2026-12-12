@@ -19,6 +19,7 @@ import { K7ReportErrorDialog } from './k7-report-error-dialog';
 type ReportStatusKey = 'pending' | 'ready' | 'inProgress' | 'dataReady' | 'error';
 
 interface Props {
+  generationEnabled: boolean;
   reports: K7ReportRequest[];
   departmentNames: Record<number, string>;
   all: boolean;
@@ -40,7 +41,7 @@ const statusBadgeClassName: Record<ReportStatusKey, string> = {
   error: 'border-status-danger-300 bg-status-danger-100 text-status-danger-300',
 };
 
-export const K7ReportsTable = ({ reports, departmentNames, all }: Props) => {
+export const K7ReportsTable = ({ generationEnabled, reports, departmentNames, all }: Props) => {
   const t = useTranslations('private.k-7');
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -167,7 +168,11 @@ export const K7ReportsTable = ({ reports, departmentNames, all }: Props) => {
         </TableBody>
       </Table>
 
-      <K7ReportErrorDialog report={errorReport} onClose={() => setErrorReport(undefined)} />
+      <K7ReportErrorDialog
+        generationEnabled={generationEnabled}
+        report={errorReport}
+        onClose={() => setErrorReport(undefined)}
+      />
     </>
   );
 };
