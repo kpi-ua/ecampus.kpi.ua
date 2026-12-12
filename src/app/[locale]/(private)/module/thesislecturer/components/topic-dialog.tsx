@@ -6,7 +6,7 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
-import { setThesisTopic } from '@/actions/thesis.actions';
+import { proposeThesisTopic, setThesisTopic } from '@/actions/thesis.actions';
 import { Paragraph } from '@/components/typography';
 import { Button } from '@/components/ui/button';
 import {
@@ -28,10 +28,12 @@ import { MAX_TOPIC_LENGTH } from '../constants';
 interface Props {
   campaignId: number;
   work: ThesisWorkSummary | null;
+  /** The student proposes their own topic to the supervisor instead of the coordinator entering it. */
+  propose?: boolean;
   onClose: () => void;
 }
 
-export const TopicDialog = ({ campaignId, work, onClose }: Props) => {
+export const TopicDialog = ({ campaignId, work, propose = false, onClose }: Props) => {
   const t = useTranslations('private.thesislecturer.topic');
   const tErrors = useTranslations('private.thesislecturer.errors');
   const { errorToast } = useServerErrorToast();
@@ -56,9 +58,11 @@ export const TopicDialog = ({ campaignId, work, onClose }: Props) => {
       return;
     }
     try {
-      const result = await setThesisTopic(campaignId, work.studentId, values.uk, values.en);
+      const result = propose
+        ? await proposeThesisTopic(values.uk, values.en)
+        : await setThesisTopic(campaignId, work.studentId, values.uk, values.en);
       if (result.ok) {
-        toast({ title: t('done') });
+        toast({ title: propose ? t('proposed') : t('done') });
         onClose();
       } else {
         form.setError('root', { message: tErrors(result.code, { count: result.count ?? 0 }) });
@@ -72,9 +76,11 @@ export const TopicDialog = ({ campaignId, work, onClose }: Props) => {
     <Dialog open={!!work} onOpenChange={(open) => !open && !form.formState.isSubmitting && onClose()}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{t('title')}</DialogTitle>
+          <DialogTitle>{propose ? t('propose-title') : t('title')}</DialogTitle>
           <DialogDescription>
-            {work && t('description', { student: work.fullName, group: work.groupName })}
+            {propose
+              ? t('propose-description')
+              : work && t('description', { student: work.fullName, group: work.groupName })}
           </DialogDescription>
         </DialogHeader>
         {work?.topic.state === 'Returned' && work.topic.comment && (
@@ -120,7 +126,7 @@ export const TopicDialog = ({ campaignId, work, onClose }: Props) => {
                 {t('cancel')}
               </Button>
               <Button type="submit" loading={form.formState.isSubmitting}>
-                {t('submit')}
+                {propose ? t('propose-submit') : t('submit')}
               </Button>
             </DialogFooter>
           </form>

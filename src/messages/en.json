@@ -1646,7 +1646,7 @@
         "E4": "A closed campaign cannot be changed.",
         "E3": "A campaign that already has students' records cannot be deleted, only closed.",
         "R4": "{count, plural, one {# student is} other {# students are}} already assigned to the supervisor.",
-        "NO_PLACE": "The supervisor has no free places. Increase the plan first.",
+        "NO_PLACE": "The supervisor has no free places. A place frees up when the department raises the plan or takes an assignment away.",
         "NOT_SUPERVISOR": "This employee has no plan of places in the campaign.",
         "COMMENT_REQUIRED": "Add a comment.",
         "NOT_IN_PLAN": "The student is not among the campaign's thesis students in the My KPI study plan.",
@@ -1673,7 +1673,21 @@
         "BOARD_HAS_STUDENTS": "Students are queued for this board, so it cannot be deleted.",
         "DATE_NOT_IN_BOARD": "The board does not sit on this day.",
         "NOT_ADMITTED": "The student is not admitted to the defence: {count, plural, one {# required item is not done} other {# required items are not done}}.",
-        "NOT_QUEUED": "The student is not in a defence queue."
+        "NOT_QUEUED": "The student is not in a defence queue.",
+        "CHOICE_DATES": "Enter both the start and the end of the choice of supervisor.",
+        "R1": "The choice cannot end before it starts.",
+        "R2": "The topics cannot end before the choice of supervisor.",
+        "E1": "A date that has come cannot change; an end can only be extended.",
+        "PAST_DATE": "The end date has already passed.",
+        "CHOICE_CLOSED": "Choosing a supervisor is closed now.",
+        "HAS_SUPERVISOR": "The supervisor is already assigned.",
+        "HAS_APPLICATION": "You already have a request awaiting a decision. Cancel it to send a new one.",
+        "NO_APPLICATION": "No request awaits a decision: it was cancelled or already decided.",
+        "MESSAGE_LENGTH": "The message is too long.",
+        "TOPIC_CLOSED": "The time for proposing topics is over. The department will enter the topic.",
+        "NO_SUPERVISOR": "You can propose a topic once your supervisor is assigned.",
+        "TOPIC_AGREED": "The topic is already agreed.",
+        "NOT_PROPOSED": "No topic awaits agreement."
       },
       "form": {
         "title": "New campaign",
@@ -1838,7 +1852,11 @@
         "validation": {
           "required": "Enter the topic",
           "too-long": "At most {max} characters"
-        }
+        },
+        "proposed": "Topic sent to the supervisor",
+        "propose-title": "Thesis topic",
+        "propose-description": "The supervisor agrees the topic in Ukrainian and English.",
+        "propose-submit": "Send to the supervisor"
       },
       "order": {
         "title": "Order: {count, plural, one {# student} other {# students}}",
@@ -1887,7 +1905,8 @@
         "hint-coordinator": "The coordinator marks their own items and can mark any item «Not needed». The supervisor's items are read-only here.",
         "hint-supervisor": "The supervisor marks their own items and can change or take a mark back. The coordinator's items are read-only here.",
         "hint-viewer": "Items are marked by the supervisor and the department's coordinator. An item's deadline is a guide.",
-        "defence": "Defence"
+        "defence": "Defence",
+        "pending-supervisor": "Request to supervisor {name} awaits the decision"
       },
       "mark": {
         "open": "Mark",
@@ -1948,7 +1967,9 @@
         "assigned": "Assigned to supervisor {name}",
         "by-department": "by the department",
         "pending": "Request to supervisor {name}",
-        "unassigned": "Assignment to supervisor {name} taken away"
+        "unassigned": "Assignment to supervisor {name} taken away",
+        "cancelled": "Request to supervisor {name} cancelled",
+        "declined": "Request to supervisor {name} declined"
       },
       "supervision": {
         "title": "My thesis students",
@@ -2057,7 +2078,7 @@
       },
       "attention": {
         "title": "Needs attention: {count}",
-        "description": "Students who left the study plan, items past their deadline and items returned for rework. A deadline blocks nothing.",
+        "description": "Students who left the study plan, requests awaiting a supervisor's decision, items past their deadline and items returned for rework. A deadline blocks nothing.",
         "empty": "All clear: no overdue or returned items.",
         "student": "Student",
         "supervisor": "Supervisor",
@@ -2065,10 +2086,12 @@
         "reasons": {
           "not-in-plan": "No longer in the study plan",
           "overdue": "Past the deadline",
-          "returned": "Returned for rework"
+          "returned": "Returned for rework",
+          "pending": "Request awaiting decision"
         },
         "show-all": "Show all ({count})",
-        "show-less": "Show less"
+        "show-less": "Show less",
+        "waiting": "{days, plural, =0 {sent today} one {waiting # day} other {waiting # days}}"
       },
       "campaign": {
         "export": "Export XLSX",
@@ -2090,6 +2113,63 @@
         "supervision": "My students",
         "groups": "My groups",
         "department": "Department"
+      },
+      "comment-dialog": {
+        "comment": "Comment",
+        "cancel": "Cancel",
+        "validation": {
+          "required": "Add a comment",
+          "too-long": "At most {max} characters"
+        }
+      },
+      "applications": {
+        "title": "Students' requests: {count}",
+        "hint": "{free, plural, one {# free place.} other {# free places.}} Declining needs a comment.",
+        "no-place": "No free places: you can accept a request once the department raises your plan. Declining needs a comment.",
+        "student": "Student",
+        "message": "Message",
+        "applied": "Sent",
+        "waiting": "{days, plural, =0 {today} one {# day ago} other {# days ago}}",
+        "actions": "Actions",
+        "accept": "Accept",
+        "decline": "Decline",
+        "accepted": "{student} is now assigned to you",
+        "declined": "Request declined",
+        "decline-title": "Decline the request",
+        "decline-description": "{student} will see your comment and can apply to another supervisor."
+      },
+      "topic-review": {
+        "propose": "Propose a topic",
+        "correct": "Change the topic",
+        "until": "until {date} inclusive",
+        "agree": "Agree the topic",
+        "return": "Return",
+        "agreed": "Topic agreed",
+        "returned": "Topic returned to the student",
+        "return-title": "Return the topic",
+        "return-description": "{student} will see your comment and can correct the topic."
+      },
+      "dates": {
+        "title": "Students' choice of supervisor and topics",
+        "hint": "Without dates students neither send requests nor propose topics: the coordinator enters everything.",
+        "choice": {
+          "none": "No window for choosing a supervisor is set.",
+          "not-started": "Choosing a supervisor opens on {start} and lasts until {end} inclusive.",
+          "open": "Choosing a supervisor is open until {end} inclusive.",
+          "ended": "Choosing a supervisor ended on {end}."
+        },
+        "closed-early": "It was closed early.",
+        "choiceDateStart": "Choice of supervisor starts",
+        "choiceDateEnd": "Choice of supervisor ends",
+        "topicDateEnd": "Topics end",
+        "rules": "A date that has come cannot change; the ends of the choice and of the topics can be extended. An extension reopens the choice only for students without a supervisor.",
+        "save": "Save the dates",
+        "saved": "Dates saved",
+        "close-choice": "Close the choice now",
+        "close-title": "Close the choice of supervisor now?",
+        "close-description": "No new requests will be accepted. Requests awaiting a decision stay with the supervisors; assignments do not change. The choice can be extended again.",
+        "cancel": "Cancel",
+        "choice-closed": "Choice of supervisor closed"
       }
     },
     "thesis": {
@@ -2101,7 +2181,40 @@
       },
       "not-a-thesis-student": "This academic year you are not writing a thesis in a department's campaign.",
       "unavailable": "The My KPI study plan could not be checked. Please try again later.",
-      "supervisor-pending": "The department will assign your supervisor and topic. They will appear here once assigned."
+      "supervisor-pending": "The department will assign your supervisor and topic. They will appear here once assigned.",
+      "choice": {
+        "title": "Choosing a supervisor",
+        "state": {
+          "Open": "You can choose until {end} inclusive. Apply to one supervisor with free places; you can cancel the request until the supervisor decides.",
+          "NotStarted": "Choosing a supervisor opens on {start} and lasts until {end} inclusive.",
+          "Ended": "Choosing a supervisor is over. The department will assign your supervisor.",
+          "HasApplication": "Your request is sent. You cannot send another one until the supervisor decides.",
+          "HasSupervisor": "Your supervisor is assigned.",
+          "NoWindow": "The department will assign your supervisor."
+        },
+        "declined": "Supervisor {name} declined your request on {date}: {comment}",
+        "application": "Your request to supervisor {name} of {date} awaits the decision.",
+        "your-message": "Your message: {message}",
+        "cancel": "Cancel the request",
+        "cancelled": "Request cancelled",
+        "no-supervisors": "The department has not added supervisors to the campaign yet.",
+        "supervisor": "Supervisor",
+        "position": "Position, degree, title",
+        "free": "Free places",
+        "actions": "Actions",
+        "apply": "Send a request",
+        "no-place": "No free places"
+      },
+      "apply": {
+        "title": "Request to a supervisor",
+        "description": "{name}. The supervisor will see the request and accept or decline it.",
+        "message": "Message (optional)",
+        "placeholder": "For example, a topic you are interested in",
+        "too-long": "At most {max} characters",
+        "cancel": "Cancel",
+        "submit": "Send the request",
+        "done": "Request sent"
+      }
     }
   }
 }
