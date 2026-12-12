@@ -1653,7 +1653,13 @@
         "MYKPI": "My KPI could not be read. Try again later.",
         "NOT_STAFF": "This person does not work at the department.",
         "HAS_STUDENTS": "Students are assigned to this supervisor, so they cannot be removed.",
-        "NOT_ASSIGNED": "The student has no supervisor."
+        "NOT_ASSIGNED": "The student has no supervisor.",
+        "ORDERED": "The topic is already approved by an order. Only a new order can change it.",
+        "TOPIC_REQUIRED": "Enter the topic in Ukrainian and in English.",
+        "TOPIC_LENGTH": "The topic is too long.",
+        "ORDER_REQUIRED": "Enter the order number and the students.",
+        "NO_TOPIC": "{count, plural, =0 {No student has an agreed topic.} one {# student has no agreed topic.} other {# students have no agreed topic.}}",
+        "UNKNOWN": "The action failed."
       },
       "form": {
         "title": "New campaign",
@@ -1761,6 +1767,64 @@
         "remove": "Remove",
         "removed": "Supervisor removed",
         "total": "Total"
+      },
+      "topics": {
+        "tab": "Topics and submission (without a topic: {count})",
+        "empty": "The campaign has no thesis students.",
+        "hint": "Select students with an agreed topic to enter an order or to make the submission for them only. With none selected, the submission covers every student with an agreed topic.",
+        "order": "Enter an order ({count})",
+        "export-all": "Make the submission (DOCX)",
+        "export-selected": "Submission for the selected ({count})",
+        "not-ordered": "Only those not yet in an order",
+        "select-all": "Select everyone with an agreed topic",
+        "student": "Student",
+        "supervisor": "Supervisor",
+        "topic": "Topic",
+        "state": "Topic status",
+        "actions": "Actions",
+        "enter": "Enter",
+        "edit": "Change",
+        "new-order": "New order",
+        "order-ref": "Order No. {number} of {date}",
+        "state-name": {
+          "None": "No topic",
+          "Proposed": "Awaiting approval",
+          "Returned": "Returned",
+          "Agreed": "Agreed",
+          "Ordered": "Approved by order"
+        }
+      },
+      "topic": {
+        "title": "Thesis topic",
+        "description": "{student}, {group}",
+        "returned": "The supervisor returned the topic: {comment}",
+        "uk": "Topic in Ukrainian",
+        "en": "Topic in English",
+        "cancel": "Cancel",
+        "submit": "Save",
+        "done": "Topic saved",
+        "validation": {
+          "required": "Enter the topic",
+          "too-long": "At most {max} characters"
+        }
+      },
+      "order": {
+        "title": "Order: {count, plural, one {# student} other {# students}}",
+        "description": "The wording of the order becomes the current topic; the previous one stays in the topic's history.",
+        "number": "Order number",
+        "date": "Order date",
+        "uk": "Wording in Ukrainian",
+        "en": "Wording in English",
+        "cancel": "Cancel",
+        "submit": "Enter the order",
+        "done": "Order entered: {count, plural, one {# student} other {# students}}",
+        "validation": {
+          "number-required": "Enter the order number",
+          "number-too-long": "At most {max} characters",
+          "date-required": "Enter the order date",
+          "topic-required": "Enter the wording",
+          "topic-too-long": "At most {max} characters"
+        }
       }
     },
     "thesis": {

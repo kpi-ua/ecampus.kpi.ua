@@ -17,6 +17,7 @@ import { Show } from '@/components/utils/show';
 
 import { StudentsTable } from '../components/students-table';
 import { SupervisorsPanel } from '../components/supervisors-panel';
+import { TopicsTable } from '../components/topics-table';
 import { WorksTable } from '../components/works-table';
 import { THESIS_LECTURER_PATH } from '../constants';
 import { academicYearLabel } from '../utils/academic-year';
@@ -51,11 +52,13 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
     notFound();
   }
 
-  const canManage =
-    campaign.state === 'Active' &&
-    departments.some((department) => department.id === campaign.departmentId && department.canManage);
+  const isCoordinator = departments.some(
+    (department) => department.id === campaign.departmentId && department.canManage,
+  );
+  const canManage = campaign.state === 'Active' && isCoordinator;
   const staff = canManage ? await getThesisStaff(id) : null;
   const withoutSupervisor = result.works.filter((work) => work.assignmentState !== 'Assigned').length;
+  const withoutTopic = result.works.filter((work) => work.topic.state === 'None').length;
 
   return (
     <SubLayout pageTitle={t('works.title')} breadcrumbs={[[THESIS_LECTURER_PATH, t('title')]]}>
@@ -86,6 +89,7 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
             <TabSheetTrigger value="distribution">
               {t('distribution.tab', { count: withoutSupervisor })}
             </TabSheetTrigger>
+            <TabSheetTrigger value="topics">{t('topics.tab', { count: withoutTopic })}</TabSheetTrigger>
           </TabsList>
           <Card className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
             <TabsContent value="works" className="mt-0">
@@ -98,6 +102,9 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
                 supervisors={supervisors}
                 staff={staff}
               />
+            </TabsContent>
+            <TabsContent value="topics" className="mt-0">
+              <TopicsTable campaignId={id} works={result.works} canManage={canManage} canExport={isCoordinator} />
             </TabsContent>
           </Card>
         </Tabs>
