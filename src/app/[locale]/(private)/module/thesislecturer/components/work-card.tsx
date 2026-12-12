@@ -14,11 +14,10 @@ import {
   ThesisCardItem,
   ThesisItemSection,
   ThesisSupervisor,
-  ThesisTopicState,
   ThesisWorkCard,
 } from '@/types/models/thesis';
 
-import { MARK_BADGE } from '../constants';
+import { MARK_BADGE, TOPIC_BADGE } from '../constants';
 import { markOptions } from '../utils/mark-options';
 import { AdmissionBadge } from './admission-badge';
 import { AssignDialog } from './assign-dialog';
@@ -30,14 +29,6 @@ import { TopicDialog } from './topic-dialog';
 import { WorkHistory } from './work-history';
 
 const SECTIONS: ThesisItemSection[] = ['Progress', 'Admission'];
-
-const TOPIC_BADGE: Record<ThesisTopicState, 'neutral' | 'blue' | 'orange' | 'success' | 'purple'> = {
-  None: 'neutral',
-  Proposed: 'blue',
-  Returned: 'orange',
-  Agreed: 'success',
-  Ordered: 'purple',
-};
 
 const isClosed = (item: ThesisCardItem) => item.mark?.state === 'Done' || item.mark?.state === 'NotNeeded';
 

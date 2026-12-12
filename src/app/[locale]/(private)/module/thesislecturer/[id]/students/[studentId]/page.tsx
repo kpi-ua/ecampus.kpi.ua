@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
-import { getThesisCard, getThesisSupervisors } from '@/actions/thesis.actions';
+import { getThesisCard, getThesisDepartments, getThesisSupervisors } from '@/actions/thesis.actions';
 import { WorkCard } from '@/app/[locale]/(private)/module/thesislecturer/components/work-card';
 import { THESIS_LECTURER_PATH } from '@/app/[locale]/(private)/module/thesislecturer/constants';
 import { academicYearLabel } from '@/app/[locale]/(private)/module/thesislecturer/utils/academic-year';
@@ -31,20 +31,22 @@ export default async function ThesisWorkCardPage({ params }: PageProps) {
     notFound();
   }
 
-  const card = await getThesisCard(campaignId, student);
+  const [card, departments] = await Promise.all([getThesisCard(campaignId, student), getThesisDepartments()]);
   if (!card) {
     notFound();
   }
 
   const supervisors = card.access.canManage ? await getThesisSupervisors(campaignId) : null;
   const { campaign, work } = card;
+  // A supervisor or curator reaches the card from the module's page: the department's list is not theirs.
+  const departmentStaff = departments.some((department) => department.id === campaign.departmentId);
 
   return (
     <SubLayout
       pageTitle={work.fullName}
       breadcrumbs={[
         [THESIS_LECTURER_PATH, t('title')],
-        [`${THESIS_LECTURER_PATH}/${campaignId}`, t('works.title')],
+        ...(departmentStaff ? [[`${THESIS_LECTURER_PATH}/${campaignId}`, t('works.title')] as [string, string]] : []),
       ]}
     >
       <div className="col-span-12 flex flex-col gap-6">

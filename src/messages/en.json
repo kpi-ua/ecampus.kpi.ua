@@ -1803,9 +1803,7 @@
         "unmatched-title": "Not found in Electronic Campus: {count}",
         "unmatched-description": "The study plan lists these students as thesis students, but their Dean's office ID matches no student in Electronic Campus. Contact the dean's office.",
         "student": "Student",
-        "group": "Group",
         "supervisor": "Supervisor",
-        "state": "Assignment",
         "actions": "Actions",
         "not-in-plan": "Not in the study plan",
         "assign": "Assign",
@@ -1816,7 +1814,26 @@
           "Pending": "Application pending",
           "Assigned": "Assigned"
         },
-        "defence": "Admission and defence"
+        "defence": "Admission and defence",
+        "topic": "Topic",
+        "items": "Items",
+        "items-done": "{done} of {total}",
+        "filter": {
+          "group": "Group",
+          "supervisor": "Supervisor",
+          "status": "Assignment",
+          "topic": "Topic state",
+          "admission": "Admission",
+          "all-groups": "All groups",
+          "all-supervisors": "All supervisors",
+          "all-statuses": "All assignment states",
+          "all-topics": "All topic states",
+          "all-admission": "Admission: all",
+          "admitted": "Admitted",
+          "not-admitted": "Not admitted",
+          "reset": "Reset filters",
+          "empty": "No works match the filters."
+        }
       },
       "assign": {
         "title": "Assign a supervisor",
@@ -2115,6 +2132,52 @@
         "add": "Add board",
         "cancel": "Cancel",
         "saved": "Board saved"
+      },
+      "counters": {
+        "students": "Thesis students",
+        "without-supervisor": "Without a supervisor",
+        "with-topic": "With an agreed topic",
+        "ordered": "Topic in an order",
+        "admitted": "Admitted",
+        "queued": "In a defence queue",
+        "not-in-plan": "No longer in the study plan",
+        "unmatched": "Not found in the Electronic Campus"
+      },
+      "attention": {
+        "title": "Needs attention: {count}",
+        "description": "Students who left the study plan, items past their deadline and items returned for rework. A deadline blocks nothing.",
+        "empty": "All clear: no overdue or returned items.",
+        "student": "Student",
+        "supervisor": "Supervisor",
+        "reason": "What happened",
+        "reasons": {
+          "not-in-plan": "No longer in the study plan",
+          "overdue": "Past the deadline",
+          "returned": "Returned for rework"
+        },
+        "show-all": "Show all ({count})",
+        "show-less": "Show less"
+      },
+      "campaign": {
+        "export": "Export XLSX",
+        "close": "Close the campaign",
+        "closed": "Campaign closed",
+        "close-title": "Close the campaign?",
+        "close-description": "Close the campaign after the defences. A closed campaign becomes an archive: it can be viewed and exported, but nothing can be changed any more. No data is deleted.",
+        "cancel": "Cancel",
+        "confirm-close": "Close",
+        "closed-at": "The campaign was closed on {date}. It can only be viewed and exported."
+      },
+      "curator": {
+        "title": "My groups",
+        "subtitle": "{department}, {year}, {level}. Students of your groups: {count}",
+        "empty": "None of the students of your groups is a thesis student of an active campaign.",
+        "unavailable": "The My KPI study plan could not be read: only the students who already have a record in the module are shown."
+      },
+      "views": {
+        "supervision": "My students",
+        "groups": "My groups",
+        "department": "Department"
       }
     },
     "thesis": {
