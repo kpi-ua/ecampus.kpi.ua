@@ -15,6 +15,7 @@ import {
   ThesisCuratorView,
   ThesisDepartment,
   ThesisDepartmentStaff,
+  ThesisImportReport,
   ThesisItemSettings,
   ThesisMarkState,
   ThesisOrderPayload,
@@ -369,4 +370,46 @@ export const proposeThesisTopic = async (topicUk: string, topicEn: string) => {
     body: JSON.stringify({ topicUk, topicEn }),
   });
   return toResult(response, 'Failed to propose the topic', THESIS_STUDENT_ROUTE);
+};
+
+const XLSX_CONTENT_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+/**
+ * The department's spreadsheet (XLSX) checked against the campaign, or transferred when `apply` is set (FR-13).
+ * The form holds `file` and, when the sheet has topics of an order, `orderNumber` and `orderDate`.
+ */
+export const importThesisSpreadsheet = async (
+  campaignId: number,
+  form: FormData,
+  apply: boolean,
+): Promise<{ ok: true; report: ThesisImportReport } | { ok: false; code: string; count: number | null }> => {
+  const file = form.get('file');
+  if (!(file instanceof File)) {
+    throw new Error('The spreadsheet is missing');
+  }
+
+  const query = new URLSearchParams({ apply: String(apply) });
+  const orderNumber = form.get('orderNumber');
+  const orderDate = form.get('orderDate');
+  if (typeof orderNumber === 'string' && orderNumber.trim()) {
+    query.set('orderNumber', orderNumber.trim());
+  }
+  if (typeof orderDate === 'string' && orderDate) {
+    query.set('orderDate', orderDate);
+  }
+
+  const response = await campusFetch(`thesis/campaigns/${campaignId}/import?${query}`, {
+    method: 'POST',
+    headers: { 'Content-Type': XLSX_CONTENT_TYPE },
+    body: await file.arrayBuffer(),
+  });
+  if (response.ok) {
+    if (apply) {
+      revalidatePath(THESIS_LECTURER_ROUTE, 'layout');
+    }
+    return { ok: true, report: (await response.json()) as ThesisImportReport };
+  }
+
+  const result = await toResult(response, 'Failed to import the spreadsheet');
+  return result.ok ? { ok: false, code: 'UNKNOWN', count: null } : result;
 };

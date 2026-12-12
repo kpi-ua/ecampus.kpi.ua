@@ -1687,7 +1687,9 @@
         "TOPIC_CLOSED": "The time for proposing topics is over. The department will enter the topic.",
         "NO_SUPERVISOR": "You can propose a topic once your supervisor is assigned.",
         "TOPIC_AGREED": "The topic is already agreed.",
-        "NOT_PROPOSED": "No topic awaits agreement."
+        "NOT_PROPOSED": "No topic awaits agreement.",
+        "IMPORT_FILE": "The file is not an XLSX spreadsheet.",
+        "IMPORT_SHEETS": "The spreadsheet has no sheet with the columns «група», «дипломник» and «керівник»."
       },
       "form": {
         "title": "New campaign",
@@ -2170,6 +2172,66 @@
         "close-description": "No new requests will be accepted. Requests awaiting a decision stay with the supervisors; assignments do not change. The choice can be extended again.",
         "cancel": "Cancel",
         "choice-closed": "Choice of supervisor closed"
+      },
+      "import": {
+        "title": "Transfer from the department's spreadsheet",
+        "hint": "Once, before the module starts. Download the department's spreadsheet as XLSX (in Google Sheets: File → Download → Microsoft Excel) and check it first: a check changes nothing. Plans of places, assignments and topics are transferred only where the module is still empty. The history marks transferred records «transferred from the spreadsheet».",
+        "file": "Department's spreadsheet (XLSX)",
+        "order-number": "Order number",
+        "order-date": "Order date",
+        "order-hint": "An order is needed only when the column «тема в наказі» is filled in the spreadsheet. Without an order these topics are transferred as agreed.",
+        "order-both": "Enter both the order number and its date.",
+        "check": "Check",
+        "apply": "Transfer",
+        "confirm-title": "Transfer the data from the spreadsheet?",
+        "confirm-description": "What the check showed will be transferred. Nothing already in the module changes. The coordinator enters the rows that need attention by hand.",
+        "cancel": "Cancel",
+        "done": "Data transferred",
+        "summary": "{applied, select, true {Transferred} other {To be transferred}}: plans of places — {plans}, assignments — {assigned}, topics — {topics}. Student rows in the spreadsheet — {rows}, of them matched with the campaign's thesis students — {matched}.",
+        "attention-count": "Need attention: {count}.",
+        "only-attention": "Only rows that need attention",
+        "nothing": "No such rows.",
+        "plans-title": "Plan of places",
+        "students-title": "Students",
+        "none": "—",
+        "columns": {
+          "row": "Row",
+          "supervisor": "Supervisor",
+          "places": "Places",
+          "result": "Result",
+          "group": "Group",
+          "student": "Student",
+          "topic": "Topic"
+        },
+        "plan": {
+          "Set": "{applied, select, true {Transferred} other {To be transferred}}",
+          "Same": "The module has the same plan",
+          "Differs": "The module has another plan ({places}); it is kept",
+          "NotFound": "No employee of the department has this surname and initials",
+          "Ambiguous": "Several employees of the department have this surname and initials",
+          "Duplicate": "A repeated row of this supervisor"
+        },
+        "match": {
+          "NotFound": "Not found among the campaign's thesis students",
+          "Ambiguous": "Several thesis students with this name in the group",
+          "Duplicate": "A repeated row of this student"
+        },
+        "assignment": {
+          "Assigned": "{applied, select, true {Assigned} other {To be assigned}}",
+          "Same": "Already assigned in the module",
+          "OtherInModule": "Assigned to {name} in the module; kept",
+          "SupervisorNotFound": "The supervisor is not found among the department's staff",
+          "SupervisorAmbiguous": "Several employees of the department have this surname and initials",
+          "NoPlan": "The supervisor has no plan of places",
+          "NoPlace": "The supervisor has no free places"
+        },
+        "topic": {
+          "Set": "{applied, select, true {Transferred} other {To be transferred}}",
+          "SetWithoutOrder": "{applied, select, true {Transferred as agreed} other {To be transferred as agreed}}: no order given",
+          "Same": "The module has the same topic",
+          "InModule": "The module has another topic; it is kept",
+          "TooLong": "The topic is too long; not transferred"
+        }
       }
     },
     "thesis": {

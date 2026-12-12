@@ -24,6 +24,7 @@ import { BoardsPanel } from '../components/boards-panel';
 import { CampaignActions } from '../components/campaign-actions';
 import { CampaignCounters } from '../components/campaign-counters';
 import { CampaignDates } from '../components/campaign-dates';
+import { CampaignImport } from '../components/campaign-import';
 import { CampaignItems } from '../components/campaign-items';
 import { StudentsTable } from '../components/students-table';
 import { SupervisorsPanel } from '../components/supervisors-panel';
@@ -164,6 +165,9 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
               </TabsContent>
             )}
             <TabsContent value="campaign" className="mt-0">
+              <Show when={canManage}>
+                <CampaignImport campaignId={id} />
+              </Show>
               <CampaignDates campaign={campaign} canManage={canManage} />
               <CampaignItems campaignId={id} items={campaign.items} canManage={canManage} />
             </TabsContent>

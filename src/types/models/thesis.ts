@@ -330,3 +330,50 @@ export interface CreateThesisCampaignPayload {
  * number the message names, such as the students already assigned (R4).
  */
 export type ThesisActionResult = { ok: true } | { ok: false; code: string; count: number | null };
+
+export type ThesisImportPlanOutcome = 'Set' | 'Same' | 'Differs' | 'NotFound' | 'Ambiguous' | 'Duplicate';
+export type ThesisImportMatch = 'Matched' | 'NotFound' | 'Ambiguous' | 'Duplicate';
+export type ThesisImportAssignment =
+  | 'Assigned'
+  | 'Same'
+  | 'OtherInModule'
+  | 'SupervisorNotFound'
+  | 'SupervisorAmbiguous'
+  | 'NoPlan'
+  | 'NoPlace';
+export type ThesisImportTopic = 'Set' | 'SetWithoutOrder' | 'Same' | 'InModule' | 'TooLong';
+
+/** A row of the plan of places in the department's spreadsheet; `row` is its number in the sheet. */
+export interface ThesisImportPlan {
+  row: number;
+  name: string;
+  places: number;
+  supervisorId: number | null;
+  supervisorName: string | null;
+  outcome: ThesisImportPlanOutcome;
+  /** The plan in the module when it differs: the module keeps it. */
+  modulePlaces: number | null;
+}
+
+/** A student's row of the spreadsheet; names and the group as written there. */
+export interface ThesisImportStudent {
+  row: number;
+  groupName: string;
+  fullName: string;
+  match: ThesisImportMatch;
+  studentId: number | null;
+  supervisor: string | null;
+  supervisorId: number | null;
+  supervisorName: string | null;
+  assignment: ThesisImportAssignment | null;
+  moduleSupervisorName: string | null;
+  topicState: ThesisTopicState | null;
+  topic: ThesisImportTopic | null;
+}
+
+/** What the transfer did (`applied`) or would do (FR-13): only what the module lacks is filled. */
+export interface ThesisImportReport {
+  applied: boolean;
+  plans: ThesisImportPlan[];
+  students: ThesisImportStudent[];
+}
