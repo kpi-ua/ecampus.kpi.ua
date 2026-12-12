@@ -1659,7 +1659,11 @@
         "TOPIC_LENGTH": "The topic is too long.",
         "ORDER_REQUIRED": "Enter the order number and the students.",
         "NO_TOPIC": "{count, plural, =0 {No student has an agreed topic.} one {# student has no agreed topic.} other {# students have no agreed topic.}}",
-        "UNKNOWN": "The action failed."
+        "UNKNOWN": "The action failed.",
+        "NOT_NEEDED": "The department marked the item «Not needed». Only the coordinator can change it.",
+        "COMMENT_LENGTH": "The comment is too long.",
+        "NOTE_REQUIRED": "The note is empty.",
+        "NOTE_LENGTH": "The note is too long."
       },
       "form": {
         "title": "New campaign",
@@ -1825,6 +1829,130 @@
           "topic-required": "Enter the wording",
           "topic-too-long": "At most {max} characters"
         }
+      },
+      "card": {
+        "title": "Thesis card",
+        "subtitle": "{group}, {department}, {year}, {level}",
+        "not-in-plan": "The student is no longer among the thesis students of the My KPI study plan. Contact the dean's office.",
+        "supervisor": "Supervisor",
+        "no-supervisor": "No supervisor assigned yet",
+        "topic": "Topic",
+        "no-topic": "No topic entered yet",
+        "topic-returned": "The topic was returned: {comment}",
+        "nearest-deadline": "Nearest deadline: {date}, item «{item}»",
+        "no-deadline": "No unfinished item has a deadline.",
+        "section": {
+          "Progress": "Progress",
+          "Admission": "Admission"
+        },
+        "done-of": "{done} of {total}",
+        "item": "Item",
+        "deadline": "Deadline",
+        "state": "State",
+        "last-mark": "Last mark",
+        "actions": "Actions",
+        "marked-by": {
+          "Supervisor": "marked by the supervisor",
+          "Coordinator": "marked by the coordinator"
+        },
+        "required": "required for admission",
+        "hint-coordinator": "The coordinator marks their own items and can mark any item «Not needed». The supervisor's items are read-only here.",
+        "hint-supervisor": "The supervisor marks their own items and can change or take a mark back. The coordinator's items are read-only here.",
+        "hint-viewer": "Items are marked by the supervisor and the department's coordinator. An item's deadline is a guide."
+      },
+      "mark": {
+        "open": "Mark",
+        "done": "Mark saved",
+        "state": {
+          "NotDone": "Not done",
+          "Done": "Done",
+          "Returned": "Returned for rework",
+          "NotNeeded": "Not needed"
+        },
+        "action": {
+          "NotDone": "Take the mark back",
+          "Done": "Done",
+          "Returned": "Return for rework",
+          "NotNeeded": "Not needed"
+        },
+        "short": {
+          "NotDone": "—",
+          "Done": "✓",
+          "Returned": "!",
+          "NotNeeded": "n/a"
+        },
+        "return-title": "Return for rework",
+        "return-description": "Item «{item}», {student}",
+        "comment": "What to rework (required)",
+        "cancel": "Cancel",
+        "submit": "Return",
+        "validation": {
+          "comment-required": "Add a comment",
+          "too-long": "At most {max} characters"
+        }
+      },
+      "notes": {
+        "title": "Supervisor's notes",
+        "private": "Only you can see them.",
+        "placeholder": "New note",
+        "too-long": "At most {max} characters",
+        "add": "Save the note",
+        "added": "Note saved",
+        "empty": "No notes yet.",
+        "edited": "edited {date}",
+        "save": "Save",
+        "saved": "Note changed",
+        "cancel": "Cancel",
+        "edit": "Edit",
+        "delete": "Delete",
+        "deleted": "Note deleted"
+      },
+      "history": {
+        "topic-title": "Topic history",
+        "assignment-title": "Assignment history",
+        "empty": "No changes yet.",
+        "imported": "moved from the spreadsheet",
+        "comment": "Comment: {comment}",
+        "ordered": "Approved by order No. {number} of {date}",
+        "wording-kept": "wording unchanged",
+        "topic": "Topic: «{topic}». {state}",
+        "assigned": "Assigned to supervisor {name}",
+        "by-department": "by the department",
+        "pending": "Request to supervisor {name}",
+        "unassigned": "Assignment to supervisor {name} taken away"
+      },
+      "supervision": {
+        "title": "My thesis students",
+        "subtitle": "{department}, {year}, {level}. Plan: {quota}, assigned: {assigned}, free: {free}",
+        "empty": "No students are assigned to you yet.",
+        "student": "Student",
+        "group": "Group",
+        "topic": "Topic",
+        "items": "Items",
+        "items-done": "{done} of {total}"
+      },
+      "admission": {
+        "tab": "Admission",
+        "empty": "The campaign has no thesis students or admission items.",
+        "item": "Item",
+        "state": "State",
+        "apply": "Apply to the selected ({count})",
+        "applied": "Marked: {count}{skipped, plural, =0 {} other {, skipped: #}}",
+        "stopped": "Marked: {count}. Stopped at student {student}",
+        "select-all": "Select all",
+        "student": "Student",
+        "legend": "✓ done, «—» not done, ! returned for rework, n/a not needed. * An item required for admission. The coordinator can only mark the supervisor's items «Not needed»; a return for rework needs a comment. Who marked an item and when is on the thesis card."
+      },
+      "items": {
+        "tab": "Campaign",
+        "hint": "The items' deadlines and the flag «required for admission». The list of items does not change.",
+        "item": "Item",
+        "section": "Section",
+        "marked-by": "Marked by",
+        "deadline": "Deadline",
+        "required": "Required for admission",
+        "save": "Save changes ({count})",
+        "saved": "Campaign items saved"
       }
     },
     "thesis": {
@@ -1836,13 +1964,7 @@
       },
       "not-a-thesis-student": "This academic year you are not writing a thesis in a department's campaign.",
       "unavailable": "The My KPI study plan could not be checked. Please try again later.",
-      "supervisor-pending": "The department will assign your supervisor and topic. They will appear here once assigned.",
-      "section": {
-        "Progress": "Progress",
-        "Admission": "Admission to defence"
-      },
-      "deadline": "by {date}",
-      "required": "Required for admission"
+      "supervisor-pending": "The department will assign your supervisor and topic. They will appear here once assigned."
     }
   }
 }

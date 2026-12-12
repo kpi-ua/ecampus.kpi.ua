@@ -71,6 +71,8 @@ export interface ThesisWorkSummary {
   supervisorName: string | null;
   assignmentState: ThesisAssignmentState;
   topic: ThesisTopic;
+  /** Items marked done or «not needed». */
+  itemsDone: number;
   /** False for a student who left the study plan; null when the study plan could not be read. */
   inStudyPlan: boolean | null;
 }
@@ -119,6 +121,86 @@ export interface ThesisOrderPayload {
   /** YYYY-MM-DD */
   date: string;
   items: ThesisOrderItem[];
+}
+
+export type ThesisMarkState = 'NotDone' | 'Done' | 'Returned' | 'NotNeeded';
+
+/** The current mark of an item, with the author and date of the last change. */
+export interface ThesisMark {
+  itemKey: string;
+  state: ThesisMarkState;
+  /** Why the item was returned. */
+  comment: string | null;
+  markedBy: number;
+  markedByName: string;
+  markedAt: string;
+}
+
+export interface ThesisStudentMark {
+  studentId: number;
+  mark: ThesisMark;
+}
+
+/** `canMark`: the viewer's own item in an active campaign. «Not needed» is for `access.canManage`, on any item. */
+export interface ThesisCardItem {
+  item: ThesisCampaignItem;
+  /** null: never marked. */
+  mark: ThesisMark | null;
+  canMark: boolean;
+}
+
+export interface ThesisNote {
+  id: number;
+  text: string;
+  createdAt: string;
+  updatedAt: string | null;
+}
+
+/** `kind` is `topic` or `assignment`; the values are JSON of the topic or of the assignment before and after. */
+export interface ThesisEvent {
+  kind: string;
+  oldValue: string | null;
+  newValue: string | null;
+  comment: string | null;
+  imported: boolean;
+  createdBy: number;
+  createdByName: string;
+  createdAt: string;
+}
+
+export interface ThesisCardAccess {
+  /** The coordinator of an active campaign: changes the supervisor and the topic, sets «not needed». */
+  canManage: boolean;
+  /** The student's current supervisor in an active campaign. */
+  canWriteNotes: boolean;
+}
+
+export interface ThesisWorkCard {
+  campaign: ThesisCampaign;
+  work: ThesisWorkSummary;
+  items: ThesisCardItem[];
+  /** The earliest deadline among the items neither done nor «not needed», past ones included. */
+  nearestDeadline: string | null;
+  /** Changes of the topic and of the supervisor, oldest first. */
+  history: ThesisEvent[];
+  /** The viewer's own notes; null unless the viewer is the student's current supervisor. */
+  notes: ThesisNote[] | null;
+  access: ThesisCardAccess;
+}
+
+export interface ThesisSupervisedCampaign {
+  campaign: ThesisCampaign;
+  quota: number;
+  assigned: number;
+  free: number;
+  works: ThesisWorkSummary[];
+}
+
+export interface ThesisItemSettings {
+  key: string;
+  /** YYYY-MM-DD */
+  deadline: string | null;
+  required: boolean;
 }
 
 export interface CreateThesisCampaignPayload {

@@ -5,6 +5,7 @@ import {
   getThesisCampaigns,
   getThesisCampaignWorks,
   getThesisDepartments,
+  getThesisMarks,
   getThesisStaff,
   getThesisSupervisors,
 } from '@/actions/thesis.actions';
@@ -15,6 +16,8 @@ import { Card } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabSheetTrigger } from '@/components/ui/tabs';
 import { Show } from '@/components/utils/show';
 
+import { AdmissionTable } from '../components/admission-table';
+import { CampaignItems } from '../components/campaign-items';
 import { StudentsTable } from '../components/students-table';
 import { SupervisorsPanel } from '../components/supervisors-panel';
 import { TopicsTable } from '../components/topics-table';
@@ -41,11 +44,12 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
     notFound();
   }
 
-  const [campaigns, departments, result, supervisors] = await Promise.all([
+  const [campaigns, departments, result, supervisors, marks] = await Promise.all([
     getThesisCampaigns(),
     getThesisDepartments(),
     getThesisCampaignWorks(id),
     getThesisSupervisors(id),
+    getThesisMarks(id),
   ]);
   const campaign = campaigns.find((item) => item.id === id);
   if (!campaign || !result || !supervisors) {
@@ -90,6 +94,10 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
               {t('distribution.tab', { count: withoutSupervisor })}
             </TabSheetTrigger>
             <TabSheetTrigger value="topics">{t('topics.tab', { count: withoutTopic })}</TabSheetTrigger>
+            <Show when={!!marks}>
+              <TabSheetTrigger value="admission">{t('admission.tab')}</TabSheetTrigger>
+            </Show>
+            <TabSheetTrigger value="campaign">{t('items.tab')}</TabSheetTrigger>
           </TabsList>
           <Card className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
             <TabsContent value="works" className="mt-0">
@@ -105,6 +113,20 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
             </TabsContent>
             <TabsContent value="topics" className="mt-0">
               <TopicsTable campaignId={id} works={result.works} canManage={canManage} canExport={isCoordinator} />
+            </TabsContent>
+            {marks && (
+              <TabsContent value="admission" className="mt-0">
+                <AdmissionTable
+                  campaignId={id}
+                  items={campaign.items}
+                  works={result.works}
+                  marks={marks}
+                  canManage={canManage}
+                />
+              </TabsContent>
+            )}
+            <TabsContent value="campaign" className="mt-0">
+              <CampaignItems campaignId={id} items={campaign.items} canManage={canManage} />
             </TabsContent>
           </Card>
         </Tabs>
