@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 
+import { unassignThesisSupervisor } from '@/actions/thesis.actions';
 import { Description, Paragraph } from '@/components/typography';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -17,9 +18,9 @@ import { ThesisSupervisor, ThesisTopicState, ThesisWorkSummary } from '@/types/m
 import { TOPIC_BADGE } from '../constants';
 import { AdmissionBadge } from './admission-badge';
 import { AssignDialog } from './assign-dialog';
+import { CommentDialog } from './comment-dialog';
 import { DefenceSummary } from './defence-summary';
 import { StudentLink } from './student-link';
-import { UnassignDialog } from './unassign-dialog';
 
 const ALL = 'all';
 const TOPIC_STATES: ThesisTopicState[] = ['None', 'Proposed', 'Returned', 'Agreed', 'Ordered'];
@@ -58,6 +59,7 @@ interface Props {
 export const WorksTable = ({ campaignId, works, supervisors, itemCount, canManage }: Props) => {
   const t = useTranslations('private.thesislecturer.works');
   const tTopic = useTranslations('private.thesislecturer.topics.state-name');
+  const tUnassign = useTranslations('private.thesislecturer.unassign');
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const filtered = useMemo(() => works.filter((work) => matches(work, filters)), [works, filters]);
   const { paginatedItems, page } = usePagination(PAGE_SIZE_DEFAULT, filtered);
@@ -229,7 +231,22 @@ export const WorksTable = ({ campaignId, works, supervisors, itemCount, canManag
         supervisors={supervisors}
         onClose={() => setAssignTarget(null)}
       />
-      <UnassignDialog campaignId={campaignId} work={unassignTarget} onClose={() => setUnassignTarget(null)} />
+      <CommentDialog
+        open={!!unassignTarget}
+        title={tUnassign('title')}
+        description={
+          unassignTarget
+            ? tUnassign('description', {
+                student: unassignTarget.fullName,
+                supervisor: unassignTarget.supervisorName ?? '',
+              })
+            : ''
+        }
+        submit={tUnassign('submit')}
+        done={tUnassign('done')}
+        onSubmit={(comment) => unassignThesisSupervisor(campaignId, unassignTarget!.studentId, comment)}
+        onClose={() => setUnassignTarget(null)}
+      />
     </>
   );
 };

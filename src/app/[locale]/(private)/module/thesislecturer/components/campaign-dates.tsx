@@ -57,7 +57,7 @@ export const CampaignDates = ({ campaign, canManage }: Props) => {
   const start = campaign.choiceDateStart ? dayjs(campaign.choiceDateStart) : null;
   const end = campaign.choiceDateEnd ? dayjs(campaign.choiceDateEnd) : null;
   const choice = !start || !end ? 'none' : now.isBefore(start) ? 'not-started' : now.isAfter(end) ? 'ended' : 'open';
-  const closedEarly = !!end && end.format('HH:mm:ss') !== '23:59:59';
+  const closedEarly = !!end && !end.isSame(end.endOf('day'), 'second');
 
   const save = async () => {
     setSaving(true);
