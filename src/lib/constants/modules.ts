@@ -49,4 +49,6 @@ export const MODULES: Module[] = [
   { name: 'viewcontrol', isExternal: true },
   { name: 'studbonuspoints', isExternal: true },
   { name: 'studbonuspointsrights', isExternal: false },
+  { name: 'thesis', isExternal: false },
+  { name: 'thesislecturer', isExternal: false },
 ];
