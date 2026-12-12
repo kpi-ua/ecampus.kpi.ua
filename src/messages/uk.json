@@ -323,6 +323,8 @@
   "private": {
     "session-administration": {
       "title": "Адміністратор сесії",
+      "backToSheets": "До списку відомостей",
+      "backToStudents": "До списку студентів",
       "description": "Моніторинг екзаменаційних відомостей у межах призначених вам факультетів: перегляд відомостей, результатів студентів і навантаження викладачів.",
       "rowNumber": "№",
       "all": "Усі",
@@ -331,6 +333,8 @@
       "actions": "Дії",
       "points": "Кількість балів",
       "lecturerName": "ПІБ викладача",
+      "lecturerNotFound": "Не знайдено в ЕК",
+      "lecturerNotAssigned": "Викладача не призначено",
       "course": "Курс",
       "courseOption": "{course} курс",
       "mastersCourse": "{course} курс (магістратура)",
