@@ -1,13 +1,23 @@
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
-import { getThesisCampaigns, getThesisCampaignStudents } from '@/actions/thesis.actions';
+import {
+  getThesisCampaigns,
+  getThesisCampaignWorks,
+  getThesisDepartments,
+  getThesisStaff,
+  getThesisSupervisors,
+} from '@/actions/thesis.actions';
 import { SubLayout } from '@/app/[locale]/(private)/sub-layout';
 import { Description, Heading2, Heading4 } from '@/components/typography';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Card } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabSheetTrigger } from '@/components/ui/tabs';
 import { Show } from '@/components/utils/show';
 
 import { StudentsTable } from '../components/students-table';
+import { SupervisorsPanel } from '../components/supervisors-panel';
+import { WorksTable } from '../components/works-table';
 import { THESIS_LECTURER_PATH } from '../constants';
 import { academicYearLabel } from '../utils/academic-year';
 
@@ -20,56 +30,83 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: INTL_NAMESPACE });
-  return { title: t('students.title') };
+  return { title: t('works.title') };
 }
 
-export default async function ThesisCampaignStudentsPage({ params }: PageProps) {
+export default async function ThesisCampaignPage({ params }: PageProps) {
   const t = await getTranslations(INTL_NAMESPACE);
   const id = Number((await params).id);
   if (!Number.isInteger(id)) {
     notFound();
   }
 
-  const [campaigns, result] = await Promise.all([getThesisCampaigns(), getThesisCampaignStudents(id)]);
+  const [campaigns, departments, result, supervisors] = await Promise.all([
+    getThesisCampaigns(),
+    getThesisDepartments(),
+    getThesisCampaignWorks(id),
+    getThesisSupervisors(id),
+  ]);
   const campaign = campaigns.find((item) => item.id === id);
-  if (!campaign || !result) {
+  if (!campaign || !result || !supervisors) {
     notFound();
   }
 
+  const canManage =
+    campaign.state === 'Active' &&
+    departments.some((department) => department.id === campaign.departmentId && department.canManage);
+  const staff = canManage ? await getThesisStaff(id) : null;
+  const withoutSupervisor = result.works.filter((work) => work.assignmentState !== 'Assigned').length;
+
   return (
-    <SubLayout pageTitle={t('students.title')} breadcrumbs={[[THESIS_LECTURER_PATH, t('title')]]}>
+    <SubLayout pageTitle={t('works.title')} breadcrumbs={[[THESIS_LECTURER_PATH, t('title')]]}>
       <div className="col-span-12 flex flex-col gap-6">
         <div className="max-w-2xl">
-          <Heading2>{t('students.title')}</Heading2>
+          <Heading2>{t('works.title')}</Heading2>
           <Description>
-            {t('students.subtitle', {
+            {t('works.subtitle', {
               department: campaign.departmentName,
               year: academicYearLabel(campaign.studyYear),
               level: t(`level.${campaign.level}`),
             })}
           </Description>
         </div>
-        <Show
-          when={result.studyPlanAvailable}
-          fallback={
-            <Alert variant="destructive">
-              <AlertDescription>{t('students.unavailable')}</AlertDescription>
-            </Alert>
-          }
-        >
+        <Show when={!result.studyPlanAvailable}>
+          <Alert variant="destructive">
+            <AlertDescription>{t('works.unavailable')}</AlertDescription>
+          </Alert>
+        </Show>
+        <Show when={campaign.state === 'Archived'}>
+          <Alert>
+            <AlertDescription>{t('errors.E4')}</AlertDescription>
+          </Alert>
+        </Show>
+        <Tabs defaultValue="works">
+          <TabsList className="h-auto justify-start rounded-none border-0 bg-transparent p-0" size="small">
+            <TabSheetTrigger value="works">{t('works.tab', { count: result.works.length })}</TabSheetTrigger>
+            <TabSheetTrigger value="distribution">
+              {t('distribution.tab', { count: withoutSupervisor })}
+            </TabSheetTrigger>
+          </TabsList>
+          <Card className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
+            <TabsContent value="works" className="mt-0">
+              <WorksTable campaignId={id} works={result.works} supervisors={supervisors} canManage={canManage} />
+            </TabsContent>
+            <TabsContent value="distribution" className="mt-0">
+              <SupervisorsPanel
+                campaignId={id}
+                defaultQuota={campaign.defaultQuota}
+                supervisors={supervisors}
+                staff={staff}
+              />
+            </TabsContent>
+          </Card>
+        </Tabs>
+        <Show when={result.unmatched.length > 0}>
           <div className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
-            <Heading4 className="mt-0 mb-4">{t('students.matched', { count: result.students.length })}</Heading4>
-            <StudentsTable students={result.students} empty={t('students.empty')} />
+            <Heading4 className="mt-0 mb-2">{t('works.unmatched-title', { count: result.unmatched.length })}</Heading4>
+            <Description className="mb-4">{t('works.unmatched-description')}</Description>
+            <StudentsTable students={result.unmatched} empty="" />
           </div>
-          <Show when={result.unmatched.length > 0}>
-            <div className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
-              <Heading4 className="mt-0 mb-2">
-                {t('students.unmatched-title', { count: result.unmatched.length })}
-              </Heading4>
-              <Description className="mb-4">{t('students.unmatched-description')}</Description>
-              <StudentsTable students={result.unmatched} empty="" />
-            </div>
-          </Show>
         </Show>
       </div>
     </SubLayout>

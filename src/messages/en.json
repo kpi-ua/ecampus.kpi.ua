@@ -330,7 +330,6 @@
       "description": "Monitor examination sheets for your assigned faculties and view student results and lecturer workloads.",
       "rowNumber": "№",
       "all": "All",
-
       "sheetStatus": "Sheet status",
       "actions": "Actions",
       "points": "Points",
@@ -1644,7 +1643,17 @@
       },
       "errors": {
         "R3": "This department already has a campaign for this academic year and level.",
-        "E4": "A closed campaign cannot be changed."
+        "E4": "A closed campaign cannot be changed.",
+        "E3": "A campaign that already has students' records cannot be deleted, only closed.",
+        "R4": "{count, plural, one {# student is} other {# students are}} already assigned to the supervisor.",
+        "NO_PLACE": "The supervisor has no free places. Increase the plan first.",
+        "NOT_SUPERVISOR": "This employee has no plan of places in the campaign.",
+        "COMMENT_REQUIRED": "Add a comment.",
+        "NOT_IN_PLAN": "The student is not among the campaign's thesis students in the My KPI study plan.",
+        "MYKPI": "My KPI could not be read. Try again later.",
+        "NOT_STAFF": "This person does not work at the department.",
+        "HAS_STUDENTS": "Students are assigned to this supervisor, so they cannot be removed.",
+        "NOT_ASSIGNED": "The student has no supervisor."
       },
       "form": {
         "title": "New campaign",
@@ -1674,15 +1683,84 @@
         "actions": "Actions"
       },
       "students": {
-        "title": "Thesis students of the campaign",
-        "subtitle": "{department}, {year}, {level}",
-        "matched": "Thesis students: {count}",
-        "empty": "The study plan has no thesis students of this department, year and level.",
-        "unavailable": "The My KPI study plan could not be read. Please try again later.",
-        "unmatched-title": "Not found in the Electronic Campus: {count}",
-        "unmatched-description": "The study plan lists these students as thesis students, but their Dean's office ID is not found in the Electronic Campus. Please contact the dean's office.",
         "name": "Full name",
         "group": "Group"
+      },
+      "works": {
+        "title": "Theses",
+        "subtitle": "{department}, {year}, {level}",
+        "tab": "Theses ({count})",
+        "empty": "The study plan has no thesis students of this department, year and level.",
+        "unavailable": "The My KPI study plan could not be read: only the module's records are shown, and the list of thesis students cannot be checked now.",
+        "unmatched-title": "Not found in Electronic Campus: {count}",
+        "unmatched-description": "The study plan lists these students as thesis students, but their Dean's office ID matches no student in Electronic Campus. Contact the dean's office.",
+        "student": "Student",
+        "group": "Group",
+        "supervisor": "Supervisor",
+        "state": "Assignment",
+        "actions": "Actions",
+        "not-in-plan": "Not in the study plan",
+        "assign": "Assign",
+        "change": "Change",
+        "unassign": "Remove",
+        "assignment": {
+          "None": "No supervisor",
+          "Pending": "Application pending",
+          "Assigned": "Assigned"
+        }
+      },
+      "assign": {
+        "title": "Assign a supervisor",
+        "title-change": "Change the supervisor",
+        "description": "{student}, {group}",
+        "supervisor": "Supervisor",
+        "supervisor-placeholder": "Choose a supervisor",
+        "option": "{name}: {free} of {quota} free",
+        "no-supervisors": "No supervisor has a plan of places. Add them on the Distribution tab.",
+        "comment": "Comment (optional)",
+        "comment-required": "Comment (required)",
+        "cancel": "Cancel",
+        "submit": "Save",
+        "done": "Supervisor assigned",
+        "validation": {
+          "supervisor-required": "Choose a supervisor",
+          "comment-required": "Changing the supervisor needs a comment"
+        }
+      },
+      "unassign": {
+        "title": "Remove the assignment",
+        "description": "{student}, supervisor {supervisor}. The supervisor's place becomes free.",
+        "comment": "Comment (required)",
+        "cancel": "Cancel",
+        "submit": "Remove",
+        "done": "Assignment removed",
+        "validation": {
+          "comment-required": "Add a comment"
+        }
+      },
+      "distribution": {
+        "tab": "Distribution (no supervisor: {count})",
+        "default-plan": "Default plan of places",
+        "default-plan-hint": "Given to a new supervisor. Does not change the plans of supervisors already added.",
+        "save": "Save",
+        "default-saved": "Default plan saved",
+        "add-title": "Add a supervisor",
+        "employee": "Department employee",
+        "employee-placeholder": "Choose an employee",
+        "add": "Add",
+        "added": "Supervisor added",
+        "staff-unavailable": "The department's staff could not be read from My KPI. Try again later.",
+        "invalid-plan": "The plan of places is a whole number of 0 or more",
+        "empty": "No supervisor has a plan of places yet.",
+        "supervisor": "Supervisor",
+        "plan": "Plan",
+        "assigned": "Assigned",
+        "free": "Free",
+        "actions": "Actions",
+        "saved": "Plan saved",
+        "remove": "Remove",
+        "removed": "Supervisor removed",
+        "total": "Total"
       }
     },
     "thesis": {
