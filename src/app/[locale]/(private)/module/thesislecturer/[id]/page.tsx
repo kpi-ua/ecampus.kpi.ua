@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
 import {
+  getThesisBoards,
   getThesisCampaigns,
   getThesisCampaignWorks,
   getThesisDepartments,
@@ -17,6 +18,7 @@ import { Tabs, TabsContent, TabsList, TabSheetTrigger } from '@/components/ui/ta
 import { Show } from '@/components/utils/show';
 
 import { AdmissionTable } from '../components/admission-table';
+import { BoardsPanel } from '../components/boards-panel';
 import { CampaignItems } from '../components/campaign-items';
 import { StudentsTable } from '../components/students-table';
 import { SupervisorsPanel } from '../components/supervisors-panel';
@@ -44,12 +46,13 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
     notFound();
   }
 
-  const [campaigns, departments, result, supervisors, marks] = await Promise.all([
+  const [campaigns, departments, result, supervisors, marks, boards] = await Promise.all([
     getThesisCampaigns(),
     getThesisDepartments(),
     getThesisCampaignWorks(id),
     getThesisSupervisors(id),
     getThesisMarks(id),
+    getThesisBoards(id),
   ]);
   const campaign = campaigns.find((item) => item.id === id);
   if (!campaign || !result || !supervisors) {
@@ -97,6 +100,9 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
             <Show when={!!marks}>
               <TabSheetTrigger value="admission">{t('admission.tab')}</TabSheetTrigger>
             </Show>
+            <Show when={!!boards}>
+              <TabSheetTrigger value="boards">{t('boards.tab')}</TabSheetTrigger>
+            </Show>
             <TabSheetTrigger value="campaign">{t('items.tab')}</TabSheetTrigger>
           </TabsList>
           <Card className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
@@ -121,6 +127,18 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
                   items={campaign.items}
                   works={result.works}
                   marks={marks}
+                  canManage={canManage}
+                />
+              </TabsContent>
+            )}
+            {boards && (
+              <TabsContent value="boards" className="mt-0">
+                <BoardsPanel
+                  campaignId={id}
+                  studyYear={campaign.studyYear}
+                  boards={boards}
+                  works={result.works}
+                  items={campaign.items}
                   canManage={canManage}
                 />
               </TabsContent>

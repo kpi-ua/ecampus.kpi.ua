@@ -73,6 +73,10 @@ export interface ThesisWorkSummary {
   topic: ThesisTopic;
   /** Items marked done or «not needed». */
   itemsDone: number;
+  /** null when the department marked no item as required: the state is then not shown. */
+  admission: ThesisAdmission | null;
+  /** null: not in the defence queue. */
+  defence: ThesisDefence | null;
   /** False for a student who left the study plan; null when the study plan could not be read. */
   inStudyPlan: boolean | null;
 }
@@ -121,6 +125,36 @@ export interface ThesisOrderPayload {
   /** YYYY-MM-DD */
   date: string;
   items: ThesisOrderItem[];
+}
+
+/** Computed from the marks: every item required for admission is done or not needed. */
+export interface ThesisAdmission {
+  admitted: boolean;
+  /** The keys of the required items not yet done. */
+  missing: string[];
+}
+
+export interface ThesisBoard {
+  id: number;
+  number: string;
+  members: string | null;
+  /** YYYY-MM-DD, in order. */
+  dates: string[];
+}
+
+export interface ThesisDefence {
+  boardId: number;
+  boardNumber: string;
+  /** YYYY-MM-DD */
+  date: string;
+  /** The place in that day's queue, from 1. */
+  position: number;
+}
+
+export interface ThesisBoardPayload {
+  number: string;
+  members: string | null;
+  dates: string[];
 }
 
 export type ThesisMarkState = 'NotDone' | 'Done' | 'Returned' | 'NotNeeded';

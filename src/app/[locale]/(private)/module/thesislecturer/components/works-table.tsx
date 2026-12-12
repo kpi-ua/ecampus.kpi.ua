@@ -13,7 +13,9 @@ import { usePagination } from '@/hooks/use-pagination';
 import { PAGE_SIZE_DEFAULT } from '@/lib/constants/common';
 import { ThesisSupervisor, ThesisWorkSummary } from '@/types/models/thesis';
 
+import { AdmissionBadge } from './admission-badge';
 import { AssignDialog } from './assign-dialog';
+import { DefenceSummary } from './defence-summary';
 import { StudentLink } from './student-link';
 import { UnassignDialog } from './unassign-dialog';
 
@@ -46,6 +48,7 @@ export const WorksTable = ({ campaignId, works, supervisors, canManage }: Props)
             <TableHead>{t('group')}</TableHead>
             <TableHead>{t('supervisor')}</TableHead>
             <TableHead>{t('state')}</TableHead>
+            <TableHead>{t('defence')}</TableHead>
             <Show when={canManage}>
               <TableHead className="text-right">{t('actions')}</TableHead>
             </Show>
@@ -69,6 +72,10 @@ export const WorksTable = ({ campaignId, works, supervisors, canManage }: Props)
                 <Badge variant={work.assignmentState === 'Assigned' ? 'success' : 'neutral'}>
                   {t(`assignment.${work.assignmentState}`)}
                 </Badge>
+              </TableCell>
+              <TableCell>
+                <AdmissionBadge admission={work.admission} />
+                <DefenceSummary defence={work.defence} className="my-1 text-xs text-neutral-600" />
               </TableCell>
               <Show when={canManage}>
                 <TableCell className="text-right whitespace-nowrap">

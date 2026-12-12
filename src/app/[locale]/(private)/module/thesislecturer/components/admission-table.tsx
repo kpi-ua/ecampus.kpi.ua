@@ -27,6 +27,7 @@ import {
 
 import { MARK_BADGE } from '../constants';
 import { markOptions } from '../utils/mark-options';
+import { AdmissionBadge } from './admission-badge';
 import { MarkDialog, ReturnTarget } from './mark-dialog';
 import { MarkMenu } from './mark-menu';
 import { StudentLink } from './student-link';
@@ -183,6 +184,7 @@ export const AdmissionTable = ({ campaignId, items, works, marks, canManage }: P
                 {item.required && ' *'}
               </TableHead>
             ))}
+            <TableHead>{t('admitted')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -232,6 +234,7 @@ export const AdmissionTable = ({ campaignId, items, works, marks, canManage }: P
                   </TableCell>
                 );
               })}
+              <TableCell>{work.admission ? <AdmissionBadge admission={work.admission} /> : '—'}</TableCell>
             </TableRow>
           ))}
         </TableBody>

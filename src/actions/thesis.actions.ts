@@ -6,6 +6,8 @@ import { campusFetch } from '@/lib/client';
 import {
   CreateThesisCampaignPayload,
   ThesisActionResult,
+  ThesisBoard,
+  ThesisBoardPayload,
   ThesisCampaign,
   ThesisCampaignWorks,
   ThesisDepartment,
@@ -66,6 +68,9 @@ export const getThesisCard = async (campaignId: number, studentId: number): Prom
 
 export const getThesisMarks = async (campaignId: number): Promise<ThesisStudentMark[] | null> =>
   readCampaignPart<ThesisStudentMark[]>(`thesis/campaigns/${campaignId}/marks`, 'Failed to fetch the thesis marks');
+
+export const getThesisBoards = async (campaignId: number): Promise<ThesisBoard[] | null> =>
+  readCampaignPart<ThesisBoard[]>(`thesis/campaigns/${campaignId}/boards`, 'Failed to fetch the examination boards');
 
 export const getThesisSupervision = async (): Promise<ThesisSupervisedCampaign[]> =>
   read<ThesisSupervisedCampaign[]>('thesis/supervision', 'Failed to fetch the supervised thesis works');
@@ -236,4 +241,40 @@ export const deleteThesisNote = async (campaignId: number, studentId: number, no
     method: 'DELETE',
   });
   return toResult(response, 'Failed to delete the note');
+};
+
+/** Creates the board without a `boardId`, otherwise changes it. */
+export const saveThesisBoard = async (campaignId: number, boardId: number | null, payload: ThesisBoardPayload) => {
+  const response = await campusFetch(
+    boardId ? `thesis/campaigns/${campaignId}/boards/${boardId}` : `thesis/campaigns/${campaignId}/boards`,
+    { method: boardId ? 'PUT' : 'POST', body: JSON.stringify(payload) },
+  );
+  return toResult(response, 'Failed to save the examination board');
+};
+
+export const deleteThesisBoard = async (campaignId: number, boardId: number) => {
+  const response = await campusFetch(`thesis/campaigns/${campaignId}/boards/${boardId}`, { method: 'DELETE' });
+  return toResult(response, 'Failed to delete the examination board');
+};
+
+/** Puts the student in the queue of a board's day or moves them; without a `position` at the end of the day. */
+export const placeThesisDefence = async (
+  campaignId: number,
+  studentId: number,
+  boardId: number,
+  date: string,
+  position: number | null,
+) => {
+  const response = await campusFetch(`thesis/campaigns/${campaignId}/students/${studentId}/defence`, {
+    method: 'PUT',
+    body: JSON.stringify({ boardId, date, position }),
+  });
+  return toResult(response, 'Failed to place the student in the defence queue');
+};
+
+export const removeThesisDefence = async (campaignId: number, studentId: number) => {
+  const response = await campusFetch(`thesis/campaigns/${campaignId}/students/${studentId}/defence`, {
+    method: 'DELETE',
+  });
+  return toResult(response, 'Failed to take the student out of the defence queue');
 };

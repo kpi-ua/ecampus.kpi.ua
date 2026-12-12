@@ -24,3 +24,7 @@ export const MARK_BADGE: Record<ThesisMarkState, 'neutral' | 'success' | 'orange
   Returned: 'orange',
   NotNeeded: 'default',
 };
+
+export const MAX_BOARD_NUMBER_LENGTH = 32;
+
+export const MAX_BOARD_MEMBERS_LENGTH = 2000;
