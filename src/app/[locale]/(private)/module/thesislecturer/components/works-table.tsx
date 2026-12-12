@@ -182,7 +182,7 @@ export const WorksTable = ({ campaignId, works, supervisors, itemCount, canManag
                   </Show>
                 </TableCell>
                 <TableCell>
-                  {work.assignmentState === 'Assigned' ? work.supervisorName : '—'}
+                  {work.assignmentState === 'None' ? '—' : work.supervisorName}
                   <Badge
                     variant={work.assignmentState === 'Assigned' ? 'success' : 'neutral'}
                     className="mt-1 block w-fit"

@@ -16,7 +16,7 @@ import { StudentLink } from './student-link';
 const SHOWN = 10;
 
 interface Reason {
-  key: 'not-in-plan' | 'overdue' | 'returned';
+  key: 'not-in-plan' | 'pending' | 'overdue' | 'returned';
   items?: string;
 }
 
@@ -28,8 +28,8 @@ interface Props {
 }
 
 /**
- * «Потребує уваги» (FR-10): students who left the study plan, items past their deadline and items returned for
- * rework. A deadline only guides (3.1), so an overdue item blocks nothing; it is listed so the department can act.
+ * «Потребує уваги» (FR-10): students who left the study plan, applications awaiting a supervisor (they are never
+ * closed by themselves, 4.1), items past their deadline and items returned for rework. A deadline only guides (3.1), so an overdue item blocks nothing; it is listed so the department can act.
  */
 export const AttentionList = ({ campaignId, works, items, marks }: Props) => {
   const t = useTranslations('private.thesislecturer.attention');
@@ -48,6 +48,9 @@ export const AttentionList = ({ campaignId, works, items, marks }: Props) => {
       if (work.inStudyPlan === false) {
         reasons.push({ key: 'not-in-plan' });
       } else {
+        if (work.assignmentState === 'Pending' && work.appliedAt) {
+          reasons.push({ key: 'pending', items: t('waiting', { days: today.diff(dayjs(work.appliedAt), 'day') }) });
+        }
         const overdue = items.filter(
           (item) =>
             item.deadline &&
@@ -89,11 +92,11 @@ export const AttentionList = ({ campaignId, works, items, marks }: Props) => {
                     <StudentLink campaignId={campaignId} work={work} />
                     <Description className="my-0 text-xs">{work.groupName}</Description>
                   </TableCell>
-                  <TableCell>{work.assignmentState === 'Assigned' ? work.supervisorName : '—'}</TableCell>
+                  <TableCell>{work.assignmentState === 'None' ? '—' : work.supervisorName}</TableCell>
                   <TableCell className="max-w-xl whitespace-normal">
                     {reasons.map((reason) => (
                       <div key={reason.key} className="mb-1 flex flex-wrap items-baseline gap-2">
-                        <Badge variant={reason.key === 'not-in-plan' ? 'orange' : 'red'}>
+                        <Badge variant={reason.key === 'not-in-plan' || reason.key === 'pending' ? 'orange' : 'red'}>
                           {t(`reasons.${reason.key}`)}
                         </Badge>
                         {reason.items && <span className="text-sm text-neutral-600">{reason.items}</span>}

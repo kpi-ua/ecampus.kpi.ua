@@ -9,7 +9,9 @@ import {
   ThesisBoard,
   ThesisBoardPayload,
   ThesisCampaign,
+  ThesisCampaignDates,
   ThesisCampaignWorks,
+  ThesisChoiceView,
   ThesisCuratorView,
   ThesisDepartment,
   ThesisDepartmentStaff,
@@ -25,6 +27,7 @@ import {
 
 // The route of the staff module, so that its nested campaign pages are revalidated too.
 const THESIS_LECTURER_ROUTE = '/[locale]/(private)/module/thesislecturer';
+const THESIS_STUDENT_ROUTE = '/[locale]/(private)/module/thesis';
 
 const read = async <T>(url: string, failure: string): Promise<T> => {
   const response = await campusFetch<T>(url);
@@ -94,9 +97,16 @@ export const getThesisStudentCard = async (): Promise<ThesisWorkCard | null> => 
 export const getThesisStudentView = async (): Promise<ThesisStudentView> =>
   read<ThesisStudentView>('thesis/my', 'Failed to fetch the thesis student view');
 
-const toResult = async (response: Response, failure: string): Promise<ThesisActionResult> => {
+export const getThesisChoice = async (): Promise<ThesisChoiceView> =>
+  read<ThesisChoiceView>('thesis/my/choice', "Failed to fetch the student's choice of a supervisor");
+
+const toResult = async (
+  response: Response,
+  failure: string,
+  route: string = THESIS_LECTURER_ROUTE,
+): Promise<ThesisActionResult> => {
   if (response.ok) {
-    revalidatePath(THESIS_LECTURER_ROUTE, 'layout');
+    revalidatePath(route, 'layout');
     return { ok: true };
   }
 
@@ -295,4 +305,68 @@ export const removeThesisDefence = async (campaignId: number, studentId: number)
     method: 'DELETE',
   });
   return toResult(response, 'Failed to take the student out of the defence queue');
+};
+
+/** The window of choice and the topics' deadline; codes R1, R2, E1, PAST_DATE, CHOICE_DATES. */
+export const setThesisDates = async (campaignId: number, dates: ThesisCampaignDates) => {
+  const response = await campusFetch(`thesis/campaigns/${campaignId}/dates`, {
+    method: 'PUT',
+    body: JSON.stringify(dates),
+  });
+  return toResult(response, 'Failed to set the dates of the campaign');
+};
+
+export const closeThesisChoice = async (campaignId: number) => {
+  const response = await campusFetch(`thesis/campaigns/${campaignId}/close-choice`, { method: 'POST' });
+  return toResult(response, 'Failed to close the choice of supervisors');
+};
+
+export const acceptThesisApplication = async (campaignId: number, studentId: number) => {
+  const response = await campusFetch(`thesis/campaigns/${campaignId}/students/${studentId}/application/accept`, {
+    method: 'POST',
+  });
+  return toResult(response, 'Failed to accept the application');
+};
+
+export const declineThesisApplication = async (campaignId: number, studentId: number, comment: string) => {
+  const response = await campusFetch(`thesis/campaigns/${campaignId}/students/${studentId}/application/decline`, {
+    method: 'POST',
+    body: JSON.stringify({ comment }),
+  });
+  return toResult(response, 'Failed to decline the application');
+};
+
+/** `agree: false` returns the topic, which needs a comment. */
+export const reviewThesisTopic = async (
+  campaignId: number,
+  studentId: number,
+  agree: boolean,
+  comment: string | null,
+) => {
+  const response = await campusFetch(`thesis/campaigns/${campaignId}/students/${studentId}/topic-review`, {
+    method: 'POST',
+    body: JSON.stringify({ agree, comment }),
+  });
+  return toResult(response, 'Failed to review the topic');
+};
+
+export const applyToThesisSupervisor = async (supervisorId: number, message: string | null) => {
+  const response = await campusFetch('thesis/my/application', {
+    method: 'POST',
+    body: JSON.stringify({ supervisorId, message }),
+  });
+  return toResult(response, 'Failed to apply to the supervisor', THESIS_STUDENT_ROUTE);
+};
+
+export const cancelThesisApplication = async () => {
+  const response = await campusFetch('thesis/my/application', { method: 'DELETE' });
+  return toResult(response, 'Failed to cancel the application', THESIS_STUDENT_ROUTE);
+};
+
+export const proposeThesisTopic = async (topicUk: string, topicEn: string) => {
+  const response = await campusFetch('thesis/my/topic', {
+    method: 'PUT',
+    body: JSON.stringify({ topicUk, topicEn }),
+  });
+  return toResult(response, 'Failed to propose the topic', THESIS_STUDENT_ROUTE);
 };

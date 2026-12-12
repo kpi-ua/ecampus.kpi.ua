@@ -30,6 +30,19 @@ export interface ThesisCampaign {
   createdAt: string;
   /** When the coordinator closed the campaign; null while it is active. */
   closedAt: string | null;
+  /** The start of the students' choice of a supervisor, Kyiv time at 00:00:00; null: no window. */
+  choiceDateStart: string | null;
+  /** The inclusive end of the choice, at 23:59:59, or the moment the coordinator closed it early. */
+  choiceDateEnd: string | null;
+  /** The inclusive end of the students' topics, at 23:59:59; null: students propose no topics. */
+  topicDateEnd: string | null;
+}
+
+/** The dates the coordinator enters, YYYY-MM-DD; null clears a date. */
+export interface ThesisCampaignDates {
+  choiceDateStart: string | null;
+  choiceDateEnd: string | null;
+  topicDateEnd: string | null;
 }
 
 /** A department the user coordinates (`canManage`) or heads. */
@@ -72,6 +85,8 @@ export interface ThesisWorkSummary {
   supervisorId: number | null;
   supervisorName: string | null;
   assignmentState: ThesisAssignmentState;
+  /** When the student applied; set only while the application awaits the supervisor. */
+  appliedAt: string | null;
   topic: ThesisTopic;
   /** Items marked done or «not needed». */
   itemsDone: number;
@@ -209,6 +224,10 @@ export interface ThesisCardAccess {
   canManage: boolean;
   /** The student's current supervisor in an active campaign. */
   canWriteNotes: boolean;
+  /** The student with a supervisor, until the topics' deadline: proposes a topic or corrects a returned one. */
+  canProposeTopic: boolean;
+  /** The student's supervisor, while a proposed topic awaits them: agrees or returns it. */
+  canReviewTopic: boolean;
 }
 
 export interface ThesisWorkCard {
@@ -230,6 +249,55 @@ export interface ThesisSupervisedCampaign {
   assigned: number;
   free: number;
   works: ThesisWorkSummary[];
+  /** Students' applications awaiting the supervisor, oldest first. */
+  applications: ThesisIncomingApplication[];
+}
+
+/** A student's application to the supervisor, awaiting the decision. */
+export interface ThesisIncomingApplication {
+  studentId: number;
+  fullName: string;
+  groupName: string;
+  message: string | null;
+  appliedAt: string;
+}
+
+/** Whether the student may apply to a supervisor now, or why not. */
+export type ThesisChoiceState = 'Open' | 'NoWindow' | 'NotStarted' | 'Ended' | 'HasSupervisor' | 'HasApplication';
+
+export interface ThesisChoiceSupervisor {
+  userAccountId: number;
+  fullName: string;
+  /** Empty when My KPI names no position. */
+  position: string;
+  degree: string | null;
+  title: string | null;
+  free: number;
+}
+
+export interface ThesisApplication {
+  supervisorId: number;
+  supervisorName: string;
+  message: string | null;
+  appliedAt: string;
+}
+
+export interface ThesisApplicationDecline {
+  supervisorName: string;
+  comment: string;
+  declinedAt: string;
+}
+
+/** The student's choice of a supervisor; `supervisors` is filled only while the student may apply. */
+export interface ThesisChoiceView {
+  campaign: ThesisCampaign | null;
+  state: ThesisChoiceState;
+  supervisorName: string | null;
+  application: ThesisApplication | null;
+  /** The student's latest application was declined, and they have applied to no one since. */
+  declined: ThesisApplicationDecline | null;
+  supervisors: ThesisChoiceSupervisor[];
+  studyPlanAvailable: boolean;
 }
 
 /** The students of the groups the user curates, in each active campaign; view only. */

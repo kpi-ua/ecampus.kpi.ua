@@ -10,9 +10,11 @@ import { AssignmentEventValue, parseEventValue, TopicEventValue } from '../utils
 
 interface Props {
   history: ThesisEvent[];
+  /** Tells the student's own cancellation of an application from the supervisor's refusal. */
+  studentId: number;
 }
 
-export const WorkHistory = ({ history }: Props) => {
+export const WorkHistory = ({ history, studentId }: Props) => {
   const t = useTranslations('private.thesislecturer.history');
   const tTopic = useTranslations('private.thesislecturer.topics.state-name');
 
@@ -43,6 +45,9 @@ export const WorkHistory = ({ history }: Props) => {
     }
     if (after.state === 'Pending') {
       return t('pending', { name: after.supervisorName ?? '—' });
+    }
+    if (before?.state === 'Pending') {
+      return t(event.createdBy === studentId ? 'cancelled' : 'declined', { name: before.supervisorName ?? '—' });
     }
     return t('unassigned', { name: before?.supervisorName ?? '—' });
   };
