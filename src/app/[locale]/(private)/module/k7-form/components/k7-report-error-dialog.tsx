@@ -17,29 +17,36 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { useServerErrorToast } from '@/hooks/use-server-error-toast';
+import { useToast } from '@/hooks/use-toast';
 import { useRouter } from '@/i18n/routing';
 import { K7ReportRequest } from '@/types/models/k7-form';
 
 interface Props {
+  generationEnabled: boolean;
   report?: K7ReportRequest;
   onClose: () => void;
 }
 
-export const K7ReportErrorDialog = ({ report, onClose }: Props) => {
+export const K7ReportErrorDialog = ({ generationEnabled, report, onClose }: Props) => {
   const t = useTranslations('private.k-7.errorDialog');
+  const tGeneration = useTranslations('private.k-7.generation');
+  const { toast } = useToast();
   const { errorToast } = useServerErrorToast();
   const router = useRouter();
   const [isRetrying, setIsRetrying] = useState(false);
 
   const handleRetry = async () => {
-    if (!report || isRetrying) {
+    if (!generationEnabled || !report || isRetrying) {
       return;
     }
 
     setIsRetrying(true);
 
     try {
-      await retryK7FormRequest(report.k7ReportRequestId);
+      const request = await retryK7FormRequest(report.k7ReportRequestId);
+      if (request === null) {
+        toast({ title: tGeneration('pausedTitle'), description: tGeneration('pausedDescription') });
+      }
       onClose();
       router.refresh();
     } catch {
@@ -79,7 +86,13 @@ export const K7ReportErrorDialog = ({ report, onClose }: Props) => {
               {t('close')}
             </Button>
           </DialogClose>
-          <Button size="medium" className="h-11 w-full rounded-md py-0" loading={isRetrying} onClick={handleRetry}>
+          <Button
+            size="medium"
+            className="h-11 w-full rounded-md py-0"
+            loading={isRetrying}
+            disabled={!generationEnabled}
+            onClick={handleRetry}
+          >
             {t('retry')}
           </Button>
         </DialogFooter>

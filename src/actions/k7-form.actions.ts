@@ -18,6 +18,8 @@ import {
 } from '@/types/models/k7-form';
 
 const TOO_MANY_REQUESTS = 429;
+const SERVICE_UNAVAILABLE = 503;
+const GENERATION_ENABLED_HEADER = 'K7-Generation-Enabled';
 
 export const getK7FormLecturers = async (departmentId: number): Promise<K7FormLecturer[]> => {
   const url = qs.stringifyUrl({ url: '/k7-form/lecturers', query: { departmentId } });
@@ -86,13 +88,16 @@ const normalizeK7FormPreview = (response: K7ReportRequestDetails): K7HtmlPreview
 
 export const getK7FormFilters = async (targetAccountId?: number): Promise<K7FormFilters> => {
   const url = qs.stringifyUrl({ url: '/k7-form/filters', query: { targetAccountId } });
-  const response = await campusFetch<K7FormFilters>(url);
+  const response = await campusFetch<Omit<K7FormFilters, 'generationEnabled'>>(url);
 
   if (!response.ok) {
     throw new Error(`Failed to fetch K-7 filters: ${response.status} ${response.statusText}`);
   }
 
-  return response.json();
+  return {
+    ...(await response.json()),
+    generationEnabled: response.headers.get(GENERATION_ENABLED_HEADER) !== 'false',
+  };
 };
 
 export const getK7FormRequests = async ({
@@ -115,6 +120,10 @@ export const createK7FormRequest = async (input: CreateK7ReportRequestInput): Pr
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(input),
   });
+
+  if (response.status === SERVICE_UNAVAILABLE && response.headers.get(GENERATION_ENABLED_HEADER) === 'false') {
+    return { outcome: 'paused' };
+  }
 
   // The backend allows one report per lecturer every few minutes; it answers 429 with a message
   // that is ready to show and a Retry-After header.
@@ -140,8 +149,12 @@ export const createK7FormRequest = async (input: CreateK7ReportRequestInput): Pr
   return { outcome: 'created', request };
 };
 
-export const retryK7FormRequest = async (requestId: string): Promise<K7ReportRequest> => {
+export const retryK7FormRequest = async (requestId: string): Promise<K7ReportRequest | null> => {
   const response = await campusFetch<K7ReportRequest>(`/k7-form/requests/${requestId}/retry`, { method: 'POST' });
+
+  if (response.status === SERVICE_UNAVAILABLE && response.headers.get(GENERATION_ENABLED_HEADER) === 'false') {
+    return null;
+  }
 
   if (!response.ok) {
     throw new Error(`Failed to retry K-7 request: ${response.status} ${response.statusText}`);

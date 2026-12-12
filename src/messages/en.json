@@ -1415,6 +1415,8 @@
         "downloadPdf": "Download PDF"
       },
       "generation": {
+        "pausedTitle": "K-7 report generation is temporarily paused",
+        "pausedDescription": "You can still view and download existing reports while the source data is being corrected.",
         "queuedTitle": "Report request created",
         "queuedDescription": "The request status updates in the table below. The preview becomes available as soon as the data is ready.",
         "alreadyQueuedTitle": "The report is already being generated",

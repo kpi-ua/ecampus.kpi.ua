@@ -18,6 +18,7 @@ import { compareProfile, parseAsProfileId } from '../utils/profile-query';
 import { K7AcademicYearSelect } from './k7-academic-year-select';
 
 interface Props {
+  generationEnabled: boolean;
   years: number[];
   faculties: EntityIdName[];
   cathedras: K7FormCathedra[];
@@ -28,6 +29,7 @@ interface Props {
 }
 
 export const K7UniversityReportFilters = ({
+  generationEnabled,
   years,
   faculties,
   cathedras,
@@ -55,6 +57,7 @@ export const K7UniversityReportFilters = ({
     [cathedras, facultyId],
   );
   const { generate, isSubmitting, canGenerate } = useK7ReportGeneration({
+    generationEnabled,
     reports,
     selectedProfile,
     selectedYear: year,
