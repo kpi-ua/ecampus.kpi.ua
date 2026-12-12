@@ -13,18 +13,20 @@ import { compareProfile, parseAsProfileId } from '../utils/profile-query';
 import { K7AcademicYearSelect } from './k7-academic-year-select';
 
 interface Props {
+  generationEnabled: boolean;
   years: number[];
   profiles: K7FormLecturerProfileOption[];
   reports: K7ReportRequest[];
   onRequestCreated: (request: K7ReportRequest) => void;
 }
 
-export const K7DepartmentReportFilters = ({ years, profiles, reports, onRequestCreated }: Props) => {
+export const K7DepartmentReportFilters = ({ generationEnabled, years, profiles, reports, onRequestCreated }: Props) => {
   const t = useTranslations('private.k-7');
   const [{ year, profile }, setFilters] = useK7FilterParams();
   const selectedYear = year ?? years[0];
   const selectedProfileData = profiles.find(compareProfile(profile));
   const { generate, isSubmitting, canGenerate } = useK7ReportGeneration({
+    generationEnabled,
     reports,
     selectedProfile: selectedProfileData,
     selectedYear,
