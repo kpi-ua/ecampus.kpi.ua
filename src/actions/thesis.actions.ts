@@ -10,6 +10,7 @@ import {
   ThesisBoardPayload,
   ThesisCampaign,
   ThesisCampaignWorks,
+  ThesisCuratorView,
   ThesisDepartment,
   ThesisDepartmentStaff,
   ThesisItemSettings,
@@ -74,6 +75,9 @@ export const getThesisBoards = async (campaignId: number): Promise<ThesisBoard[]
 
 export const getThesisSupervision = async (): Promise<ThesisSupervisedCampaign[]> =>
   read<ThesisSupervisedCampaign[]>('thesis/supervision', 'Failed to fetch the supervised thesis works');
+
+export const getThesisCuratorView = async (): Promise<ThesisCuratorView> =>
+  read<ThesisCuratorView>('thesis/curator', 'Failed to fetch the curated thesis students');
 
 /** The signed-in student's own card; null when they are no thesis student of an active campaign. */
 export const getThesisStudentCard = async (): Promise<ThesisWorkCard | null> => {
@@ -194,6 +198,20 @@ export const getThesisSubmission = async (
 
   const result = await toResult(response, 'Failed to export the submission');
   return result.ok ? { ok: false, code: 'UNKNOWN', count: null } : result;
+};
+
+/** The campaign summary (XLSX); coordinator only, also for a closed campaign. */
+export const getThesisCampaignExport = async (campaignId: number): Promise<Blob> => {
+  const response = await campusFetch(`thesis/campaigns/${campaignId}/export`, { headers: { Accept: '*/*' } });
+  if (!response.ok) {
+    throw new Error(`Failed to export the thesis campaign: ${response.status} ${response.statusText}`);
+  }
+  return response.blob();
+};
+
+export const closeThesisCampaign = async (campaignId: number): Promise<ThesisActionResult> => {
+  const response = await campusFetch(`thesis/campaigns/${campaignId}/close`, { method: 'POST' });
+  return toResult(response, 'Failed to close the thesis campaign');
 };
 
 /** `NotDone` takes a mark back; `Returned` needs a comment. */

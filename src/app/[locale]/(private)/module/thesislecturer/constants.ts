@@ -1,4 +1,4 @@
-import { ThesisMarkState } from '@/types/models/thesis';
+import { ThesisMarkState, ThesisTopicState } from '@/types/models/thesis';
 
 export const THESIS_LECTURER_PATH = '/module/thesislecturer';
 
@@ -28,3 +28,11 @@ export const MARK_BADGE: Record<ThesisMarkState, 'neutral' | 'success' | 'orange
 export const MAX_BOARD_NUMBER_LENGTH = 32;
 
 export const MAX_BOARD_MEMBERS_LENGTH = 2000;
+
+export const TOPIC_BADGE: Record<ThesisTopicState, 'neutral' | 'blue' | 'orange' | 'success' | 'purple'> = {
+  None: 'neutral',
+  Proposed: 'blue',
+  Returned: 'orange',
+  Agreed: 'success',
+  Ordered: 'purple',
+};

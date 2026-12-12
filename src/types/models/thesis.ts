@@ -28,6 +28,8 @@ export interface ThesisCampaign {
   /** The plan of places offered to a supervisor added to the campaign. */
   defaultQuota: number | null;
   createdAt: string;
+  /** When the coordinator closed the campaign; null while it is active. */
+  closedAt: string | null;
 }
 
 /** A department the user coordinates (`canManage`) or heads. */
@@ -227,6 +229,18 @@ export interface ThesisSupervisedCampaign {
   quota: number;
   assigned: number;
   free: number;
+  works: ThesisWorkSummary[];
+}
+
+/** The students of the groups the user curates, in each active campaign; view only. */
+export interface ThesisCuratorView {
+  campaigns: ThesisCuratedCampaign[];
+  /** False when MyKPI did not answer: only the students with a work in the module are shown. */
+  studyPlanAvailable: boolean;
+}
+
+export interface ThesisCuratedCampaign {
+  campaign: ThesisCampaign;
   works: ThesisWorkSummary[];
 }
 

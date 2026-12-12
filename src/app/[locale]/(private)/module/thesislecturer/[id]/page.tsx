@@ -16,9 +16,13 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Card } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabSheetTrigger } from '@/components/ui/tabs';
 import { Show } from '@/components/utils/show';
+import { formatDate } from '@/lib/utils';
 
 import { AdmissionTable } from '../components/admission-table';
+import { AttentionList } from '../components/attention-list';
 import { BoardsPanel } from '../components/boards-panel';
+import { CampaignActions } from '../components/campaign-actions';
+import { CampaignCounters } from '../components/campaign-counters';
 import { CampaignItems } from '../components/campaign-items';
 import { StudentsTable } from '../components/students-table';
 import { SupervisorsPanel } from '../components/supervisors-panel';
@@ -70,15 +74,20 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
   return (
     <SubLayout pageTitle={t('works.title')} breadcrumbs={[[THESIS_LECTURER_PATH, t('title')]]}>
       <div className="col-span-12 flex flex-col gap-6">
-        <div className="max-w-2xl">
-          <Heading2>{t('works.title')}</Heading2>
-          <Description>
-            {t('works.subtitle', {
-              department: campaign.departmentName,
-              year: academicYearLabel(campaign.studyYear),
-              level: t(`level.${campaign.level}`),
-            })}
-          </Description>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-2xl">
+            <Heading2>{t('works.title')}</Heading2>
+            <Description>
+              {t('works.subtitle', {
+                department: campaign.departmentName,
+                year: academicYearLabel(campaign.studyYear),
+                level: t(`level.${campaign.level}`),
+              })}
+            </Description>
+          </div>
+          <Show when={isCoordinator}>
+            <CampaignActions campaign={campaign} canClose={canManage} />
+          </Show>
         </div>
         <Show when={!result.studyPlanAvailable}>
           <Alert variant="destructive">
@@ -87,9 +96,13 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
         </Show>
         <Show when={campaign.state === 'Archived'}>
           <Alert>
-            <AlertDescription>{t('errors.E4')}</AlertDescription>
+            <AlertDescription>
+              {campaign.closedAt ? t('campaign.closed-at', { date: formatDate(campaign.closedAt) }) : t('errors.E4')}
+            </AlertDescription>
           </Alert>
         </Show>
+        <CampaignCounters works={result.works} unmatched={result.unmatched} />
+        {marks && <AttentionList campaignId={id} works={result.works} items={campaign.items} marks={marks} />}
         <Tabs defaultValue="works">
           <TabsList className="h-auto justify-start rounded-none border-0 bg-transparent p-0" size="small">
             <TabSheetTrigger value="works">{t('works.tab', { count: result.works.length })}</TabSheetTrigger>
@@ -107,7 +120,13 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
           </TabsList>
           <Card className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
             <TabsContent value="works" className="mt-0">
-              <WorksTable campaignId={id} works={result.works} supervisors={supervisors} canManage={canManage} />
+              <WorksTable
+                campaignId={id}
+                works={result.works}
+                supervisors={supervisors}
+                itemCount={campaign.items.length}
+                canManage={canManage}
+              />
             </TabsContent>
             <TabsContent value="distribution" className="mt-0">
               <SupervisorsPanel
