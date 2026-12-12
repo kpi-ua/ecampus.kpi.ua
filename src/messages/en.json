@@ -82,7 +82,9 @@
       "studbonuspointsrights": "Bonus points administration",
       "k7-form": "K-7 Report",
       "biblioteka": "Library",
-      "votelecturer": "Lecturer survey results"
+      "votelecturer": "Lecturer survey results",
+      "thesis": "Thesis",
+      "thesislecturer": "Theses"
     },
     "menu": {
       "main": "Home",
@@ -1628,6 +1630,77 @@
     "attestation-results": {
       "title": "Calendar control results",
       "subtitle": "This presents the results of calendar controls by semester, indicating disciplines, teachers, and grades according to the educational process schedule."
+    },
+    "thesislecturer": {
+      "title": "Theses",
+      "subtitle": "The department's thesis campaigns. The list of thesis students comes from the My KPI study plan when the page opens.",
+      "level": {
+        "Bachelor": "Bachelor",
+        "Master": "Master"
+      },
+      "state": {
+        "Active": "Active",
+        "Archived": "Closed"
+      },
+      "errors": {
+        "R3": "This department already has a campaign for this academic year and level.",
+        "E4": "A closed campaign cannot be changed."
+      },
+      "form": {
+        "title": "New campaign",
+        "department": "Department",
+        "department-placeholder": "Choose a department",
+        "year": "Academic year",
+        "level": "Level",
+        "submit": "Create",
+        "created": "The campaign is created",
+        "validation": {
+          "department-required": "Choose a department"
+        }
+      },
+      "table": {
+        "empty": "No campaigns yet",
+        "year": "Academic year",
+        "department": "Department",
+        "level": "Level",
+        "state": "State",
+        "students": "Thesis students",
+        "delete": "Delete",
+        "deleted": "The campaign is deleted",
+        "delete-title": "Delete the campaign {year}, {level}?",
+        "delete-description": "The campaign leaves the list. The study plan does not change.",
+        "cancel": "Cancel",
+        "confirm-delete": "Delete",
+        "actions": "Actions"
+      },
+      "students": {
+        "title": "Thesis students of the campaign",
+        "subtitle": "{department}, {year}, {level}",
+        "matched": "Thesis students: {count}",
+        "empty": "The study plan has no thesis students of this department, year and level.",
+        "unavailable": "The My KPI study plan could not be read. Please try again later.",
+        "unmatched-title": "Not found in the Electronic Campus: {count}",
+        "unmatched-description": "The study plan lists these students as thesis students, but their Dean's office ID is not found in the Electronic Campus. Please contact the dean's office.",
+        "name": "Full name",
+        "group": "Group"
+      }
+    },
+    "thesis": {
+      "title": "Thesis",
+      "subtitle": "{department}, {year}, {level}",
+      "level": {
+        "Bachelor": "bachelor",
+        "Master": "master"
+      },
+      "not-a-thesis-student": "This academic year you are not writing a thesis in a department's campaign.",
+      "unavailable": "The My KPI study plan could not be checked. Please try again later.",
+      "supervisor-pending": "The department will assign your supervisor and topic. They will appear here once assigned.",
+      "section": {
+        "Progress": "Progress",
+        "Admission": "Admission to defence"
+      },
+      "deadline": "by {date}",
+      "required": "Required for admission"
     }
   }
 }
