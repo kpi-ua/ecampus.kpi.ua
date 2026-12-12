@@ -22,6 +22,7 @@ import { ThesisTopicState, ThesisWorkSummary } from '@/types/models/thesis';
 
 import { READY_TOPIC_STATES } from '../constants';
 import { OrderDialog } from './order-dialog';
+import { StudentLink } from './student-link';
 import { TopicDialog } from './topic-dialog';
 
 interface Props {
@@ -166,7 +167,7 @@ export const TopicsTable = ({ campaignId, works, canManage, canExport }: Props) 
               </Show>
               <TableCell>{offset + index + 1}</TableCell>
               <TableCell>
-                {work.fullName}
+                <StudentLink campaignId={campaignId} work={work} />
                 <Description className="my-0 text-xs">{work.groupName}</Description>
               </TableCell>
               <TableCell>{work.assignmentState === 'Assigned' ? work.supervisorName : '—'}</TableCell>

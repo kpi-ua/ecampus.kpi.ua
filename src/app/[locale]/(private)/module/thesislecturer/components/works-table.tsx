@@ -14,6 +14,7 @@ import { PAGE_SIZE_DEFAULT } from '@/lib/constants/common';
 import { ThesisSupervisor, ThesisWorkSummary } from '@/types/models/thesis';
 
 import { AssignDialog } from './assign-dialog';
+import { StudentLink } from './student-link';
 import { UnassignDialog } from './unassign-dialog';
 
 interface Props {
@@ -55,7 +56,7 @@ export const WorksTable = ({ campaignId, works, supervisors, canManage }: Props)
             <TableRow key={work.studentId}>
               <TableCell>{offset + index + 1}</TableCell>
               <TableCell>
-                {work.fullName}
+                <StudentLink campaignId={campaignId} work={work} />
                 <Show when={work.inStudyPlan === false}>
                   <Badge variant="orange" className="ml-2">
                     {t('not-in-plan')}

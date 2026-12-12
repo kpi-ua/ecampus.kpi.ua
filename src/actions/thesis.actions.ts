@@ -10,9 +10,14 @@ import {
   ThesisCampaignWorks,
   ThesisDepartment,
   ThesisDepartmentStaff,
+  ThesisItemSettings,
+  ThesisMarkState,
   ThesisOrderPayload,
+  ThesisStudentMark,
   ThesisStudentView,
+  ThesisSupervisedCampaign,
   ThesisSupervisor,
+  ThesisWorkCard,
 } from '@/types/models/thesis';
 
 // The route of the staff module, so that its nested campaign pages are revalidated too.
@@ -52,6 +57,30 @@ export const getThesisSupervisors = async (id: number): Promise<ThesisSupervisor
 
 export const getThesisStaff = async (id: number): Promise<ThesisDepartmentStaff | null> =>
   readCampaignPart<ThesisDepartmentStaff>(`thesis/campaigns/${id}/staff`, 'Failed to fetch the department staff');
+
+export const getThesisCard = async (campaignId: number, studentId: number): Promise<ThesisWorkCard | null> =>
+  readCampaignPart<ThesisWorkCard>(
+    `thesis/campaigns/${campaignId}/students/${studentId}/card`,
+    'Failed to fetch the thesis work card',
+  );
+
+export const getThesisMarks = async (campaignId: number): Promise<ThesisStudentMark[] | null> =>
+  readCampaignPart<ThesisStudentMark[]>(`thesis/campaigns/${campaignId}/marks`, 'Failed to fetch the thesis marks');
+
+export const getThesisSupervision = async (): Promise<ThesisSupervisedCampaign[]> =>
+  read<ThesisSupervisedCampaign[]>('thesis/supervision', 'Failed to fetch the supervised thesis works');
+
+/** The signed-in student's own card; null when they are no thesis student of an active campaign. */
+export const getThesisStudentCard = async (): Promise<ThesisWorkCard | null> => {
+  const response = await campusFetch<ThesisWorkCard>('thesis/my/card');
+  if (response.status === 204) {
+    return null;
+  }
+  if (!response.ok) {
+    throw new Error(`Failed to fetch the student's thesis card: ${response.status} ${response.statusText}`);
+  }
+  return (await response.json()) as ThesisWorkCard;
+};
 
 export const getThesisStudentView = async (): Promise<ThesisStudentView> =>
   read<ThesisStudentView>('thesis/my', 'Failed to fetch the thesis student view');
@@ -160,4 +189,51 @@ export const getThesisSubmission = async (
 
   const result = await toResult(response, 'Failed to export the submission');
   return result.ok ? { ok: false, code: 'UNKNOWN', count: null } : result;
+};
+
+/** `NotDone` takes a mark back; `Returned` needs a comment. */
+export const setThesisMark = async (
+  campaignId: number,
+  studentId: number,
+  itemKey: string,
+  state: ThesisMarkState,
+  comment: string | null,
+) => {
+  const response = await campusFetch(
+    `thesis/campaigns/${campaignId}/students/${studentId}/marks/${encodeURIComponent(itemKey)}`,
+    { method: 'PUT', body: JSON.stringify({ state, comment }) },
+  );
+  return toResult(response, 'Failed to mark the item');
+};
+
+/** Only the listed items change. */
+export const setThesisItems = async (campaignId: number, items: ThesisItemSettings[]) => {
+  const response = await campusFetch(`thesis/campaigns/${campaignId}/items`, {
+    method: 'PUT',
+    body: JSON.stringify({ items }),
+  });
+  return toResult(response, 'Failed to save the items of the campaign');
+};
+
+export const addThesisNote = async (campaignId: number, studentId: number, text: string) => {
+  const response = await campusFetch(`thesis/campaigns/${campaignId}/students/${studentId}/notes`, {
+    method: 'POST',
+    body: JSON.stringify({ text }),
+  });
+  return toResult(response, 'Failed to add the note');
+};
+
+export const updateThesisNote = async (campaignId: number, studentId: number, noteId: number, text: string) => {
+  const response = await campusFetch(`thesis/campaigns/${campaignId}/students/${studentId}/notes/${noteId}`, {
+    method: 'PUT',
+    body: JSON.stringify({ text }),
+  });
+  return toResult(response, 'Failed to save the note');
+};
+
+export const deleteThesisNote = async (campaignId: number, studentId: number, noteId: number) => {
+  const response = await campusFetch(`thesis/campaigns/${campaignId}/students/${studentId}/notes/${noteId}`, {
+    method: 'DELETE',
+  });
+  return toResult(response, 'Failed to delete the note');
 };
