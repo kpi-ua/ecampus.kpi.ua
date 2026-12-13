@@ -11,6 +11,7 @@ import {
   ThesisActionResult,
   ThesisBoard,
   ThesisBoardPayload,
+  ThesisBulkMarkResult,
   ThesisCampaign,
   ThesisCampaignDates,
   ThesisChoiceView,
@@ -208,6 +209,24 @@ export const setThesisMark = async (
     'Failed to mark the item',
     { state, comment },
   );
+
+/** The coordinator gives an item one state on several students in one request; a return is one student at a time. */
+export const setThesisMarks = async (
+  campaignId: number,
+  itemKey: string,
+  state: Exclude<ThesisMarkState, 'Returned'>,
+  studentIds: number[],
+): Promise<ThesisActionResult<ThesisBulkMarkResult>> => {
+  const response = await campusFetch<ThesisBulkMarkResult>(
+    `thesis/campaigns/${campaignId}/marks/${encodeURIComponent(itemKey)}`,
+    { method: 'PUT', body: JSON.stringify({ state, studentIds }) },
+  );
+  if (!response.ok) {
+    return failureOf(response, 'Failed to mark the item');
+  }
+  revalidatePath(THESIS_LECTURER_ROUTE, 'layout');
+  return { ok: true, ...((await response.json()) as ThesisBulkMarkResult) };
+};
 
 /** Only the listed items change. */
 export const setThesisItems = async (campaignId: number, items: ThesisItemSettings[]) =>

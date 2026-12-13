@@ -1961,7 +1961,6 @@
         "state": "State",
         "apply": "Apply to the selected ({count})",
         "applied": "Marked: {count}{skipped, plural, =0 {} other {, skipped: #}}",
-        "stopped": "Marked: {count}. Stopped at student {student}",
         "select-all": "Select all",
         "student": "Student",
         "legend": "✓ done, «—» not done, ! returned for rework, n/a not needed. * An item required for admission. The coordinator can only mark the supervisor's items «Not needed»; a return for rework needs a comment. Who marked an item and when is on the thesis card.",

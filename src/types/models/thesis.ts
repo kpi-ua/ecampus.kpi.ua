@@ -177,6 +177,12 @@ export interface ThesisStudentMark {
   mark: ThesisMark;
 }
 
+/** `marked` counts the students that already had the state; `skipped`, those the coordinator may not mark so. */
+export interface ThesisBulkMarkResult {
+  marked: number;
+  skipped: number;
+}
+
 /** `canMark`: the viewer's own item in an active campaign. «Not needed» is for `access.canManage`, on any item. */
 export interface ThesisCardItem {
   item: ThesisCampaignItem;

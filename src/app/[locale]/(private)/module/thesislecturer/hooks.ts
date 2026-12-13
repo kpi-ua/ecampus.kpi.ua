@@ -14,13 +14,11 @@ export const useThesisErrorMessage = () => {
   return useCallback((failure: ThesisActionFailure) => tErrors(failure.code, { count: failure.count ?? 0 }), [tErrors]);
 };
 
-interface RunOptions {
+interface RunOptions<T extends object> {
   /** Tells apart the actions of one component, so that only the pressed button spins. */
   key?: string;
   /** The toast of a success; none without it. */
-  success?: string | (() => string);
-  /** A title for the failure toast, which then shows the broken rule as its description. */
-  failureTitle?: () => string;
+  success?: string | ((result: T) => string);
 }
 
 const DEFAULT_KEY = 'default';
@@ -35,23 +33,19 @@ export const useThesisAction = () => {
   /** True when the action succeeded. */
   const run = async <T extends object>(
     action: () => Promise<ThesisActionResult<T>>,
-    { key = DEFAULT_KEY, success, failureTitle }: RunOptions = {},
+    { key = DEFAULT_KEY, success }: RunOptions<T> = {},
   ) => {
     setPendingKey(key);
     try {
       const result = await action();
       if (result.ok) {
-        const title = typeof success === 'function' ? success() : success;
+        const title = typeof success === 'function' ? success(result) : success;
         if (title) {
           toast({ title });
         }
         return true;
       }
-      toast(
-        failureTitle
-          ? { title: failureTitle(), description: errorMessage(result), variant: 'destructive' }
-          : { title: errorMessage(result), variant: 'destructive' },
-      );
+      toast({ title: errorMessage(result), variant: 'destructive' });
       return false;
     } catch {
       errorToast();
