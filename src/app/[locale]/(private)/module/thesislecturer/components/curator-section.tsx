@@ -1,10 +1,8 @@
 import { useTranslations } from 'next-intl';
 
 import { Description, Heading4, Paragraph } from '@/components/typography';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Show } from '@/components/utils/show';
 import { ThesisCuratorView } from '@/types/models/thesis';
 
 import { TOPIC_BADGE } from '../constants';
@@ -26,11 +24,6 @@ export const CuratorSection = ({ view }: Props) => {
 
   return (
     <>
-      <Show when={!view.studyPlanAvailable}>
-        <Alert variant="destructive" className="mb-6">
-          <AlertDescription>{t('unavailable')}</AlertDescription>
-        </Alert>
-      </Show>
       {view.campaigns.length === 0 && (
         <div className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
           <Paragraph className="my-0 text-sm text-neutral-600">{t('empty')}</Paragraph>

@@ -66,7 +66,7 @@ export default async function ThesisWorkCardPage({ params }: PageProps) {
             <AlertDescription>{t('errors.E4')}</AlertDescription>
           </Alert>
         </Show>
-        <Show when={work.inStudyPlan === false}>
+        <Show when={!work.inStudyPlan}>
           <Alert variant="destructive">
             <AlertDescription>{t('card.not-in-plan')}</AlertDescription>
           </Alert>

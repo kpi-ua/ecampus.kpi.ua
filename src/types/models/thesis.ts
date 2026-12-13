@@ -52,13 +52,6 @@ export interface ThesisDepartment {
   canManage: boolean;
 }
 
-export interface ThesisStudent {
-  deanStudentId: string | null;
-  userAccountId: number | null;
-  fullName: string;
-  groupName: string;
-}
-
 export type ThesisAssignmentState = 'None' | 'Pending' | 'Assigned';
 
 /** `Agreed` is ready for the submission; `Ordered` carries the order's wording, number and date. */
@@ -94,15 +87,12 @@ export interface ThesisWorkSummary {
   admission: ThesisAdmission | null;
   /** null: not in the defence queue. */
   defence: ThesisDefence | null;
-  /** False for a student who left the study plan; null when the study plan could not be read. */
-  inStudyPlan: boolean | null;
+  /** False for a student who has a work but is no longer among the department's thesis students. */
+  inStudyPlan: boolean;
 }
 
-/** `studyPlanAvailable` is false when the study plan could not be read: only the module's works are listed. */
 export interface ThesisCampaignWorks {
   works: ThesisWorkSummary[];
-  unmatched: ThesisStudent[];
-  studyPlanAvailable: boolean;
 }
 
 export interface ThesisSupervisor {
@@ -119,15 +109,12 @@ export interface ThesisStaffMember {
   position: string;
 }
 
-/** `available` is false when the department's staff could not be read. */
 export interface ThesisDepartmentStaff {
   members: ThesisStaffMember[];
-  available: boolean;
 }
 
 export interface ThesisStudentView {
   campaign: ThesisCampaign | null;
-  studyPlanAvailable: boolean;
 }
 
 /** Without a wording the order approves the student's current topic. */
@@ -297,14 +284,11 @@ export interface ThesisChoiceView {
   /** The student's latest application was declined, and they have applied to no one since. */
   declined: ThesisApplicationDecline | null;
   supervisors: ThesisChoiceSupervisor[];
-  studyPlanAvailable: boolean;
 }
 
 /** The students of the groups the user curates, in each active campaign; view only. */
 export interface ThesisCuratorView {
   campaigns: ThesisCuratedCampaign[];
-  /** False when MyKPI did not answer: only the students with a work in the module are shown. */
-  studyPlanAvailable: boolean;
 }
 
 export interface ThesisCuratedCampaign {

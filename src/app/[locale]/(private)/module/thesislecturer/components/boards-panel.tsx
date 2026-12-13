@@ -45,7 +45,7 @@ export const BoardsPanel = ({ campaignId, studyYear, boards, works, items, canMa
   const [target, setTarget] = useState<ThesisWorkSummary | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const waiting = works.filter((work) => !work.defence && work.inStudyPlan !== false);
+  const waiting = works.filter((work) => !work.defence && work.inStudyPlan);
   const { paginatedItems, page } = usePagination(PAGE_SIZE_DEFAULT, waiting);
   const queue = day
     ? works

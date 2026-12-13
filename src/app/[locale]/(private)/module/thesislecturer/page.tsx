@@ -45,7 +45,7 @@ export default async function ThesisLecturerPage() {
   if (supervision.length > 0) {
     views.push('supervision');
   }
-  if (curator.campaigns.length > 0 || !curator.studyPlanAvailable) {
+  if (curator.campaigns.length > 0) {
     views.push('groups');
   }
   if (departments.length > 0 || views.length === 0) {

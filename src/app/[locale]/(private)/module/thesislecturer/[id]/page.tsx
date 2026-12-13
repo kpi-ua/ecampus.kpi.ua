@@ -11,7 +11,7 @@ import {
   getThesisSupervisors,
 } from '@/actions/thesis.actions';
 import { SubLayout } from '@/app/[locale]/(private)/sub-layout';
-import { Description, Heading2, Heading4 } from '@/components/typography';
+import { Description, Heading2 } from '@/components/typography';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Card } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabSheetTrigger } from '@/components/ui/tabs';
@@ -25,7 +25,6 @@ import { CampaignActions } from '../components/campaign-actions';
 import { CampaignCounters } from '../components/campaign-counters';
 import { CampaignDates } from '../components/campaign-dates';
 import { CampaignItems } from '../components/campaign-items';
-import { StudentsTable } from '../components/students-table';
 import { SupervisorsPanel } from '../components/supervisors-panel';
 import { TopicsTable } from '../components/topics-table';
 import { WorksTable } from '../components/works-table';
@@ -90,11 +89,6 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
             <CampaignActions campaign={campaign} canClose={canManage} />
           </Show>
         </div>
-        <Show when={!result.studyPlanAvailable}>
-          <Alert variant="destructive">
-            <AlertDescription>{t('works.unavailable')}</AlertDescription>
-          </Alert>
-        </Show>
         <Show when={campaign.state === 'Archived'}>
           <Alert>
             <AlertDescription>
@@ -102,7 +96,7 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
             </AlertDescription>
           </Alert>
         </Show>
-        <CampaignCounters works={result.works} unmatched={result.unmatched} />
+        <CampaignCounters works={result.works} />
         {marks && <AttentionList campaignId={id} works={result.works} items={campaign.items} marks={marks} />}
         <Tabs defaultValue="works">
           <TabsList className="h-auto justify-start rounded-none border-0 bg-transparent p-0" size="small">
@@ -169,13 +163,6 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
             </TabsContent>
           </Card>
         </Tabs>
-        <Show when={result.unmatched.length > 0}>
-          <div className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
-            <Heading4 className="mt-0 mb-2">{t('works.unmatched-title', { count: result.unmatched.length })}</Heading4>
-            <Description className="mb-4">{t('works.unmatched-description')}</Description>
-            <StudentsTable students={result.unmatched} empty="" />
-          </div>
-        </Show>
       </div>
     </SubLayout>
   );

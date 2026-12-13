@@ -1,18 +1,17 @@
 import { useTranslations } from 'next-intl';
 
 import { Paragraph } from '@/components/typography';
-import { ThesisStudent, ThesisWorkSummary } from '@/types/models/thesis';
+import { ThesisWorkSummary } from '@/types/models/thesis';
 
 interface Props {
   works: ThesisWorkSummary[];
-  unmatched: ThesisStudent[];
 }
 
 /** The counters of the department's list (FR-10). */
-export const CampaignCounters = ({ works, unmatched }: Props) => {
+export const CampaignCounters = ({ works }: Props) => {
   const t = useTranslations('private.thesislecturer.counters');
 
-  const inPlan = works.filter((work) => work.inStudyPlan !== false);
+  const inPlan = works.filter((work) => work.inStudyPlan);
   const withAdmission = inPlan.some((work) => work.admission);
   const counters: [string, number][] = [
     [t('students'), inPlan.length],
@@ -24,11 +23,10 @@ export const CampaignCounters = ({ works, unmatched }: Props) => {
       : []),
     [t('queued'), inPlan.filter((work) => work.defence).length],
     [t('not-in-plan'), works.length - inPlan.length],
-    [t('unmatched'), unmatched.length],
   ];
 
   return (
-    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
       {counters.map(([label, value]) => (
         <div key={label} className="rounded-xl bg-white p-3 shadow-sm">
           <dt>
