@@ -1,6 +1,5 @@
 'use client';
 
-import saveAs from 'file-saver';
 import { useTranslations } from 'next-intl';
 import { toggle } from 'radash';
 import { useMemo, useState } from 'react';
@@ -20,6 +19,7 @@ import { ThesisWorkSummary } from '@/types/models/thesis';
 
 import { isTopicReady } from '../constants';
 import { useThesisAction } from '../hooks';
+import { saveThesisFile } from '../utils/save-thesis-file';
 import { OrderDialog } from './order-dialog';
 import { TopicDialog } from './topic-dialog';
 import { StudentCell, SupervisorCell, TopicBadge, TopicCell } from './work-cells';
@@ -59,7 +59,7 @@ export const TopicsTable = ({ campaignId, works, canManage, canExport }: Props) 
         notOrdered,
       );
       if (result.ok) {
-        saveAs(result.file, `podannia-${campaignId}-${formatDate(new Date())}.docx`);
+        saveThesisFile(result, `podannia-${campaignId}-${formatDate(new Date())}.docx`);
       }
       return result;
     });

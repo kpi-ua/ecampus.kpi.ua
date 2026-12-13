@@ -325,5 +325,11 @@ export interface CreateThesisCampaignPayload {
  */
 export type ThesisActionFailure = { ok: false; code: string; count: number | null };
 
+/** A file built by the API; `fileName` is the name the API gave it, null when it gave none. */
+export interface ThesisFile {
+  file: Blob;
+  fileName: string | null;
+}
+
 /** `T` is what a successful action returns besides `ok`, such as a downloaded file. */
 export type ThesisActionResult<T extends object = object> = ({ ok: true } & T) | ThesisActionFailure;
