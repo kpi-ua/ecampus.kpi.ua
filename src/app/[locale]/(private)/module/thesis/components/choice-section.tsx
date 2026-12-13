@@ -3,17 +3,15 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
-import { cancelThesisApplication } from '@/actions/thesis.actions';
+import { applyToThesisSupervisor, cancelThesisApplication } from '@/actions/thesis.actions';
+import { CommentDialog } from '@/app/[locale]/(private)/module/thesislecturer/components/comment-dialog';
+import { useThesisAction } from '@/app/[locale]/(private)/module/thesislecturer/hooks';
 import { Description, Heading4, Paragraph } from '@/components/typography';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { useServerErrorToast } from '@/hooks/use-server-error-toast';
-import { useToast } from '@/hooks/use-toast';
 import { formatDate } from '@/lib/utils';
 import { ThesisChoiceSupervisor, ThesisChoiceView } from '@/types/models/thesis';
-
-import { ApplyDialog } from './apply-dialog';
 
 interface Props {
   choice: ThesisChoiceView;
@@ -22,28 +20,12 @@ interface Props {
 /** «Вибір керівника» (FR-16): the window's dates, the student's own application and the supervisors to choose from. */
 export const ChoiceSection = ({ choice }: Props) => {
   const t = useTranslations('private.thesis.choice');
-  const tErrors = useTranslations('private.thesislecturer.errors');
-  const { errorToast } = useServerErrorToast();
-  const { toast } = useToast();
+  const tApply = useTranslations('private.thesis.apply');
+  const { run, pending: cancelling } = useThesisAction();
   const [applyingTo, setApplyingTo] = useState<ThesisChoiceSupervisor | null>(null);
-  const [cancelling, setCancelling] = useState(false);
   const { campaign, application, declined } = choice;
 
-  const cancel = async () => {
-    setCancelling(true);
-    try {
-      const result = await cancelThesisApplication();
-      if (result.ok) {
-        toast({ title: t('cancelled') });
-      } else {
-        toast({ title: tErrors(result.code, { count: result.count ?? 0 }), variant: 'destructive' });
-      }
-    } catch {
-      errorToast();
-    } finally {
-      setCancelling(false);
-    }
-  };
+  const cancel = () => run(cancelThesisApplication, { success: t('cancelled') });
 
   return (
     <div className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
@@ -121,7 +103,19 @@ export const ChoiceSection = ({ choice }: Props) => {
           </Table>
         ))}
 
-      <ApplyDialog supervisor={applyingTo} onClose={() => setApplyingTo(null)} />
+      <CommentDialog
+        open={!!applyingTo}
+        title={tApply('title')}
+        description={applyingTo ? tApply('description', { name: applyingTo.fullName }) : ''}
+        label={tApply('message')}
+        placeholder={tApply('placeholder')}
+        rows={4}
+        required={false}
+        submit={tApply('submit')}
+        done={tApply('done')}
+        onSubmit={(message) => applyToThesisSupervisor(applyingTo!.userAccountId, message || null)}
+        onClose={() => setApplyingTo(null)}
+      />
     </div>
   );
 };

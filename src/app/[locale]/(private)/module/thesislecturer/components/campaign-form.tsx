@@ -11,11 +11,10 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useServerErrorToast } from '@/hooks/use-server-error-toast';
-import { useToast } from '@/hooks/use-toast';
 import { ThesisDepartment } from '@/types/models/thesis';
 
 import { THESIS_LEVELS } from '../constants';
+import { useThesisFormSubmit } from '../hooks';
 import { academicYearLabel, academicYearOptions } from '../utils/academic-year';
 
 interface Props {
@@ -25,9 +24,6 @@ interface Props {
 export const CampaignForm = ({ departments }: Props) => {
   const t = useTranslations('private.thesislecturer.form');
   const tLevel = useTranslations('private.thesislecturer.level');
-  const tErrors = useTranslations('private.thesislecturer.errors');
-  const { errorToast } = useServerErrorToast();
-  const { toast } = useToast();
   const years = academicYearOptions();
 
   const formSchema = z.object({
@@ -46,22 +42,16 @@ export const CampaignForm = ({ departments }: Props) => {
     },
   });
 
-  const handleSubmit = form.handleSubmit(async (values) => {
-    try {
-      const result = await createThesisCampaign({
+  const handleSubmit = useThesisFormSubmit(
+    form,
+    (values) =>
+      createThesisCampaign({
         departmentId: Number(values.departmentId),
         studyYear: Number(values.studyYear),
         level: values.level,
-      });
-      if (result.ok) {
-        toast({ title: t('created') });
-      } else {
-        form.setError('root', { message: tErrors(result.code) });
-      }
-    } catch {
-      errorToast();
-    }
-  });
+      }),
+    t('created'),
+  );
 
   return (
     <Card className="mb-6 rounded-2xl bg-white p-4 shadow-sm sm:p-6">

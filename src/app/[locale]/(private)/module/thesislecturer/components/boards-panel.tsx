@@ -10,12 +10,11 @@ import { PaginationWithLinks } from '@/components/ui/pagination-with-links';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Show } from '@/components/utils/show';
 import { usePagination } from '@/hooks/use-pagination';
-import { useServerErrorToast } from '@/hooks/use-server-error-toast';
-import { useToast } from '@/hooks/use-toast';
 import { PAGE_SIZE_DEFAULT } from '@/lib/constants/common';
 import { formatDate } from '@/lib/utils';
-import { ThesisActionResult, ThesisBoard, ThesisCampaignItem, ThesisWorkSummary } from '@/types/models/thesis';
+import { ThesisBoard, ThesisCampaignItem, ThesisWorkSummary } from '@/types/models/thesis';
 
+import { useThesisAction } from '../hooks';
 import { AdmissionBadge } from './admission-badge';
 import { BoardForm } from './board-form';
 import { DefenceDialog } from './defence-dialog';
@@ -35,15 +34,12 @@ interface Props {
 export const BoardsPanel = ({ campaignId, studyYear, boards, works, items, canManage }: Props) => {
   const t = useTranslations('private.thesislecturer.boards');
   const tDefence = useTranslations('private.thesislecturer.defence');
-  const tErrors = useTranslations('private.thesislecturer.errors');
-  const { errorToast } = useServerErrorToast();
-  const { toast } = useToast();
+  const { run, pending: busy } = useThesisAction();
   const [editing, setEditing] = useState<ThesisBoard | null>(null);
   const [day, setDay] = useState<{ boardId: number; date: string } | null>(
     boards[0]?.dates[0] ? { boardId: boards[0].id, date: boards[0].dates[0] } : null,
   );
   const [target, setTarget] = useState<ThesisWorkSummary | null>(null);
-  const [busy, setBusy] = useState(false);
 
   const waiting = works.filter((work) => !work.defence && work.inStudyPlan);
   const { paginatedItems, page } = usePagination(PAGE_SIZE_DEFAULT, waiting);
@@ -53,20 +49,12 @@ export const BoardsPanel = ({ campaignId, studyYear, boards, works, items, canMa
         .sort((a, b) => a.defence!.position - b.defence!.position)
     : [];
 
-  const run = async (action: () => Promise<ThesisActionResult>, done: string) => {
-    setBusy(true);
-    try {
-      const result = await action();
-      if (result.ok) {
-        toast({ title: done });
-      } else {
-        toast({ title: tErrors(result.code, { count: result.count ?? 0 }), variant: 'destructive' });
-      }
-    } catch {
-      errorToast();
-    } finally {
-      setBusy(false);
-    }
+  /** One place up (-1) or down (1) in the day's queue. */
+  const move = (work: ThesisWorkSummary, by: number) => {
+    const { boardId, date, position } = work.defence!;
+    void run(() => placeThesisDefence(campaignId, work.studentId, boardId, date, position + by), {
+      success: t('moved'),
+    });
   };
 
   const queuedOn = (boardId: number, date: string) =>
@@ -98,7 +86,7 @@ export const BoardsPanel = ({ campaignId, studyYear, boards, works, items, canMa
                         size="small"
                         variant="tertiary"
                         disabled={busy}
-                        onClick={() => run(() => deleteThesisBoard(campaignId, board.id), t('deleted'))}
+                        onClick={() => run(() => deleteThesisBoard(campaignId, board.id), { success: t('deleted') })}
                       >
                         {t('delete')}
                       </Button>
@@ -174,19 +162,7 @@ export const BoardsPanel = ({ campaignId, studyYear, boards, works, items, canMa
                           variant="tertiary"
                           disabled={busy || index === 0}
                           aria-label={t('up')}
-                          onClick={() =>
-                            run(
-                              () =>
-                                placeThesisDefence(
-                                  campaignId,
-                                  work.studentId,
-                                  work.defence!.boardId,
-                                  work.defence!.date,
-                                  work.defence!.position - 1,
-                                ),
-                              t('moved'),
-                            )
-                          }
+                          onClick={() => move(work, -1)}
                         >
                           ↑
                         </Button>
@@ -195,19 +171,7 @@ export const BoardsPanel = ({ campaignId, studyYear, boards, works, items, canMa
                           variant="tertiary"
                           disabled={busy || index === queue.length - 1}
                           aria-label={t('down')}
-                          onClick={() =>
-                            run(
-                              () =>
-                                placeThesisDefence(
-                                  campaignId,
-                                  work.studentId,
-                                  work.defence!.boardId,
-                                  work.defence!.date,
-                                  work.defence!.position + 1,
-                                ),
-                              t('moved'),
-                            )
-                          }
+                          onClick={() => move(work, 1)}
                         >
                           ↓
                         </Button>
@@ -219,7 +183,9 @@ export const BoardsPanel = ({ campaignId, studyYear, boards, works, items, canMa
                           variant="tertiary"
                           className="ml-2"
                           disabled={busy}
-                          onClick={() => run(() => removeThesisDefence(campaignId, work.studentId), t('removed'))}
+                          onClick={() =>
+                            run(() => removeThesisDefence(campaignId, work.studentId), { success: t('removed') })
+                          }
                         >
                           {t('remove')}
                         </Button>

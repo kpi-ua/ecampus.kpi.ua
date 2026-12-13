@@ -313,4 +313,7 @@ export interface CreateThesisCampaignPayload {
  * A broken rule comes back as its code (R3, R4, E4, NO_PLACE, …), so the page can explain it; `count` is the
  * number the message names, such as the students already assigned (R4).
  */
-export type ThesisActionResult = { ok: true } | { ok: false; code: string; count: number | null };
+export type ThesisActionFailure = { ok: false; code: string; count: number | null };
+
+/** `T` is what a successful action returns besides `ok`, such as a downloaded file. */
+export type ThesisActionResult<T extends object = object> = ({ ok: true } & T) | ThesisActionFailure;

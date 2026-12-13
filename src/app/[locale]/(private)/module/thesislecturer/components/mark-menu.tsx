@@ -11,65 +11,65 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useServerErrorToast } from '@/hooks/use-server-error-toast';
-import { useToast } from '@/hooks/use-toast';
 import { ThesisMarkState } from '@/types/models/thesis';
+
+import { useThesisAction } from '../hooks';
+import { CommentDialog } from './comment-dialog';
 
 interface Props {
   campaignId: number;
   studentId: number;
   itemKey: string;
   options: ThesisMarkState[];
-  /** Opens the dialog for the comment that a return needs. */
-  onReturn: () => void;
+  /** For the dialog of a return, which always needs a comment. */
+  studentName: string;
+  itemName: string;
   label?: string;
 }
 
-export const MarkMenu = ({ campaignId, studentId, itemKey, options, onReturn, label }: Props) => {
+export const MarkMenu = ({ campaignId, studentId, itemKey, options, studentName, itemName, label }: Props) => {
   const t = useTranslations('private.thesislecturer.mark');
-  const tErrors = useTranslations('private.thesislecturer.errors');
-  const { errorToast } = useServerErrorToast();
-  const { toast } = useToast();
-  const [saving, setSaving] = useState(false);
+  const { run, pending } = useThesisAction();
+  const [returning, setReturning] = useState(false);
 
   if (options.length === 0) {
     return null;
   }
 
-  const mark = async (state: ThesisMarkState) => {
+  const mark = (state: ThesisMarkState) => {
     if (state === 'Returned') {
-      onReturn();
+      setReturning(true);
       return;
     }
-    setSaving(true);
-    try {
-      const result = await setThesisMark(campaignId, studentId, itemKey, state, null);
-      if (result.ok) {
-        toast({ title: t('done') });
-      } else {
-        toast({ title: tErrors(result.code, { count: result.count ?? 0 }), variant: 'destructive' });
-      }
-    } catch {
-      errorToast();
-    } finally {
-      setSaving(false);
-    }
+    void run(() => setThesisMark(campaignId, studentId, itemKey, state, null), { success: t('done') });
   };
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="secondary" size="small" loading={saving}>
-          {label ?? t('open')}
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {options.map((state) => (
-          <DropdownMenuItem key={state} onSelect={() => mark(state)}>
-            {t(`action.${state}`)}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="secondary" size="small" loading={pending}>
+            {label ?? t('open')}
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          {options.map((state) => (
+            <DropdownMenuItem key={state} onSelect={() => mark(state)}>
+              {t(`action.${state}`)}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <CommentDialog
+        open={returning}
+        title={t('return-title')}
+        description={t('return-description', { item: itemName, student: studentName })}
+        label={t('comment')}
+        submit={t('submit')}
+        done={t('done')}
+        onSubmit={(comment) => setThesisMark(campaignId, studentId, itemKey, 'Returned', comment)}
+        onClose={() => setReturning(false)}
+      />
+    </>
   );
 };

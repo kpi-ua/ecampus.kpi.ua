@@ -9,8 +9,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Show } from '@/components/utils/show';
-import { useServerErrorToast } from '@/hooks/use-server-error-toast';
-import { useToast } from '@/hooks/use-toast';
 import { formatDate } from '@/lib/utils';
 import {
   ThesisCampaignItem,
@@ -21,12 +19,12 @@ import {
 } from '@/types/models/thesis';
 
 import { MARK_BADGE, TOPIC_BADGE } from '../constants';
+import { useThesisAction } from '../hooks';
 import { markOptions } from '../utils/mark-options';
 import { AdmissionBadge } from './admission-badge';
 import { AssignDialog } from './assign-dialog';
 import { CommentDialog } from './comment-dialog';
 import { DefenceSummary } from './defence-summary';
-import { MarkDialog, ReturnTarget } from './mark-dialog';
 import { MarkMenu } from './mark-menu';
 import { NotesPanel } from './notes-panel';
 import { TopicDialog } from './topic-dialog';
@@ -49,15 +47,11 @@ export const WorkCard = ({ card, supervisors }: Props) => {
   const tWorks = useTranslations('private.thesislecturer.works');
   const tTopics = useTranslations('private.thesislecturer.topics');
   const tReview = useTranslations('private.thesislecturer.topic-review');
-  const tErrors = useTranslations('private.thesislecturer.errors');
   const locale = useLocale();
-  const { errorToast } = useServerErrorToast();
-  const { toast } = useToast();
-  const [returnTarget, setReturnTarget] = useState<ReturnTarget | null>(null);
+  const { run, pending: agreeing } = useThesisAction();
   const [topicOpen, setTopicOpen] = useState(false);
   const [assignOpen, setAssignOpen] = useState(false);
   const [returning, setReturning] = useState(false);
-  const [agreeing, setAgreeing] = useState(false);
 
   const { campaign, work, access } = card;
   const itemName = (item: ThesisCampaignItem) => (locale === 'en' ? item.nameEn : item.name);
@@ -67,21 +61,8 @@ export const WorkCard = ({ card, supervisors }: Props) => {
     (item) => !isClosed(item) && item.item.deadline && item.item.deadline === card.nearestDeadline,
   );
 
-  const agree = async () => {
-    setAgreeing(true);
-    try {
-      const result = await reviewThesisTopic(campaign.id, work.studentId, true, null);
-      if (result.ok) {
-        toast({ title: tReview('agreed') });
-      } else {
-        toast({ title: tErrors(result.code, { count: result.count ?? 0 }), variant: 'destructive' });
-      }
-    } catch {
-      errorToast();
-    } finally {
-      setAgreeing(false);
-    }
-  };
+  const agree = () =>
+    run(() => reviewThesisTopic(campaign.id, work.studentId, true, null), { success: tReview('agreed') });
 
   return (
     <div className="flex flex-col gap-6">
@@ -236,14 +217,8 @@ export const WorkCard = ({ card, supervisors }: Props) => {
                             studentId={work.studentId}
                             itemKey={item.item.key}
                             options={markOptions(item, access.canManage)}
-                            onReturn={() =>
-                              setReturnTarget({
-                                studentId: work.studentId,
-                                studentName: work.fullName,
-                                itemKey: item.item.key,
-                                itemName: itemName(item.item),
-                              })
-                            }
+                            studentName={work.fullName}
+                            itemName={itemName(item.item)}
                           />
                         </TableCell>
                       </Show>
@@ -278,7 +253,6 @@ export const WorkCard = ({ card, supervisors }: Props) => {
         <WorkHistory history={card.history} studentId={work.studentId} />
       </div>
 
-      <MarkDialog campaignId={campaign.id} target={returnTarget} onClose={() => setReturnTarget(null)} />
       <TopicDialog
         campaignId={campaign.id}
         work={topicOpen ? work : null}

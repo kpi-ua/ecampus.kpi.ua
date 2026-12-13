@@ -7,12 +7,11 @@ import { addThesisNote, deleteThesisNote, updateThesisNote } from '@/actions/the
 import { Description, Heading4, Paragraph } from '@/components/typography';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { useServerErrorToast } from '@/hooks/use-server-error-toast';
-import { useToast } from '@/hooks/use-toast';
 import { formatDate } from '@/lib/utils';
-import { ThesisActionResult, ThesisNote } from '@/types/models/thesis';
+import { ThesisNote } from '@/types/models/thesis';
 
 import { MAX_NOTE_LENGTH } from '../constants';
+import { useThesisAction } from '../hooks';
 
 interface Props {
   campaignId: number;
@@ -24,29 +23,9 @@ interface Props {
 /** The supervisor's notes on the work: only their author reads them. */
 export const NotesPanel = ({ campaignId, studentId, notes, canWrite }: Props) => {
   const t = useTranslations('private.thesislecturer.notes');
-  const tErrors = useTranslations('private.thesislecturer.errors');
-  const { errorToast } = useServerErrorToast();
-  const { toast } = useToast();
+  const { run, pending: busy } = useThesisAction();
   const [draft, setDraft] = useState('');
   const [editing, setEditing] = useState<{ id: number; text: string } | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  const run = async (action: () => Promise<ThesisActionResult>, done: string, onDone: () => void) => {
-    setBusy(true);
-    try {
-      const result = await action();
-      if (result.ok) {
-        toast({ title: done });
-        onDone();
-      } else {
-        toast({ title: tErrors(result.code, { count: result.count ?? 0 }), variant: 'destructive' });
-      }
-    } catch {
-      errorToast();
-    } finally {
-      setBusy(false);
-    }
-  };
 
   const tooLong = (text: string) => text.trim().length > MAX_NOTE_LENGTH;
 
@@ -69,13 +48,11 @@ export const NotesPanel = ({ campaignId, studentId, notes, canWrite }: Props) =>
               size="small"
               loading={busy && !editing}
               disabled={!draft.trim() || tooLong(draft) || busy}
-              onClick={() =>
-                run(
-                  () => addThesisNote(campaignId, studentId, draft.trim()),
-                  t('added'),
-                  () => setDraft(''),
-                )
-              }
+              onClick={async () => {
+                if (await run(() => addThesisNote(campaignId, studentId, draft.trim()), { success: t('added') })) {
+                  setDraft('');
+                }
+              }}
             >
               {t('add')}
             </Button>
@@ -104,13 +81,15 @@ export const NotesPanel = ({ campaignId, studentId, notes, canWrite }: Props) =>
                       size="small"
                       loading={busy}
                       disabled={!editing.text.trim() || tooLong(editing.text)}
-                      onClick={() =>
-                        run(
+                      onClick={async () => {
+                        const saved = await run(
                           () => updateThesisNote(campaignId, studentId, note.id, editing.text.trim()),
-                          t('saved'),
-                          () => setEditing(null),
-                        )
-                      }
+                          { success: t('saved') },
+                        );
+                        if (saved) {
+                          setEditing(null);
+                        }
+                      }}
                     >
                       {t('save')}
                     </Button>
@@ -137,11 +116,7 @@ export const NotesPanel = ({ campaignId, studentId, notes, canWrite }: Props) =>
                         variant="tertiary"
                         disabled={busy}
                         onClick={() =>
-                          run(
-                            () => deleteThesisNote(campaignId, studentId, note.id),
-                            t('deleted'),
-                            () => {},
-                          )
+                          run(() => deleteThesisNote(campaignId, studentId, note.id), { success: t('deleted') })
                         }
                       >
                         {t('delete')}

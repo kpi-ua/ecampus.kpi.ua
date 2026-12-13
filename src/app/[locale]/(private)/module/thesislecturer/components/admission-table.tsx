@@ -13,8 +13,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Show } from '@/components/utils/show';
 import { usePagination } from '@/hooks/use-pagination';
-import { useServerErrorToast } from '@/hooks/use-server-error-toast';
-import { useToast } from '@/hooks/use-toast';
 import { PAGE_SIZE_DEFAULT } from '@/lib/constants/common';
 import {
   ThesisCampaignItem,
@@ -26,9 +24,9 @@ import {
 } from '@/types/models/thesis';
 
 import { MARK_BADGE } from '../constants';
+import { useThesisAction } from '../hooks';
 import { markOptions } from '../utils/mark-options';
 import { AdmissionBadge } from './admission-badge';
-import { MarkDialog, ReturnTarget } from './mark-dialog';
 import { MarkMenu } from './mark-menu';
 import { StudentLink } from './student-link';
 
@@ -47,16 +45,12 @@ interface Props {
 export const AdmissionTable = ({ campaignId, items, works, marks, canManage }: Props) => {
   const t = useTranslations('private.thesislecturer.admission');
   const tMark = useTranslations('private.thesislecturer.mark');
-  const tErrors = useTranslations('private.thesislecturer.errors');
   const locale = useLocale();
-  const { errorToast } = useServerErrorToast();
-  const { toast } = useToast();
+  const { run, pending: applying } = useThesisAction();
   const { paginatedItems, page } = usePagination(PAGE_SIZE_DEFAULT, works);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [bulkItem, setBulkItem] = useState('');
   const [bulkState, setBulkState] = useState<ThesisMarkState | ''>('');
-  const [applying, setApplying] = useState(false);
-  const [returnTarget, setReturnTarget] = useState<ReturnTarget | null>(null);
 
   const admission = items.filter((item) => item.section === 'Admission');
   const itemName = (item: ThesisCampaignItem) => (locale === 'en' ? item.nameEn : item.name);
@@ -100,27 +94,27 @@ export const AdmissionTable = ({ campaignId, items, works, marks, canManage }: P
     const targets = works.filter(
       (work) => selected.has(work.studentId) && markOptions(cardItem(work, item), canManage).includes(bulkState),
     );
-    setApplying(true);
     let done = 0;
-    try {
-      for (const work of targets) {
-        const result = await setThesisMark(campaignId, work.studentId, item.key, bulkState, null);
-        if (!result.ok) {
-          toast({
-            title: t('stopped', { count: done, student: work.fullName }),
-            description: tErrors(result.code, { count: result.count ?? 0 }),
-            variant: 'destructive',
-          });
-          return;
+    let stoppedAt = '';
+    const applied = await run(
+      async () => {
+        for (const work of targets) {
+          const result = await setThesisMark(campaignId, work.studentId, item.key, bulkState, null);
+          if (!result.ok) {
+            stoppedAt = work.fullName;
+            return result;
+          }
+          done += 1;
         }
-        done += 1;
-      }
-      toast({ title: t('applied', { count: done, skipped: selected.size - done }) });
+        return { ok: true };
+      },
+      {
+        success: () => t('applied', { count: done, skipped: selected.size - done }),
+        failureTitle: () => t('stopped', { count: done, student: stoppedAt }),
+      },
+    );
+    if (applied) {
       setSelected(new Set());
-    } catch {
-      errorToast();
-    } finally {
-      setApplying(false);
     }
   };
 
@@ -217,14 +211,8 @@ export const AdmissionTable = ({ campaignId, items, works, marks, canManage }: P
                         itemKey={item.key}
                         options={options}
                         label={tMark(`short.${state}`)}
-                        onReturn={() =>
-                          setReturnTarget({
-                            studentId: work.studentId,
-                            studentName: work.fullName,
-                            itemKey: item.key,
-                            itemName: itemName(item),
-                          })
-                        }
+                        studentName={work.fullName}
+                        itemName={itemName(item)}
                       />
                     ) : (
                       <Badge variant={MARK_BADGE[state]} title={tMark(`state.${state}`)}>
@@ -243,7 +231,6 @@ export const AdmissionTable = ({ campaignId, items, works, marks, canManage }: P
         <PaginationWithLinks page={page} pageSize={PAGE_SIZE_DEFAULT} totalCount={works.length} />
       </Show>
       <Description className="my-0">{t('legend')}</Description>
-      <MarkDialog campaignId={campaignId} target={returnTarget} onClose={() => setReturnTarget(null)} />
     </div>
   );
 };
