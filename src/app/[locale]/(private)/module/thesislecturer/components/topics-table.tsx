@@ -19,6 +19,7 @@ import { ThesisWorkSummary } from '@/types/models/thesis';
 
 import { isTopicReady } from '../constants';
 import { useThesisAction } from '../hooks';
+import { PAGE_PARAMS } from '../search-params';
 import { saveThesisFile } from '../utils/save-thesis-file';
 import { OrderDialog } from './order-dialog';
 import { TopicDialog } from './topic-dialog';
@@ -36,7 +37,7 @@ interface Props {
 export const TopicsTable = ({ campaignId, works, canManage, canExport }: Props) => {
   const t = useTranslations('private.thesislecturer.topics');
   const { run, pending: exporting } = useThesisAction();
-  const { paginatedItems, page } = usePagination(PAGE_SIZE_DEFAULT, works);
+  const { paginatedItems, page } = usePagination(PAGE_SIZE_DEFAULT, works, PAGE_PARAMS.topics);
   const [selected, setSelected] = useState<number[]>([]);
   const [notOrdered, setNotOrdered] = useState(false);
   const [topicTarget, setTopicTarget] = useState<ThesisWorkSummary | null>(null);
@@ -162,7 +163,12 @@ export const TopicsTable = ({ campaignId, works, canManage, canExport }: Props) 
         </TableBody>
       </Table>
       <Show when={works.length > PAGE_SIZE_DEFAULT}>
-        <PaginationWithLinks page={page} pageSize={PAGE_SIZE_DEFAULT} totalCount={works.length} />
+        <PaginationWithLinks
+          page={page}
+          pageSize={PAGE_SIZE_DEFAULT}
+          totalCount={works.length}
+          pageSearchParam={PAGE_PARAMS.topics}
+        />
       </Show>
       <TopicDialog campaignId={campaignId} work={topicTarget} onClose={() => setTopicTarget(null)} />
       <OrderDialog

@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { inferParserType, useQueryStates } from 'nuqs';
 import { alphabetical, unique } from 'radash';
 import { useMemo, useState } from 'react';
 
@@ -13,39 +14,25 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Show } from '@/components/utils/show';
 import { usePagination } from '@/hooks/use-pagination';
 import { PAGE_SIZE_DEFAULT } from '@/lib/constants/common';
-import {
-  THESIS_ASSIGNMENT_STATES,
-  THESIS_TOPIC_STATES,
-  ThesisSupervisor,
-  ThesisWorkSummary,
-} from '@/types/models/thesis';
+import { THESIS_TOPIC_STATES, ThesisSupervisor, ThesisWorkSummary } from '@/types/models/thesis';
 
+import { PAGE_PARAMS, WORK_ADMISSION, WORK_STATUSES, worksFilterParams } from '../search-params';
 import { AssignDialog } from './assign-dialog';
 import { CommentDialog } from './comment-dialog';
 import { DefenceCell, ProgressCell, StudentCell, SupervisorCell, TopicCell } from './work-cells';
 
 const ALL = 'all';
-const STATUSES = [...THESIS_ASSIGNMENT_STATES, 'NotInPlan'] as const;
-const ADMISSION = ['admitted', 'not-admitted'] as const;
 
-interface Filters {
-  group: string;
-  supervisor: string;
-  status: string;
-  topic: string;
-  admission: string;
-}
+type Filters = inferParserType<typeof worksFilterParams>;
 
-const NO_FILTERS: Filters = { group: ALL, supervisor: ALL, status: ALL, topic: ALL, admission: ALL };
+const NO_FILTERS = { group: null, supervisor: null, status: null, topic: null, admission: null } satisfies Filters;
 
 const matches = (work: ThesisWorkSummary, filters: Filters) =>
-  (filters.group === ALL || work.groupName === filters.group) &&
-  (filters.supervisor === ALL ||
-    (work.assignmentState === 'Assigned' && String(work.supervisorId) === filters.supervisor)) &&
-  (filters.status === ALL ||
-    (filters.status === 'NotInPlan' ? !work.inStudyPlan : work.assignmentState === filters.status)) &&
-  (filters.topic === ALL || work.topic.state === filters.topic) &&
-  (filters.admission === ALL || (work.admission?.admitted ?? false) === (filters.admission === 'admitted'));
+  (!filters.group || work.groupName === filters.group) &&
+  (!filters.supervisor || (work.assignmentState === 'Assigned' && String(work.supervisorId) === filters.supervisor)) &&
+  (!filters.status || (filters.status === 'NotInPlan' ? !work.inStudyPlan : work.assignmentState === filters.status)) &&
+  (!filters.topic || work.topic.state === filters.topic) &&
+  (!filters.admission || (work.admission?.admitted ?? false) === (filters.admission === 'admitted'));
 
 interface Props {
   campaignId: number;
@@ -61,9 +48,9 @@ export const WorksTable = ({ campaignId, works, supervisors, itemCount, canManag
   const t = useTranslations('private.thesislecturer.works');
   const tTopic = useTranslations('private.thesislecturer.topics.state-name');
   const tUnassign = useTranslations('private.thesislecturer.unassign');
-  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  const [filters, setFilters] = useQueryStates(worksFilterParams);
   const filtered = useMemo(() => works.filter((work) => matches(work, filters)), [works, filters]);
-  const { paginatedItems, page } = usePagination(PAGE_SIZE_DEFAULT, filtered);
+  const { paginatedItems, page } = usePagination(PAGE_SIZE_DEFAULT, filtered, PAGE_PARAMS.works);
   const [assignTarget, setAssignTarget] = useState<ThesisWorkSummary | null>(null);
   const [unassignTarget, setUnassignTarget] = useState<ThesisWorkSummary | null>(null);
 
@@ -75,13 +62,14 @@ export const WorksTable = ({ campaignId, works, supervisors, itemCount, canManag
   }
 
   const offset = (page - 1) * PAGE_SIZE_DEFAULT;
-  const set = (key: keyof Filters) => (value: string) => setFilters((current) => ({ ...current, [key]: value }));
-  const filtering = Object.values(filters).some((value) => value !== ALL);
+  // The select's «all» is no filter, so it leaves the URL.
+  const set = (key: keyof Filters) => (value: string) => setFilters({ [key]: value === ALL ? null : value });
+  const filtering = Object.values(filters).some((value) => value !== null);
 
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Select value={filters.group} onValueChange={set('group')}>
+        <Select value={filters.group ?? ALL} onValueChange={set('group')}>
           <SelectTrigger variant="small" className="w-40" aria-label={t('filter.group')}>
             <SelectValue />
           </SelectTrigger>
@@ -94,7 +82,7 @@ export const WorksTable = ({ campaignId, works, supervisors, itemCount, canManag
             ))}
           </SelectContent>
         </Select>
-        <Select value={filters.supervisor} onValueChange={set('supervisor')}>
+        <Select value={filters.supervisor ?? ALL} onValueChange={set('supervisor')}>
           <SelectTrigger variant="small" className="w-56" aria-label={t('filter.supervisor')}>
             <SelectValue />
           </SelectTrigger>
@@ -107,20 +95,20 @@ export const WorksTable = ({ campaignId, works, supervisors, itemCount, canManag
             ))}
           </SelectContent>
         </Select>
-        <Select value={filters.status} onValueChange={set('status')}>
+        <Select value={filters.status ?? ALL} onValueChange={set('status')}>
           <SelectTrigger variant="small" className="w-52" aria-label={t('filter.status')}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value={ALL}>{t('filter.all-statuses')}</SelectItem>
-            {STATUSES.map((status) => (
+            {WORK_STATUSES.map((status) => (
               <SelectItem key={status} value={status}>
                 {status === 'NotInPlan' ? t('not-in-plan') : t(`assignment.${status}`)}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
-        <Select value={filters.topic} onValueChange={set('topic')}>
+        <Select value={filters.topic ?? ALL} onValueChange={set('topic')}>
           <SelectTrigger variant="small" className="w-52" aria-label={t('filter.topic')}>
             <SelectValue />
           </SelectTrigger>
@@ -134,13 +122,13 @@ export const WorksTable = ({ campaignId, works, supervisors, itemCount, canManag
           </SelectContent>
         </Select>
         <Show when={withAdmission}>
-          <Select value={filters.admission} onValueChange={set('admission')}>
+          <Select value={filters.admission ?? ALL} onValueChange={set('admission')}>
             <SelectTrigger variant="small" className="w-48" aria-label={t('filter.admission')}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL}>{t('filter.all-admission')}</SelectItem>
-              {ADMISSION.map((value) => (
+              {WORK_ADMISSION.map((value) => (
                 <SelectItem key={value} value={value}>
                   {t(`filter.${value}`)}
                 </SelectItem>
@@ -200,7 +188,12 @@ export const WorksTable = ({ campaignId, works, supervisors, itemCount, canManag
         </Table>
       )}
       <Show when={filtered.length > PAGE_SIZE_DEFAULT}>
-        <PaginationWithLinks page={page} pageSize={PAGE_SIZE_DEFAULT} totalCount={filtered.length} />
+        <PaginationWithLinks
+          page={page}
+          pageSize={PAGE_SIZE_DEFAULT}
+          totalCount={filtered.length}
+          pageSearchParam={PAGE_PARAMS.works}
+        />
       </Show>
       <AssignDialog
         campaignId={campaignId}

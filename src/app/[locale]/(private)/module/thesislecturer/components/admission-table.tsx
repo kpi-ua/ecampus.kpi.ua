@@ -25,6 +25,7 @@ import {
 
 import { MARK_BADGE } from '../constants';
 import { useItemName, useThesisAction } from '../hooks';
+import { PAGE_PARAMS } from '../search-params';
 import { markOptions } from '../utils/mark-options';
 import { findMark, indexMarks } from '../utils/marks';
 import { AdmissionBadge } from './admission-badge';
@@ -48,7 +49,7 @@ export const AdmissionTable = ({ campaignId, items, works, marks, canManage }: P
   const tMark = useTranslations('private.thesislecturer.mark');
   const itemName = useItemName();
   const { run, pending: applying } = useThesisAction();
-  const { paginatedItems, page } = usePagination(PAGE_SIZE_DEFAULT, works);
+  const { paginatedItems, page } = usePagination(PAGE_SIZE_DEFAULT, works, PAGE_PARAMS.admission);
   const [selected, setSelected] = useState<number[]>([]);
   const [bulkItem, setBulkItem] = useState('');
   const [bulkState, setBulkState] = useState<ThesisMarkState | ''>('');
@@ -208,7 +209,12 @@ export const AdmissionTable = ({ campaignId, items, works, marks, canManage }: P
         </TableBody>
       </Table>
       <Show when={works.length > PAGE_SIZE_DEFAULT}>
-        <PaginationWithLinks page={page} pageSize={PAGE_SIZE_DEFAULT} totalCount={works.length} />
+        <PaginationWithLinks
+          page={page}
+          pageSize={PAGE_SIZE_DEFAULT}
+          totalCount={works.length}
+          pageSearchParam={PAGE_PARAMS.admission}
+        />
       </Show>
       <Description className="my-0">{t('legend')}</Description>
     </div>

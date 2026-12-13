@@ -16,6 +16,7 @@ import { formatDate } from '@/lib/utils';
 import { ThesisBoard, ThesisCampaignItem, ThesisWorkSummary } from '@/types/models/thesis';
 
 import { useThesisAction } from '../hooks';
+import { PAGE_PARAMS } from '../search-params';
 import { AdmissionBadge } from './admission-badge';
 import { BoardForm } from './board-form';
 import { DefenceDialog } from './defence-dialog';
@@ -45,7 +46,7 @@ export const BoardsPanel = ({ campaignId, studyYear, boards, works, items, canMa
   const [target, setTarget] = useState<ThesisWorkSummary | null>(null);
 
   const waiting = useMemo(() => works.filter((work) => !work.defence && work.inStudyPlan), [works]);
-  const { paginatedItems, page } = usePagination(PAGE_SIZE_DEFAULT, waiting);
+  const { paginatedItems, page } = usePagination(PAGE_SIZE_DEFAULT, waiting, PAGE_PARAMS.waiting);
   const queue = useMemo(
     () =>
       day
@@ -258,7 +259,12 @@ export const BoardsPanel = ({ campaignId, studyYear, boards, works, items, canMa
               </TableBody>
             </Table>
             <Show when={waiting.length > PAGE_SIZE_DEFAULT}>
-              <PaginationWithLinks page={page} pageSize={PAGE_SIZE_DEFAULT} totalCount={waiting.length} />
+              <PaginationWithLinks
+                page={page}
+                pageSize={PAGE_SIZE_DEFAULT}
+                totalCount={waiting.length}
+                pageSearchParam={PAGE_PARAMS.waiting}
+              />
             </Show>
           </>
         )}
