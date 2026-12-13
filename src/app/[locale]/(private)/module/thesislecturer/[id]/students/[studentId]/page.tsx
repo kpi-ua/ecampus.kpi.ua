@@ -25,19 +25,14 @@ export async function generateMetadata({ params }: PageProps) {
 export default async function ThesisWorkCardPage({ params }: PageProps) {
   const t = await getTranslations(INTL_NAMESPACE);
   const { id, studentId } = await params;
-  const campaignId = Number(id);
-  const student = Number(studentId);
-  if (!Number.isInteger(campaignId) || !Number.isInteger(student)) {
-    notFound();
-  }
 
-  const [card, departments] = await Promise.all([getThesisCard(campaignId, student), getThesisDepartments()]);
+  const [card, departments] = await Promise.all([getThesisCard(id, studentId), getThesisDepartments()]);
   if (!card) {
     notFound();
   }
 
-  const supervisors = card.access.canManage ? await getThesisSupervisors(campaignId) : null;
   const { campaign, work } = card;
+  const supervisors = card.access.canManage ? await getThesisSupervisors(campaign.id) : null;
   // A supervisor or curator reaches the card from the module's page: the department's list is not theirs.
   const departmentStaff = departments.some((department) => department.id === campaign.departmentId);
 
@@ -46,7 +41,7 @@ export default async function ThesisWorkCardPage({ params }: PageProps) {
       pageTitle={work.fullName}
       breadcrumbs={[
         [THESIS_LECTURER_PATH, t('title')],
-        ...(departmentStaff ? [[`${THESIS_LECTURER_PATH}/${campaignId}`, t('works.title')] as [string, string]] : []),
+        ...(departmentStaff ? [[`${THESIS_LECTURER_PATH}/${campaign.id}`, t('works.title')] as [string, string]] : []),
       ]}
     >
       <div className="col-span-12 flex flex-col gap-6">

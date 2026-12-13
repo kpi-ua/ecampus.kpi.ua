@@ -13,7 +13,7 @@ import {
 import { SubLayout } from '@/app/[locale]/(private)/sub-layout';
 import { Description, Heading2 } from '@/components/typography';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Tabs, TabsContent, TabsList, TabSheetTrigger } from '@/components/ui/tabs';
+import { TabsContent, TabsList, TabSheetTrigger } from '@/components/ui/tabs';
 import { Show } from '@/components/utils/show';
 import { formatDate } from '@/lib/utils';
 
@@ -27,6 +27,7 @@ import { CampaignItems } from '../components/campaign-items';
 import { Panel } from '../components/panel';
 import { SupervisorsPanel } from '../components/supervisors-panel';
 import { TopicsTable } from '../components/topics-table';
+import { UrlTabs } from '../components/url-tabs';
 import { WorksTable } from '../components/works-table';
 import { THESIS_LECTURER_PATH } from '../constants';
 import { campaignParams } from '../utils/campaign-params';
@@ -45,10 +46,7 @@ export async function generateMetadata({ params }: PageProps) {
 
 export default async function ThesisCampaignPage({ params }: PageProps) {
   const t = await getTranslations(INTL_NAMESPACE);
-  const id = Number((await params).id);
-  if (!Number.isInteger(id)) {
-    notFound();
-  }
+  const { id } = await params;
 
   const [campaigns, departments, works, supervisors, marks, boards] = await Promise.all([
     getThesisCampaigns(),
@@ -58,7 +56,7 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
     getThesisMarks(id),
     getThesisBoards(id),
   ]);
-  const campaign = campaigns.find((item) => item.id === id);
+  const campaign = campaigns.find((item) => String(item.id) === id);
   if (!campaign || !works || !supervisors) {
     notFound();
   }
@@ -70,6 +68,14 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
   const staff = canManage ? await getThesisStaff(id) : null;
   const withoutSupervisor = works.filter((work) => work.assignmentState !== 'Assigned').length;
   const withoutTopic = works.filter((work) => work.topic.state === 'None').length;
+  const tabs = [
+    'works',
+    'distribution',
+    'topics',
+    ...(marks ? ['admission'] : []),
+    ...(boards ? ['boards'] : []),
+    'campaign',
+  ];
 
   return (
     <SubLayout pageTitle={t('works.title')} breadcrumbs={[[THESIS_LECTURER_PATH, t('title')]]}>
@@ -96,8 +102,8 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
           </Alert>
         </Show>
         <CampaignCounters works={works} />
-        {marks && <AttentionList campaignId={id} works={works} items={campaign.items} marks={marks} />}
-        <Tabs defaultValue="works">
+        {marks && <AttentionList campaignId={campaign.id} works={works} items={campaign.items} marks={marks} />}
+        <UrlTabs tabs={tabs}>
           <TabsList className="h-auto justify-start rounded-none border-0 bg-transparent p-0" size="small">
             <TabSheetTrigger value="works">{t('works.tab', { count: works.length })}</TabSheetTrigger>
             <TabSheetTrigger value="distribution">
@@ -115,7 +121,7 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
           <Panel>
             <TabsContent value="works" className="mt-0">
               <WorksTable
-                campaignId={id}
+                campaignId={campaign.id}
                 works={works}
                 supervisors={supervisors}
                 itemCount={campaign.items.length}
@@ -124,19 +130,19 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
             </TabsContent>
             <TabsContent value="distribution" className="mt-0">
               <SupervisorsPanel
-                campaignId={id}
+                campaignId={campaign.id}
                 defaultQuota={campaign.defaultQuota}
                 supervisors={supervisors}
                 staff={staff}
               />
             </TabsContent>
             <TabsContent value="topics" className="mt-0">
-              <TopicsTable campaignId={id} works={works} canManage={canManage} canExport={isCoordinator} />
+              <TopicsTable campaignId={campaign.id} works={works} canManage={canManage} canExport={isCoordinator} />
             </TabsContent>
             {marks && (
               <TabsContent value="admission" className="mt-0">
                 <AdmissionTable
-                  campaignId={id}
+                  campaignId={campaign.id}
                   items={campaign.items}
                   works={works}
                   marks={marks}
@@ -147,7 +153,7 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
             {boards && (
               <TabsContent value="boards" className="mt-0">
                 <BoardsPanel
-                  campaignId={id}
+                  campaignId={campaign.id}
                   studyYear={campaign.studyYear}
                   boards={boards}
                   works={works}
@@ -158,10 +164,10 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
             )}
             <TabsContent value="campaign" className="mt-0">
               <CampaignDates campaign={campaign} canManage={canManage} />
-              <CampaignItems campaignId={id} items={campaign.items} canManage={canManage} />
+              <CampaignItems campaignId={campaign.id} items={campaign.items} canManage={canManage} />
             </TabsContent>
           </Panel>
-        </Tabs>
+        </UrlTabs>
       </div>
     </SubLayout>
   );

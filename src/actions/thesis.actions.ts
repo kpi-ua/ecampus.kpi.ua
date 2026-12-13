@@ -97,27 +97,32 @@ export const getThesisDepartments = async (): Promise<ThesisDepartment[]> =>
 export const getThesisCampaigns = async (): Promise<ThesisCampaign[]> =>
   read<ThesisCampaign[]>('thesis/campaigns', 'Failed to fetch thesis campaigns');
 
-export const getThesisCampaignWorks = async (id: number): Promise<ThesisWorkSummary[] | null> =>
-  read<ThesisWorkSummary[]>(`thesis/campaigns/${id}/works`, 'Failed to fetch thesis works', NOT_VISIBLE);
+/** Route ids arrive as strings from the URL; they are sent as given and the API answers 404 for a bad one. */
+type RouteId = string | number;
 
-export const getThesisSupervisors = async (id: number): Promise<ThesisSupervisor[] | null> =>
-  read<ThesisSupervisor[]>(`thesis/campaigns/${id}/supervisors`, 'Failed to fetch thesis supervisors', NOT_VISIBLE);
+const campaignUrl = (campaignId: RouteId, path: string) => `thesis/campaigns/${encodeURIComponent(campaignId)}/${path}`;
 
-export const getThesisStaff = async (id: number): Promise<ThesisStaffMember[] | null> =>
-  read<ThesisStaffMember[]>(`thesis/campaigns/${id}/staff`, 'Failed to fetch the department staff', NOT_VISIBLE);
+export const getThesisCampaignWorks = async (campaignId: RouteId): Promise<ThesisWorkSummary[] | null> =>
+  read<ThesisWorkSummary[]>(campaignUrl(campaignId, 'works'), 'Failed to fetch thesis works', NOT_VISIBLE);
 
-export const getThesisCard = async (campaignId: number, studentId: number): Promise<ThesisWorkCard | null> =>
+export const getThesisSupervisors = async (campaignId: RouteId): Promise<ThesisSupervisor[] | null> =>
+  read<ThesisSupervisor[]>(campaignUrl(campaignId, 'supervisors'), 'Failed to fetch thesis supervisors', NOT_VISIBLE);
+
+export const getThesisStaff = async (campaignId: RouteId): Promise<ThesisStaffMember[] | null> =>
+  read<ThesisStaffMember[]>(campaignUrl(campaignId, 'staff'), 'Failed to fetch the department staff', NOT_VISIBLE);
+
+export const getThesisCard = async (campaignId: RouteId, studentId: RouteId): Promise<ThesisWorkCard | null> =>
   read<ThesisWorkCard>(
-    `thesis/campaigns/${campaignId}/students/${studentId}/card`,
+    campaignUrl(campaignId, `students/${encodeURIComponent(studentId)}/card`),
     'Failed to fetch the thesis work card',
     NOT_VISIBLE,
   );
 
-export const getThesisMarks = async (campaignId: number): Promise<ThesisStudentMark[] | null> =>
-  read<ThesisStudentMark[]>(`thesis/campaigns/${campaignId}/marks`, 'Failed to fetch the thesis marks', NOT_VISIBLE);
+export const getThesisMarks = async (campaignId: RouteId): Promise<ThesisStudentMark[] | null> =>
+  read<ThesisStudentMark[]>(campaignUrl(campaignId, 'marks'), 'Failed to fetch the thesis marks', NOT_VISIBLE);
 
-export const getThesisBoards = async (campaignId: number): Promise<ThesisBoard[] | null> =>
-  read<ThesisBoard[]>(`thesis/campaigns/${campaignId}/boards`, 'Failed to fetch the examination boards', NOT_VISIBLE);
+export const getThesisBoards = async (campaignId: RouteId): Promise<ThesisBoard[] | null> =>
+  read<ThesisBoard[]>(campaignUrl(campaignId, 'boards'), 'Failed to fetch the examination boards', NOT_VISIBLE);
 
 export const getThesisSupervision = async (): Promise<ThesisSupervisedCampaign[]> =>
   read<ThesisSupervisedCampaign[]>('thesis/supervision', 'Failed to fetch the supervised thesis works');

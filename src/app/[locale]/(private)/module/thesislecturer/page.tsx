@@ -8,7 +8,7 @@ import {
 } from '@/actions/thesis.actions';
 import { SubLayout } from '@/app/[locale]/(private)/sub-layout';
 import { Description, Heading2 } from '@/components/typography';
-import { Tabs, TabsContent, TabsList, TabSheetTrigger } from '@/components/ui/tabs';
+import { TabsContent, TabsList, TabSheetTrigger } from '@/components/ui/tabs';
 import { Show } from '@/components/utils/show';
 import { LocaleProps } from '@/types/locale-props';
 
@@ -17,6 +17,7 @@ import { CampaignsTable } from './components/campaigns-table';
 import { CuratorSection } from './components/curator-section';
 import { Panel } from './components/panel';
 import { SupervisionSection } from './components/supervision-section';
+import { UrlTabs } from './components/url-tabs';
 
 const INTL_NAMESPACE = 'private.thesislecturer';
 
@@ -60,7 +61,7 @@ export default async function ThesisLecturerPage() {
           <Heading2>{t('title')}</Heading2>
           <Description>{t('subtitle')}</Description>
         </div>
-        <Tabs defaultValue={views[0]}>
+        <UrlTabs tabs={views}>
           <Show when={views.length > 1}>
             <TabsList className="mb-4 h-auto justify-start rounded-none border-0 bg-transparent p-0" size="small">
               {views.map((view) => (
@@ -84,7 +85,7 @@ export default async function ThesisLecturerPage() {
               <CampaignsTable campaigns={campaigns} managedDepartmentIds={managed.map((department) => department.id)} />
             </Panel>
           </TabsContent>
-        </Tabs>
+        </UrlTabs>
       </div>
     </SubLayout>
   );
