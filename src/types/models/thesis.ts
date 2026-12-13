@@ -99,10 +99,6 @@ export interface ThesisWorkSummary {
   inStudyPlan: boolean;
 }
 
-export interface ThesisCampaignWorks {
-  works: ThesisWorkSummary[];
-}
-
 export interface ThesisSupervisor {
   userAccountId: number;
   fullName: string;
@@ -115,14 +111,6 @@ export interface ThesisStaffMember {
   userAccountId: number;
   fullName: string;
   position: string;
-}
-
-export interface ThesisDepartmentStaff {
-  members: ThesisStaffMember[];
-}
-
-export interface ThesisStudentView {
-  campaign: ThesisCampaign | null;
 }
 
 /** Without a wording the order approves the student's current topic. */
@@ -265,7 +253,7 @@ export type ThesisChoiceState = 'Open' | 'NoWindow' | 'NotStarted' | 'Ended' | '
 export interface ThesisChoiceSupervisor {
   userAccountId: number;
   fullName: string;
-  /** Empty when My KPI names no position. */
+  /** Empty when the employee's record names no position. */
   position: string;
   degree: string | null;
   title: string | null;
@@ -296,11 +284,7 @@ export interface ThesisChoiceView {
   supervisors: ThesisChoiceSupervisor[];
 }
 
-/** The students of the groups the user curates, in each active campaign; view only. */
-export interface ThesisCuratorView {
-  campaigns: ThesisCuratedCampaign[];
-}
-
+/** The students of the groups the user curates in one active campaign; view only. */
 export interface ThesisCuratedCampaign {
   campaign: ThesisCampaign;
   works: ThesisWorkSummary[];

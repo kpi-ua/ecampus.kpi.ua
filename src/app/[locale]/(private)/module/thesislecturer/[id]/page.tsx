@@ -50,7 +50,7 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
     notFound();
   }
 
-  const [campaigns, departments, result, supervisors, marks, boards] = await Promise.all([
+  const [campaigns, departments, works, supervisors, marks, boards] = await Promise.all([
     getThesisCampaigns(),
     getThesisDepartments(),
     getThesisCampaignWorks(id),
@@ -59,7 +59,7 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
     getThesisBoards(id),
   ]);
   const campaign = campaigns.find((item) => item.id === id);
-  if (!campaign || !result || !supervisors) {
+  if (!campaign || !works || !supervisors) {
     notFound();
   }
 
@@ -68,8 +68,8 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
   );
   const canManage = campaign.state === 'Active' && isCoordinator;
   const staff = canManage ? await getThesisStaff(id) : null;
-  const withoutSupervisor = result.works.filter((work) => work.assignmentState !== 'Assigned').length;
-  const withoutTopic = result.works.filter((work) => work.topic.state === 'None').length;
+  const withoutSupervisor = works.filter((work) => work.assignmentState !== 'Assigned').length;
+  const withoutTopic = works.filter((work) => work.topic.state === 'None').length;
 
   return (
     <SubLayout pageTitle={t('works.title')} breadcrumbs={[[THESIS_LECTURER_PATH, t('title')]]}>
@@ -95,11 +95,11 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
             </AlertDescription>
           </Alert>
         </Show>
-        <CampaignCounters works={result.works} />
-        {marks && <AttentionList campaignId={id} works={result.works} items={campaign.items} marks={marks} />}
+        <CampaignCounters works={works} />
+        {marks && <AttentionList campaignId={id} works={works} items={campaign.items} marks={marks} />}
         <Tabs defaultValue="works">
           <TabsList className="h-auto justify-start rounded-none border-0 bg-transparent p-0" size="small">
-            <TabSheetTrigger value="works">{t('works.tab', { count: result.works.length })}</TabSheetTrigger>
+            <TabSheetTrigger value="works">{t('works.tab', { count: works.length })}</TabSheetTrigger>
             <TabSheetTrigger value="distribution">
               {t('distribution.tab', { count: withoutSupervisor })}
             </TabSheetTrigger>
@@ -116,7 +116,7 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
             <TabsContent value="works" className="mt-0">
               <WorksTable
                 campaignId={id}
-                works={result.works}
+                works={works}
                 supervisors={supervisors}
                 itemCount={campaign.items.length}
                 canManage={canManage}
@@ -131,14 +131,14 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
               />
             </TabsContent>
             <TabsContent value="topics" className="mt-0">
-              <TopicsTable campaignId={id} works={result.works} canManage={canManage} canExport={isCoordinator} />
+              <TopicsTable campaignId={id} works={works} canManage={canManage} canExport={isCoordinator} />
             </TabsContent>
             {marks && (
               <TabsContent value="admission" className="mt-0">
                 <AdmissionTable
                   campaignId={id}
                   items={campaign.items}
-                  works={result.works}
+                  works={works}
                   marks={marks}
                   canManage={canManage}
                 />
@@ -150,7 +150,7 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
                   campaignId={id}
                   studyYear={campaign.studyYear}
                   boards={boards}
-                  works={result.works}
+                  works={works}
                   items={campaign.items}
                   canManage={canManage}
                 />

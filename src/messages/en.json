@@ -1686,7 +1686,8 @@
         "TOPIC_CLOSED": "The time for proposing topics is over. The department will enter the topic.",
         "NO_SUPERVISOR": "You can propose a topic once your supervisor is assigned.",
         "TOPIC_AGREED": "The topic is already agreed.",
-        "NOT_PROPOSED": "No topic awaits agreement."
+        "NOT_PROPOSED": "No topic awaits agreement.",
+        "ORDER_NUMBER_TOO_LONG": "The order number is too long: at most 64 characters."
       },
       "form": {
         "title": "New campaign",
@@ -1786,7 +1787,6 @@
         "employee-placeholder": "Choose an employee",
         "add": "Add",
         "added": "Supervisor added",
-        "staff-unavailable": "The department's staff could not be read. Try again later.",
         "invalid-plan": "The plan of places is a whole number of 0 or more",
         "empty": "No supervisor has a plan of places yet.",
         "supervisor": "Supervisor",

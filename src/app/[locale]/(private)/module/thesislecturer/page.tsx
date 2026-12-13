@@ -2,7 +2,7 @@ import { getTranslations } from 'next-intl/server';
 
 import {
   getThesisCampaigns,
-  getThesisCuratorView,
+  getThesisCuratedCampaigns,
   getThesisDepartments,
   getThesisSupervision,
 } from '@/actions/thesis.actions';
@@ -34,11 +34,11 @@ export async function generateMetadata({ params }: LocaleProps) {
  */
 export default async function ThesisLecturerPage() {
   const t = await getTranslations(INTL_NAMESPACE);
-  const [departments, campaigns, supervision, curator] = await Promise.all([
+  const [departments, campaigns, supervision, curated] = await Promise.all([
     getThesisDepartments(),
     getThesisCampaigns(),
     getThesisSupervision(),
-    getThesisCuratorView(),
+    getThesisCuratedCampaigns(),
   ]);
   const managed = departments.filter((department) => department.canManage);
 
@@ -46,7 +46,7 @@ export default async function ThesisLecturerPage() {
   if (supervision.length > 0) {
     views.push('supervision');
   }
-  if (curator.campaigns.length > 0) {
+  if (curated.length > 0) {
     views.push('groups');
   }
   if (departments.length > 0 || views.length === 0) {
@@ -74,7 +74,7 @@ export default async function ThesisLecturerPage() {
             <SupervisionSection supervision={supervision} />
           </TabsContent>
           <TabsContent value="groups" className="mt-0">
-            <CuratorSection view={curator} />
+            <CuratorSection campaigns={curated} />
           </TabsContent>
           <TabsContent value="department" className="mt-0">
             <Show when={managed.length > 0}>

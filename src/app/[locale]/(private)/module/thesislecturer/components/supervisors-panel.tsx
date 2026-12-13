@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Show } from '@/components/utils/show';
 import { useToast } from '@/hooks/use-toast';
-import { ThesisDepartmentStaff, ThesisSupervisor } from '@/types/models/thesis';
+import { ThesisStaffMember, ThesisSupervisor } from '@/types/models/thesis';
 
 import { useThesisAction } from '../hooks';
 
@@ -22,7 +22,7 @@ interface Props {
   defaultQuota: number | null;
   supervisors: ThesisSupervisor[];
   /** `null` for a user who only views the campaign. */
-  staff: ThesisDepartmentStaff | null;
+  staff: ThesisStaffMember[] | null;
 }
 
 /** A plan of places typed in a field: a whole number of 0 or more, or nothing. */
@@ -81,7 +81,7 @@ export const SupervisorsPanel = ({ campaignId, defaultQuota, supervisors, staff 
     });
   };
 
-  const candidates = staff?.members.filter(
+  const candidates = staff?.filter(
     (member) => !supervisors.some((supervisor) => supervisor.userAccountId === member.userAccountId),
   );
   const total = {
@@ -112,42 +112,37 @@ export const SupervisorsPanel = ({ campaignId, defaultQuota, supervisors, staff 
         </div>
         <div>
           <Heading4 className="mt-0 mb-2">{t('add-title')}</Heading4>
-          <Show
-            when={!!staff}
-            fallback={<Paragraph className="my-0 text-sm text-status-danger-300">{t('staff-unavailable')}</Paragraph>}
-          >
-            <div className="grid items-end gap-4 md:grid-cols-[2fr_1fr_auto]">
-              <div className="flex flex-col gap-1">
-                <Label>{t('employee')}</Label>
-                <Select value={newSupervisorId} onValueChange={setNewSupervisorId}>
-                  <SelectTrigger variant="small" className="w-full">
-                    <SelectValue placeholder={t('employee-placeholder')} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {candidates?.map((member) => (
-                      <SelectItem key={member.userAccountId} value={String(member.userAccountId)}>
-                        {member.position ? `${member.fullName} (${member.position})` : member.fullName}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="flex flex-col gap-1">
-                <Label htmlFor="thesis-new-plan">{t('plan')}</Label>
-                <Input
-                  id="thesis-new-plan"
-                  size="small"
-                  type="number"
-                  min={0}
-                  value={newPlan}
-                  onChange={(event) => setNewPlan(event.target.value)}
-                />
-              </div>
-              <Button size="small" loading={pendingKey === 'add'} disabled={!newSupervisorId} onClick={addSupervisor}>
-                {t('add')}
-              </Button>
+          <div className="grid items-end gap-4 md:grid-cols-[2fr_1fr_auto]">
+            <div className="flex flex-col gap-1">
+              <Label>{t('employee')}</Label>
+              <Select value={newSupervisorId} onValueChange={setNewSupervisorId}>
+                <SelectTrigger variant="small" className="w-full">
+                  <SelectValue placeholder={t('employee-placeholder')} />
+                </SelectTrigger>
+                <SelectContent>
+                  {candidates?.map((member) => (
+                    <SelectItem key={member.userAccountId} value={String(member.userAccountId)}>
+                      {member.position ? `${member.fullName} (${member.position})` : member.fullName}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
-          </Show>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="thesis-new-plan">{t('plan')}</Label>
+              <Input
+                id="thesis-new-plan"
+                size="small"
+                type="number"
+                min={0}
+                value={newPlan}
+                onChange={(event) => setNewPlan(event.target.value)}
+              />
+            </div>
+            <Button size="small" loading={pendingKey === 'add'} disabled={!newSupervisorId} onClick={addSupervisor}>
+              {t('add')}
+            </Button>
+          </div>
         </div>
       </Show>
       <Show
