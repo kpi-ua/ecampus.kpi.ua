@@ -1711,7 +1711,6 @@
         "deleted": "The campaign is deleted",
         "delete-title": "Delete the campaign {year}, {level}?",
         "delete-description": "The campaign leaves the list. Students and groups do not change.",
-        "cancel": "Cancel",
         "confirm-delete": "Delete",
         "actions": "Actions"
       },
@@ -1767,7 +1766,6 @@
         "no-supervisors": "No supervisor has a plan of places. Add them on the Distribution tab.",
         "comment": "Comment (optional)",
         "comment-required": "Comment (required)",
-        "cancel": "Cancel",
         "submit": "Save",
         "done": "Supervisor assigned",
         "validation": {
@@ -1837,7 +1835,6 @@
         "returned": "The supervisor returned the topic: {comment}",
         "uk": "Topic in Ukrainian",
         "en": "Topic in English",
-        "cancel": "Cancel",
         "submit": "Save",
         "done": "Topic saved",
         "validation": {
@@ -1856,7 +1853,6 @@
         "date": "Order date",
         "uk": "Wording in Ukrainian",
         "en": "Wording in English",
-        "cancel": "Cancel",
         "submit": "Enter the order",
         "done": "Order entered: {count, plural, one {# student} other {# students}}",
         "validation": {
@@ -1923,12 +1919,7 @@
         "return-title": "Return for rework",
         "return-description": "Item «{item}», {student}",
         "comment": "What to rework (required)",
-        "cancel": "Cancel",
-        "submit": "Return",
-        "validation": {
-          "comment-required": "Add a comment",
-          "too-long": "At most {max} characters"
-        }
+        "submit": "Return"
       },
       "notes": {
         "title": "Supervisor's notes",
@@ -2012,7 +2003,6 @@
         "day": "Session day",
         "day-placeholder": "Choose a day",
         "at-end": "The student goes to the end of that day's queue; use the arrows to change the order.",
-        "cancel": "Cancel",
         "submit": "Save",
         "placed": "Queue updated"
       },
@@ -2089,7 +2079,6 @@
         "closed": "Campaign closed",
         "close-title": "Close the campaign?",
         "close-description": "Close the campaign after the defences. A closed campaign becomes an archive: it can be viewed and exported, but nothing can be changed any more. No data is deleted.",
-        "cancel": "Cancel",
         "confirm-close": "Close",
         "closed-at": "The campaign was closed on {date}. It can only be viewed and exported."
       },
@@ -2105,7 +2094,6 @@
       },
       "comment-dialog": {
         "comment": "Comment",
-        "cancel": "Cancel",
         "validation": {
           "required": "Add a comment",
           "too-long": "At most {max} characters"
@@ -2157,8 +2145,10 @@
         "close-choice": "Close the choice now",
         "close-title": "Close the choice of supervisor now?",
         "close-description": "No new requests will be accepted. Requests awaiting a decision stay with the supervisors; assignments do not change. The choice can be extended again.",
-        "cancel": "Cancel",
         "choice-closed": "Choice of supervisor closed"
+      },
+      "dialog": {
+        "cancel": "Cancel"
       }
     },
     "thesis": {
@@ -2198,8 +2188,6 @@
         "description": "{name}. The supervisor will see the request and accept or decline it.",
         "message": "Message (optional)",
         "placeholder": "For example, a topic you are interested in",
-        "too-long": "At most {max} characters",
-        "cancel": "Cancel",
         "submit": "Send the request",
         "done": "Request sent"
       }

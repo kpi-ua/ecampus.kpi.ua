@@ -10,10 +10,10 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Show } from '@/components/utils/show';
-import { useServerErrorToast } from '@/hooks/use-server-error-toast';
-import { useToast } from '@/hooks/use-toast';
 import { formatDate } from '@/lib/utils';
 import { ThesisCampaignItem, ThesisItemSettings } from '@/types/models/thesis';
+
+import { useThesisAction } from '../hooks';
 
 interface Props {
   campaignId: number;
@@ -32,12 +32,9 @@ const settingsOf = (item: ThesisCampaignItem): ThesisItemSettings => ({
 export const CampaignItems = ({ campaignId, items, canManage }: Props) => {
   const t = useTranslations('private.thesislecturer.items');
   const tCard = useTranslations('private.thesislecturer.card');
-  const tErrors = useTranslations('private.thesislecturer.errors');
   const locale = useLocale();
-  const { errorToast } = useServerErrorToast();
-  const { toast } = useToast();
+  const { run, pending: saving } = useThesisAction();
   const [settings, setSettings] = useState<ThesisItemSettings[]>(() => items.map(settingsOf));
-  const [saving, setSaving] = useState(false);
 
   const original = new Map(items.map((item) => [item.key, settingsOf(item)]));
   const changed = settings.filter((setting) => {
@@ -48,21 +45,7 @@ export const CampaignItems = ({ campaignId, items, canManage }: Props) => {
   const update = (key: string, patch: Partial<ThesisItemSettings>) =>
     setSettings((current) => current.map((setting) => (setting.key === key ? { ...setting, ...patch } : setting)));
 
-  const save = async () => {
-    setSaving(true);
-    try {
-      const result = await setThesisItems(campaignId, changed);
-      if (result.ok) {
-        toast({ title: t('saved') });
-      } else {
-        toast({ title: tErrors(result.code, { count: result.count ?? 0 }), variant: 'destructive' });
-      }
-    } catch {
-      errorToast();
-    } finally {
-      setSaving(false);
-    }
-  };
+  const save = () => run(() => setThesisItems(campaignId, changed), { success: t('saved') });
 
   return (
     <div className="flex flex-col gap-4">

@@ -5,20 +5,14 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { closeThesisCampaign, getThesisCampaignExport } from '@/actions/thesis.actions';
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Show } from '@/components/utils/show';
 import { useServerErrorToast } from '@/hooks/use-server-error-toast';
-import { useToast } from '@/hooks/use-toast';
 import { formatDate } from '@/lib/utils';
 import { ThesisCampaign } from '@/types/models/thesis';
+
+import { useThesisAction } from '../hooks';
+import { ConfirmDialog } from './confirm-dialog';
 
 interface Props {
   campaign: ThesisCampaign;
@@ -29,12 +23,10 @@ interface Props {
 /** The coordinator's XLSX summary (FR-11), also of a closed campaign, and closing the campaign (FR-12). */
 export const CampaignActions = ({ campaign, canClose }: Props) => {
   const t = useTranslations('private.thesislecturer.campaign');
-  const tErrors = useTranslations('private.thesislecturer.errors');
   const { errorToast } = useServerErrorToast();
-  const { toast } = useToast();
+  const { run, pending } = useThesisAction();
   const [exporting, setExporting] = useState(false);
   const [confirming, setConfirming] = useState(false);
-  const [closing, setClosing] = useState(false);
 
   const handleExport = async () => {
     setExporting(true);
@@ -49,19 +41,8 @@ export const CampaignActions = ({ campaign, canClose }: Props) => {
   };
 
   const handleClose = async () => {
-    setClosing(true);
-    try {
-      const result = await closeThesisCampaign(campaign.id);
-      if (result.ok) {
-        toast({ title: t('closed') });
-        setConfirming(false);
-      } else {
-        toast({ title: tErrors(result.code, { count: result.count ?? 0 }), variant: 'destructive' });
-      }
-    } catch {
-      errorToast();
-    } finally {
-      setClosing(false);
+    if (await run(() => closeThesisCampaign(campaign.id), { success: t('closed') })) {
+      setConfirming(false);
     }
   };
 
@@ -75,22 +56,15 @@ export const CampaignActions = ({ campaign, canClose }: Props) => {
           {t('close')}
         </Button>
       </Show>
-      <AlertDialog open={confirming} onOpenChange={(open) => !closing && setConfirming(open)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('close-title')}</AlertDialogTitle>
-            <AlertDialogDescription>{t('close-description')}</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter className="justify-end gap-2 sm:space-x-0">
-            <Button variant="secondary" disabled={closing} onClick={() => setConfirming(false)}>
-              {t('cancel')}
-            </Button>
-            <Button loading={closing} onClick={handleClose}>
-              {t('confirm-close')}
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={confirming}
+        title={t('close-title')}
+        description={t('close-description')}
+        confirm={t('confirm-close')}
+        loading={pending}
+        onConfirm={handleClose}
+        onCancel={() => setConfirming(false)}
+      />
     </div>
   );
 };

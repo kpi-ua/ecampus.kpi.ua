@@ -14,13 +14,12 @@ import { PaginationWithLinks } from '@/components/ui/pagination-with-links';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Show } from '@/components/utils/show';
 import { usePagination } from '@/hooks/use-pagination';
-import { useServerErrorToast } from '@/hooks/use-server-error-toast';
-import { useToast } from '@/hooks/use-toast';
 import { PAGE_SIZE_DEFAULT } from '@/lib/constants/common';
 import { formatDate } from '@/lib/utils';
 import { ThesisTopicState, ThesisWorkSummary } from '@/types/models/thesis';
 
 import { READY_TOPIC_STATES } from '../constants';
+import { useThesisAction } from '../hooks';
 import { OrderDialog } from './order-dialog';
 import { StudentLink } from './student-link';
 import { TopicDialog } from './topic-dialog';
@@ -47,13 +46,10 @@ const isReady = (work: ThesisWorkSummary) =>
 
 export const TopicsTable = ({ campaignId, works, canManage, canExport }: Props) => {
   const t = useTranslations('private.thesislecturer.topics');
-  const tErrors = useTranslations('private.thesislecturer.errors');
-  const { errorToast } = useServerErrorToast();
-  const { toast } = useToast();
+  const { run, pending: exporting } = useThesisAction();
   const { paginatedItems, page } = usePagination(PAGE_SIZE_DEFAULT, works);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [notOrdered, setNotOrdered] = useState(false);
-  const [exporting, setExporting] = useState(false);
   const [topicTarget, setTopicTarget] = useState<ThesisWorkSummary | null>(null);
   const [orderTargets, setOrderTargets] = useState<ThesisWorkSummary[]>([]);
 
@@ -80,9 +76,8 @@ export const TopicsTable = ({ campaignId, works, canManage, canExport }: Props) 
   const toggleAll = (checked: boolean) =>
     setSelected(checked ? new Set(ready.map((work) => work.studentId)) : new Set());
 
-  const handleExport = async () => {
-    setExporting(true);
-    try {
+  const handleExport = () =>
+    run(async () => {
       const result = await getThesisSubmission(
         campaignId,
         selectedWorks.map((work) => work.studentId),
@@ -90,15 +85,9 @@ export const TopicsTable = ({ campaignId, works, canManage, canExport }: Props) 
       );
       if (result.ok) {
         saveAs(result.file, `podannia-${campaignId}-${formatDate(new Date())}.docx`);
-      } else {
-        toast({ title: tErrors(result.code, { count: result.count ?? 0 }), variant: 'destructive' });
       }
-    } catch {
-      errorToast();
-    } finally {
-      setExporting(false);
-    }
-  };
+      return result;
+    });
 
   return (
     <>

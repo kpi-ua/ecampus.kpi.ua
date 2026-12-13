@@ -8,11 +8,10 @@ import { acceptThesisApplication, declineThesisApplication } from '@/actions/the
 import { Description, Heading5, Paragraph } from '@/components/typography';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { useServerErrorToast } from '@/hooks/use-server-error-toast';
-import { useToast } from '@/hooks/use-toast';
 import { formatDate } from '@/lib/utils';
 import { ThesisIncomingApplication } from '@/types/models/thesis';
 
+import { useThesisAction } from '../hooks';
 import { CommentDialog } from './comment-dialog';
 
 interface Props {
@@ -25,27 +24,14 @@ interface Props {
 /** The students' applications to the supervisor, above their list of students (FR-21). */
 export const ApplicationsList = ({ campaignId, applications, free }: Props) => {
   const t = useTranslations('private.thesislecturer.applications');
-  const tErrors = useTranslations('private.thesislecturer.errors');
-  const { errorToast } = useServerErrorToast();
-  const { toast } = useToast();
-  const [accepting, setAccepting] = useState<number | null>(null);
+  const { run, pending, pendingKey } = useThesisAction();
   const [declining, setDeclining] = useState<ThesisIncomingApplication | null>(null);
 
-  const accept = async (application: ThesisIncomingApplication) => {
-    setAccepting(application.studentId);
-    try {
-      const result = await acceptThesisApplication(campaignId, application.studentId);
-      if (result.ok) {
-        toast({ title: t('accepted', { student: application.fullName }) });
-      } else {
-        toast({ title: tErrors(result.code, { count: result.count ?? 0 }), variant: 'destructive' });
-      }
-    } catch {
-      errorToast();
-    } finally {
-      setAccepting(null);
-    }
-  };
+  const accept = (application: ThesisIncomingApplication) =>
+    run(() => acceptThesisApplication(campaignId, application.studentId), {
+      key: String(application.studentId),
+      success: t('accepted', { student: application.fullName }),
+    });
 
   return (
     <div className="mb-6">
@@ -80,18 +66,13 @@ export const ApplicationsList = ({ campaignId, applications, free }: Props) => {
                 <div className="flex justify-end gap-2">
                   <Button
                     size="small"
-                    disabled={free === 0 || accepting !== null}
-                    loading={accepting === application.studentId}
+                    disabled={free === 0 || pending}
+                    loading={pendingKey === String(application.studentId)}
                     onClick={() => accept(application)}
                   >
                     {t('accept')}
                   </Button>
-                  <Button
-                    variant="secondary"
-                    size="small"
-                    disabled={accepting !== null}
-                    onClick={() => setDeclining(application)}
-                  >
+                  <Button variant="secondary" size="small" disabled={pending} onClick={() => setDeclining(application)}>
                     {t('decline')}
                   </Button>
                 </div>

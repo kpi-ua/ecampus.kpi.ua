@@ -11,9 +11,10 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Show } from '@/components/utils/show';
-import { useServerErrorToast } from '@/hooks/use-server-error-toast';
 import { useToast } from '@/hooks/use-toast';
-import { ThesisActionResult, ThesisDepartmentStaff, ThesisSupervisor } from '@/types/models/thesis';
+import { ThesisDepartmentStaff, ThesisSupervisor } from '@/types/models/thesis';
+
+import { useThesisAction } from '../hooks';
 
 interface Props {
   campaignId: number;
@@ -34,34 +35,14 @@ const parsePlan = (value: string): number | null | undefined => {
 
 export const SupervisorsPanel = ({ campaignId, defaultQuota, supervisors, staff }: Props) => {
   const t = useTranslations('private.thesislecturer.distribution');
-  const tErrors = useTranslations('private.thesislecturer.errors');
-  const { errorToast } = useServerErrorToast();
   const { toast } = useToast();
+  const { run, pendingKey } = useThesisAction();
   const canManage = staff !== null;
 
   const [defaultPlan, setDefaultPlan] = useState(defaultQuota === null ? '' : String(defaultQuota));
   const [newSupervisorId, setNewSupervisorId] = useState('');
   const [newPlan, setNewPlan] = useState(defaultQuota === null ? '' : String(defaultQuota));
   const [plans, setPlans] = useState<Record<number, string>>({});
-  const [busy, setBusy] = useState<string | null>(null);
-
-  const run = async (key: string, action: () => Promise<ThesisActionResult>, success: string) => {
-    setBusy(key);
-    try {
-      const result = await action();
-      toast(
-        result.ok
-          ? { title: success }
-          : { title: tErrors(result.code, { count: result.count ?? 0 }), variant: 'destructive' },
-      );
-      return result.ok;
-    } catch {
-      errorToast();
-      return false;
-    } finally {
-      setBusy(null);
-    }
-  };
 
   const invalidPlan = () => toast({ title: t('invalid-plan'), variant: 'destructive' });
 
@@ -71,7 +52,7 @@ export const SupervisorsPanel = ({ campaignId, defaultQuota, supervisors, staff 
       invalidPlan();
       return;
     }
-    await run('default', () => setThesisDefaultQuota(campaignId, plan), t('default-saved'));
+    await run(() => setThesisDefaultQuota(campaignId, plan), { key: 'default', success: t('default-saved') });
   };
 
   const addSupervisor = async () => {
@@ -80,7 +61,9 @@ export const SupervisorsPanel = ({ campaignId, defaultQuota, supervisors, staff 
       invalidPlan();
       return;
     }
-    if (await run('add', () => setThesisQuota(campaignId, Number(newSupervisorId), plan), t('added'))) {
+    if (
+      await run(() => setThesisQuota(campaignId, Number(newSupervisorId), plan), { key: 'add', success: t('added') })
+    ) {
       setNewSupervisorId('');
     }
   };
@@ -91,11 +74,10 @@ export const SupervisorsPanel = ({ campaignId, defaultQuota, supervisors, staff 
       invalidPlan();
       return;
     }
-    await run(
-      `plan-${supervisor.userAccountId}`,
-      () => setThesisQuota(campaignId, supervisor.userAccountId, plan),
-      t('saved'),
-    );
+    await run(() => setThesisQuota(campaignId, supervisor.userAccountId, plan), {
+      key: `plan-${supervisor.userAccountId}`,
+      success: t('saved'),
+    });
   };
 
   const candidates = staff?.members.filter(
@@ -126,7 +108,7 @@ export const SupervisorsPanel = ({ campaignId, defaultQuota, supervisors, staff 
             />
             <Paragraph className="my-0 text-xs text-neutral-600">{t('default-plan-hint')}</Paragraph>
           </div>
-          <Button size="small" variant="secondary" loading={busy === 'default'} onClick={saveDefaultPlan}>
+          <Button size="small" variant="secondary" loading={pendingKey === 'default'} onClick={saveDefaultPlan}>
             {t('save')}
           </Button>
         </div>
@@ -163,7 +145,7 @@ export const SupervisorsPanel = ({ campaignId, defaultQuota, supervisors, staff 
                   onChange={(event) => setNewPlan(event.target.value)}
                 />
               </div>
-              <Button size="small" loading={busy === 'add'} disabled={!newSupervisorId} onClick={addSupervisor}>
+              <Button size="small" loading={pendingKey === 'add'} disabled={!newSupervisorId} onClick={addSupervisor}>
                 {t('add')}
               </Button>
             </div>
@@ -211,7 +193,7 @@ export const SupervisorsPanel = ({ campaignId, defaultQuota, supervisors, staff 
                     <Button
                       variant="secondary"
                       size="small"
-                      loading={busy === `plan-${supervisor.userAccountId}`}
+                      loading={pendingKey === `plan-${supervisor.userAccountId}`}
                       onClick={() => savePlan(supervisor)}
                     >
                       {t('save')}
@@ -221,13 +203,12 @@ export const SupervisorsPanel = ({ campaignId, defaultQuota, supervisors, staff 
                         variant="tertiary"
                         size="small"
                         className="ml-2"
-                        loading={busy === `remove-${supervisor.userAccountId}`}
+                        loading={pendingKey === `remove-${supervisor.userAccountId}`}
                         onClick={() =>
-                          run(
-                            `remove-${supervisor.userAccountId}`,
-                            () => removeThesisSupervisor(campaignId, supervisor.userAccountId),
-                            t('removed'),
-                          )
+                          run(() => removeThesisSupervisor(campaignId, supervisor.userAccountId), {
+                            key: `remove-${supervisor.userAccountId}`,
+                            success: t('removed'),
+                          })
                         }
                       >
                         {t('remove')}
