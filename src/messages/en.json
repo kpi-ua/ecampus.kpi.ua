@@ -1720,7 +1720,7 @@
     },
     "thesislecturer": {
       "title": "Theses",
-      "subtitle": "The department's thesis campaigns. The list of thesis students comes from the My KPI study plan when the page opens.",
+      "subtitle": "The department's thesis campaigns. The list of thesis students comes from the department's groups in Electronic Campus when the page opens.",
       "level": {
         "Bachelor": "Bachelor",
         "Master": "Master"
@@ -1737,8 +1737,7 @@
         "NO_PLACE": "The supervisor has no free places. A place frees up when the department raises the plan or takes an assignment away.",
         "NOT_SUPERVISOR": "This employee has no plan of places in the campaign.",
         "COMMENT_REQUIRED": "Add a comment.",
-        "NOT_IN_PLAN": "The student is not among the campaign's thesis students in the My KPI study plan.",
-        "MYKPI": "My KPI could not be read. Try again later.",
+        "NOT_IN_PLAN": "The student is not among the campaign's thesis students: the students of the department's groups in their final year.",
         "NOT_STAFF": "This person does not work at the department.",
         "HAS_STUDENTS": "Students are assigned to this supervisor, so they cannot be removed.",
         "NOT_ASSIGNED": "The student has no supervisor.",
@@ -1799,7 +1798,7 @@
         "delete": "Delete",
         "deleted": "The campaign is deleted",
         "delete-title": "Delete the campaign {year}, {level}?",
-        "delete-description": "The campaign leaves the list. The study plan does not change.",
+        "delete-description": "The campaign leaves the list. Students and groups do not change.",
         "cancel": "Cancel",
         "confirm-delete": "Delete",
         "actions": "Actions"
@@ -1812,14 +1811,11 @@
         "title": "Theses",
         "subtitle": "{department}, {year}, {level}",
         "tab": "Theses ({count})",
-        "empty": "The study plan has no thesis students of this department, year and level.",
-        "unavailable": "The My KPI study plan could not be read: only the module's records are shown, and the list of thesis students cannot be checked now.",
-        "unmatched-title": "Not found in Electronic Campus: {count}",
-        "unmatched-description": "The study plan lists these students as thesis students, but their Dean's office ID matches no student in Electronic Campus. Contact the dean's office.",
+        "empty": "The department's groups have no thesis students of this year and level.",
         "student": "Student",
         "supervisor": "Supervisor",
         "actions": "Actions",
-        "not-in-plan": "Not in the study plan",
+        "not-in-plan": "No longer a thesis student",
         "assign": "Assign",
         "change": "Change",
         "unassign": "Remove",
@@ -1884,7 +1880,7 @@
         "employee-placeholder": "Choose an employee",
         "add": "Add",
         "added": "Supervisor added",
-        "staff-unavailable": "The department's staff could not be read from My KPI. Try again later.",
+        "staff-unavailable": "The department's staff could not be read. Try again later.",
         "invalid-plan": "The plan of places is a whole number of 0 or more",
         "empty": "No supervisor has a plan of places yet.",
         "supervisor": "Supervisor",
@@ -1962,7 +1958,7 @@
       "card": {
         "title": "Thesis card",
         "subtitle": "{group}, {department}, {year}, {level}",
-        "not-in-plan": "The student is no longer among the thesis students of the My KPI study plan. Contact the dean's office.",
+        "not-in-plan": "The student is no longer among the department's thesis students: expelled, or moved to another group or year. Contact the dean's office.",
         "supervisor": "Supervisor",
         "no-supervisor": "No supervisor assigned yet",
         "topic": "Topic",
@@ -2156,18 +2152,17 @@
         "ordered": "Topic in an order",
         "admitted": "Admitted",
         "queued": "In a defence queue",
-        "not-in-plan": "No longer in the study plan",
-        "unmatched": "Not found in the Electronic Campus"
+        "not-in-plan": "No longer a thesis student"
       },
       "attention": {
         "title": "Needs attention: {count}",
-        "description": "Students who left the study plan, requests awaiting a supervisor's decision, items past their deadline and items returned for rework. A deadline blocks nothing.",
+        "description": "Students who are no longer thesis students, requests awaiting a supervisor's decision, items past their deadline and items returned for rework. A deadline blocks nothing.",
         "empty": "All clear: no overdue or returned items.",
         "student": "Student",
         "supervisor": "Supervisor",
         "reason": "What happened",
         "reasons": {
-          "not-in-plan": "No longer in the study plan",
+          "not-in-plan": "No longer a thesis student",
           "overdue": "Past the deadline",
           "returned": "Returned for rework",
           "pending": "Request awaiting decision"
@@ -2189,8 +2184,7 @@
       "curator": {
         "title": "My groups",
         "subtitle": "{department}, {year}, {level}. Students of your groups: {count}",
-        "empty": "None of the students of your groups is a thesis student of an active campaign.",
-        "unavailable": "The My KPI study plan could not be read: only the students who already have a record in the module are shown."
+        "empty": "None of the students of your groups is a thesis student of an active campaign."
       },
       "views": {
         "supervision": "My students",
@@ -2263,7 +2257,6 @@
         "Master": "master"
       },
       "not-a-thesis-student": "This academic year you are not writing a thesis in a department's campaign.",
-      "unavailable": "The My KPI study plan could not be checked. Please try again later.",
       "supervisor-pending": "The department will assign your supervisor and topic. They will appear here once assigned.",
       "choice": {
         "title": "Choosing a supervisor",

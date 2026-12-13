@@ -42,7 +42,7 @@ const matches = (work: ThesisWorkSummary, filters: Filters) =>
   (filters.supervisor === ALL ||
     (work.assignmentState === 'Assigned' && String(work.supervisorId) === filters.supervisor)) &&
   (filters.status === ALL ||
-    (filters.status === 'NotInPlan' ? work.inStudyPlan === false : work.assignmentState === filters.status)) &&
+    (filters.status === 'NotInPlan' ? !work.inStudyPlan : work.assignmentState === filters.status)) &&
   (filters.topic === ALL || work.topic.state === filters.topic) &&
   (filters.admission === ALL || (work.admission?.admitted ?? false) === (filters.admission === 'admitted'));
 
@@ -177,7 +177,7 @@ export const WorksTable = ({ campaignId, works, supervisors, itemCount, canManag
                 <TableCell>
                   <StudentLink campaignId={campaignId} work={work} />
                   <Description className="my-0 text-xs">{work.groupName}</Description>
-                  <Show when={work.inStudyPlan === false}>
+                  <Show when={!work.inStudyPlan}>
                     <Badge variant="orange" className="mt-1">
                       {t('not-in-plan')}
                     </Badge>
@@ -205,7 +205,7 @@ export const WorksTable = ({ campaignId, works, supervisors, itemCount, canManag
                 </TableCell>
                 <Show when={canManage}>
                   <TableCell className="text-right whitespace-nowrap">
-                    <Show when={work.inStudyPlan !== false}>
+                    <Show when={work.inStudyPlan}>
                       <Button variant="secondary" size="small" onClick={() => setAssignTarget(work)}>
                         {work.assignmentState === 'Assigned' ? t('change') : t('assign')}
                       </Button>

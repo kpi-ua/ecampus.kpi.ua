@@ -187,7 +187,7 @@ export const TopicsTable = ({ campaignId, works, canManage, canExport }: Props) 
               </TableCell>
               <Show when={canManage}>
                 <TableCell className="text-right whitespace-nowrap">
-                  <Show when={work.topic.state !== 'Ordered' && work.inStudyPlan !== false}>
+                  <Show when={work.topic.state !== 'Ordered' && work.inStudyPlan}>
                     <Button variant="secondary" size="small" onClick={() => setTopicTarget(work)}>
                       {work.topic.state === 'None' ? t('enter') : t('edit')}
                     </Button>

@@ -45,7 +45,7 @@ export const AttentionList = ({ campaignId, works, items, marks }: Props) => {
   const rows = works
     .map((work) => {
       const reasons: Reason[] = [];
-      if (work.inStudyPlan === false) {
+      if (!work.inStudyPlan) {
         reasons.push({ key: 'not-in-plan' });
       } else {
         if (work.assignmentState === 'Pending' && work.appliedAt) {

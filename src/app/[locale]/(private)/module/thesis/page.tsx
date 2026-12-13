@@ -36,7 +36,7 @@ export default async function ThesisPage() {
                   year: `${campaign.studyYear}/${campaign.studyYear + 1}`,
                   level: t(`level.${campaign.level}`),
                 })
-              : t(view?.studyPlanAvailable === false ? 'unavailable' : 'not-a-thesis-student')}
+              : t('not-a-thesis-student')}
           </Description>
         </div>
         {card && (

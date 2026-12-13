@@ -98,7 +98,7 @@ export const WorkCard = ({ card, supervisors }: Props) => {
           <Badge variant={assigned ? 'success' : 'neutral'} className="mt-2">
             {tWorks(`assignment.${work.assignmentState}`)}
           </Badge>
-          <Show when={access.canManage && !!supervisors && work.inStudyPlan !== false}>
+          <Show when={access.canManage && !!supervisors && work.inStudyPlan}>
             <div className="mt-4">
               <Button variant="secondary" size="small" onClick={() => setAssignOpen(true)}>
                 {assigned ? tWorks('change') : tWorks('assign')}

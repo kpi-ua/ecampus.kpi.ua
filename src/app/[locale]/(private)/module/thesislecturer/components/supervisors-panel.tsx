@@ -133,7 +133,7 @@ export const SupervisorsPanel = ({ campaignId, defaultQuota, supervisors, staff 
         <div>
           <Heading4 className="mt-0 mb-2">{t('add-title')}</Heading4>
           <Show
-            when={staff?.available ?? false}
+            when={!!staff}
             fallback={<Paragraph className="my-0 text-sm text-status-danger-300">{t('staff-unavailable')}</Paragraph>}
           >
             <div className="grid items-end gap-4 md:grid-cols-[2fr_1fr_auto]">
