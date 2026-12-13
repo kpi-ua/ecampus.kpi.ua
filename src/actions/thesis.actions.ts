@@ -13,20 +13,19 @@ import {
   ThesisBoardPayload,
   ThesisCampaign,
   ThesisCampaignDates,
-  ThesisCampaignWorks,
   ThesisChoiceView,
-  ThesisCuratorView,
+  ThesisCuratedCampaign,
   ThesisDepartment,
-  ThesisDepartmentStaff,
   ThesisFile,
   ThesisItemSettings,
   ThesisMarkState,
   ThesisOrderPayload,
   ThesisStudentMark,
-  ThesisStudentView,
+  ThesisStaffMember,
   ThesisSupervisedCampaign,
   ThesisSupervisor,
   ThesisWorkCard,
+  ThesisWorkSummary,
 } from '@/types/models/thesis';
 
 // The route of the staff module, so that its nested campaign pages are revalidated too.
@@ -98,14 +97,14 @@ export const getThesisDepartments = async (): Promise<ThesisDepartment[]> =>
 export const getThesisCampaigns = async (): Promise<ThesisCampaign[]> =>
   read<ThesisCampaign[]>('thesis/campaigns', 'Failed to fetch thesis campaigns');
 
-export const getThesisCampaignWorks = async (id: number): Promise<ThesisCampaignWorks | null> =>
-  read<ThesisCampaignWorks>(`thesis/campaigns/${id}/works`, 'Failed to fetch thesis works', NOT_VISIBLE);
+export const getThesisCampaignWorks = async (id: number): Promise<ThesisWorkSummary[] | null> =>
+  read<ThesisWorkSummary[]>(`thesis/campaigns/${id}/works`, 'Failed to fetch thesis works', NOT_VISIBLE);
 
 export const getThesisSupervisors = async (id: number): Promise<ThesisSupervisor[] | null> =>
   read<ThesisSupervisor[]>(`thesis/campaigns/${id}/supervisors`, 'Failed to fetch thesis supervisors', NOT_VISIBLE);
 
-export const getThesisStaff = async (id: number): Promise<ThesisDepartmentStaff | null> =>
-  read<ThesisDepartmentStaff>(`thesis/campaigns/${id}/staff`, 'Failed to fetch the department staff', NOT_VISIBLE);
+export const getThesisStaff = async (id: number): Promise<ThesisStaffMember[] | null> =>
+  read<ThesisStaffMember[]>(`thesis/campaigns/${id}/staff`, 'Failed to fetch the department staff', NOT_VISIBLE);
 
 export const getThesisCard = async (campaignId: number, studentId: number): Promise<ThesisWorkCard | null> =>
   read<ThesisWorkCard>(
@@ -123,15 +122,12 @@ export const getThesisBoards = async (campaignId: number): Promise<ThesisBoard[]
 export const getThesisSupervision = async (): Promise<ThesisSupervisedCampaign[]> =>
   read<ThesisSupervisedCampaign[]>('thesis/supervision', 'Failed to fetch the supervised thesis works');
 
-export const getThesisCuratorView = async (): Promise<ThesisCuratorView> =>
-  read<ThesisCuratorView>('thesis/curator', 'Failed to fetch the curated thesis students');
+export const getThesisCuratedCampaigns = async (): Promise<ThesisCuratedCampaign[]> =>
+  read<ThesisCuratedCampaign[]>('thesis/curator', 'Failed to fetch the curated thesis students');
 
 /** The signed-in student's own card; null when they are no thesis student of an active campaign. */
 export const getThesisStudentCard = async (): Promise<ThesisWorkCard | null> =>
   read<ThesisWorkCard>('thesis/my/card', "Failed to fetch the student's thesis card", [204]);
-
-export const getThesisStudentView = async (): Promise<ThesisStudentView> =>
-  read<ThesisStudentView>('thesis/my', 'Failed to fetch the thesis student view');
 
 export const getThesisChoice = async (): Promise<ThesisChoiceView> =>
   read<ThesisChoiceView>('thesis/my/choice', "Failed to fetch the student's choice of a supervisor");

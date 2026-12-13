@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 
-import { getThesisChoice, getThesisStudentCard, getThesisStudentView } from '@/actions/thesis.actions';
+import { getThesisChoice, getThesisStudentCard } from '@/actions/thesis.actions';
 import { Panel } from '@/app/[locale]/(private)/module/thesislecturer/components/panel';
 import { WorkCard } from '@/app/[locale]/(private)/module/thesislecturer/components/work-card';
 import { campaignParams } from '@/app/[locale]/(private)/module/thesislecturer/utils/campaign-params';
@@ -20,11 +20,9 @@ export async function generateMetadata({ params }: LocaleProps) {
 
 export default async function ThesisPage() {
   const t = await getTranslations(INTL_NAMESPACE);
-  const card = await getThesisStudentCard();
-  // Without a card the student is told why: no thesis this year, or the study plan could not be read.
-  const view = card ? null : await getThesisStudentView();
-  const campaign = card?.campaign ?? view?.campaign ?? null;
-  const choice = card && card.work.assignmentState !== 'Assigned' ? await getThesisChoice() : null;
+  const [card, choice] = await Promise.all([getThesisStudentCard(), getThesisChoice()]);
+  // An assigned student has nothing to choose: the card names the supervisor.
+  const choosing = !!card && card.work.assignmentState !== 'Assigned';
 
   return (
     <SubLayout pageTitle={t('title')}>
@@ -32,17 +30,17 @@ export default async function ThesisPage() {
         <div className="max-w-2xl">
           <Heading2>{t('title')}</Heading2>
           <Description>
-            {campaign
+            {card
               ? t(
                   'subtitle',
-                  campaignParams(campaign, (level) => t(`level.${level}`)),
+                  campaignParams(card.campaign, (level) => t(`level.${level}`)),
                 )
               : t('not-a-thesis-student')}
           </Description>
         </div>
         {card && (
           <>
-            {choice &&
+            {choosing &&
               (choice.state === 'NoWindow' ? (
                 <Panel>
                   <Paragraph className="my-0 text-sm text-neutral-600">{t('supervisor-pending')}</Paragraph>
