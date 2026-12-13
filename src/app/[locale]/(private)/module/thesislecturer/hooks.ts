@@ -1,12 +1,12 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';
 import { FieldValues, UseFormReturn } from 'react-hook-form';
 
 import { useServerErrorToast } from '@/hooks/use-server-error-toast';
 import { useToast } from '@/hooks/use-toast';
-import { ThesisActionFailure, ThesisActionResult } from '@/types/models/thesis';
+import { ThesisActionFailure, ThesisActionResult, ThesisCampaignItem } from '@/types/models/thesis';
 
 /** The message of a broken rule the API answered with. */
 export const useThesisErrorMessage = () => {
@@ -90,4 +90,9 @@ export const useThesisFormSubmit = <T extends FieldValues>(
       errorToast();
     }
   });
+};
+
+export const useItemName = () => {
+  const locale = useLocale();
+  return useCallback((item: ThesisCampaignItem) => (locale === 'en' ? item.nameEn : item.name), [locale]);
 };

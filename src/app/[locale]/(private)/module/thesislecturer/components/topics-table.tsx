@@ -2,11 +2,11 @@
 
 import saveAs from 'file-saver';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { toggle } from 'radash';
+import { useMemo, useState } from 'react';
 
 import { getThesisSubmission } from '@/actions/thesis.actions';
 import { Description, Paragraph } from '@/components/typography';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
@@ -16,13 +16,13 @@ import { Show } from '@/components/utils/show';
 import { usePagination } from '@/hooks/use-pagination';
 import { PAGE_SIZE_DEFAULT } from '@/lib/constants/common';
 import { formatDate } from '@/lib/utils';
-import { ThesisTopicState, ThesisWorkSummary } from '@/types/models/thesis';
+import { ThesisWorkSummary } from '@/types/models/thesis';
 
-import { READY_TOPIC_STATES } from '../constants';
+import { isTopicReady } from '../constants';
 import { useThesisAction } from '../hooks';
 import { OrderDialog } from './order-dialog';
-import { StudentLink } from './student-link';
 import { TopicDialog } from './topic-dialog';
+import { StudentCell, SupervisorCell, TopicBadge, TopicCell } from './work-cells';
 
 interface Props {
   campaignId: number;
@@ -33,48 +33,23 @@ interface Props {
   canExport: boolean;
 }
 
-const TOPIC_BADGE: Record<ThesisTopicState, 'neutral' | 'blue' | 'orange' | 'success' | 'purple'> = {
-  None: 'neutral',
-  Proposed: 'blue',
-  Returned: 'orange',
-  Agreed: 'success',
-  Ordered: 'purple',
-};
-
-const isReady = (work: ThesisWorkSummary) =>
-  (READY_TOPIC_STATES as readonly ThesisTopicState[]).includes(work.topic.state);
-
 export const TopicsTable = ({ campaignId, works, canManage, canExport }: Props) => {
   const t = useTranslations('private.thesislecturer.topics');
   const { run, pending: exporting } = useThesisAction();
   const { paginatedItems, page } = usePagination(PAGE_SIZE_DEFAULT, works);
-  const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [selected, setSelected] = useState<number[]>([]);
   const [notOrdered, setNotOrdered] = useState(false);
   const [topicTarget, setTopicTarget] = useState<ThesisWorkSummary | null>(null);
   const [orderTargets, setOrderTargets] = useState<ThesisWorkSummary[]>([]);
+
+  const ready = useMemo(() => works.filter(isTopicReady), [works]);
+  const selectedWorks = ready.filter((work) => selected.includes(work.studentId));
 
   if (works.length === 0) {
     return <Paragraph className="my-0 py-12 text-center text-sm text-neutral-600">{t('empty')}</Paragraph>;
   }
 
   const offset = (page - 1) * PAGE_SIZE_DEFAULT;
-  const ready = works.filter(isReady);
-  const selectedWorks = ready.filter((work) => selected.has(work.studentId));
-
-  const toggle = (studentId: number, checked: boolean) => {
-    setSelected((current) => {
-      const next = new Set(current);
-      if (checked) {
-        next.add(studentId);
-      } else {
-        next.delete(studentId);
-      }
-      return next;
-    });
-  };
-
-  const toggleAll = (checked: boolean) =>
-    setSelected(checked ? new Set(ready.map((work) => work.studentId)) : new Set());
 
   const handleExport = () =>
     run(async () => {
@@ -126,7 +101,9 @@ export const TopicsTable = ({ campaignId, works, canManage, canExport }: Props) 
                 <Checkbox
                   checked={ready.length > 0 && selectedWorks.length === ready.length}
                   disabled={ready.length === 0}
-                  onCheckedChange={(checked) => toggleAll(checked === true)}
+                  onCheckedChange={(checked) =>
+                    setSelected(checked === true ? ready.map((work) => work.studentId) : [])
+                  }
                   aria-label={t('select-all')}
                 />
               </TableHead>
@@ -147,27 +124,19 @@ export const TopicsTable = ({ campaignId, works, canManage, canExport }: Props) 
               <Show when={canExport || canManage}>
                 <TableCell>
                   <Checkbox
-                    checked={selected.has(work.studentId)}
-                    disabled={!isReady(work)}
-                    onCheckedChange={(checked) => toggle(work.studentId, checked === true)}
+                    checked={selected.includes(work.studentId)}
+                    disabled={!isTopicReady(work)}
+                    onCheckedChange={() => setSelected((current) => toggle(current, work.studentId))}
                     aria-label={work.fullName}
                   />
                 </TableCell>
               </Show>
               <TableCell>{offset + index + 1}</TableCell>
+              <StudentCell campaignId={campaignId} work={work} />
+              <SupervisorCell work={work} />
+              <TopicCell work={work} withState={false} withEnglish />
               <TableCell>
-                <StudentLink campaignId={campaignId} work={work} />
-                <Description className="my-0 text-xs">{work.groupName}</Description>
-              </TableCell>
-              <TableCell>{work.assignmentState === 'Assigned' ? work.supervisorName : '—'}</TableCell>
-              <TableCell className="max-w-md whitespace-normal">
-                {work.topic.uk ?? '—'}
-                <Show when={!!work.topic.en}>
-                  <Description className="my-0 text-xs">{work.topic.en}</Description>
-                </Show>
-              </TableCell>
-              <TableCell>
-                <Badge variant={TOPIC_BADGE[work.topic.state]}>{t(`state-name.${work.topic.state}`)}</Badge>
+                <TopicBadge state={work.topic.state} />
                 <Show when={work.topic.state === 'Ordered'}>
                   <Description className="my-0 text-xs">
                     {t('order-ref', { number: work.topic.orderNumber ?? '', date: formatDate(work.topic.orderDate) })}
@@ -202,7 +171,7 @@ export const TopicsTable = ({ campaignId, works, canManage, canExport }: Props) 
         onClose={() => setOrderTargets([])}
         onDone={() => {
           setOrderTargets([]);
-          setSelected(new Set());
+          setSelected([]);
         }}
       />
     </>

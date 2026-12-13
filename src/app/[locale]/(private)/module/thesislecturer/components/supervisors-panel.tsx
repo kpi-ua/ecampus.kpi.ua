@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { sum } from 'radash';
 import { useState } from 'react';
 
 import { removeThesisSupervisor, setThesisDefaultQuota, setThesisQuota } from '@/actions/thesis.actions';
@@ -83,14 +84,11 @@ export const SupervisorsPanel = ({ campaignId, defaultQuota, supervisors, staff 
   const candidates = staff?.members.filter(
     (member) => !supervisors.some((supervisor) => supervisor.userAccountId === member.userAccountId),
   );
-  const total = supervisors.reduce(
-    (sum, supervisor) => ({
-      quota: sum.quota + supervisor.quota,
-      assigned: sum.assigned + supervisor.assigned,
-      free: sum.free + supervisor.free,
-    }),
-    { quota: 0, assigned: 0, free: 0 },
-  );
+  const total = {
+    quota: sum(supervisors, (supervisor) => supervisor.quota),
+    assigned: sum(supervisors, (supervisor) => supervisor.assigned),
+    free: sum(supervisors, (supervisor) => supervisor.free),
+  };
 
   return (
     <div className="flex flex-col gap-6">

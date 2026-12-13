@@ -3,6 +3,8 @@ import { useTranslations } from 'next-intl';
 import { Paragraph } from '@/components/typography';
 import { ThesisWorkSummary } from '@/types/models/thesis';
 
+import { isTopicReady } from '../constants';
+
 interface Props {
   works: ThesisWorkSummary[];
 }
@@ -13,15 +15,14 @@ export const CampaignCounters = ({ works }: Props) => {
 
   const inPlan = works.filter((work) => work.inStudyPlan);
   const withAdmission = inPlan.some((work) => work.admission);
+  const count = (matches: (work: ThesisWorkSummary) => boolean) => inPlan.filter(matches).length;
   const counters: [string, number][] = [
     [t('students'), inPlan.length],
-    [t('without-supervisor'), inPlan.filter((work) => work.assignmentState !== 'Assigned').length],
-    [t('with-topic'), inPlan.filter((work) => work.topic.state === 'Agreed' || work.topic.state === 'Ordered').length],
-    [t('ordered'), inPlan.filter((work) => work.topic.state === 'Ordered').length],
-    ...(withAdmission
-      ? [[t('admitted'), inPlan.filter((work) => work.admission?.admitted).length] as [string, number]]
-      : []),
-    [t('queued'), inPlan.filter((work) => work.defence).length],
+    [t('without-supervisor'), count((work) => work.assignmentState !== 'Assigned')],
+    [t('with-topic'), count(isTopicReady)],
+    [t('ordered'), count((work) => work.topic.state === 'Ordered')],
+    ...(withAdmission ? [[t('admitted'), count((work) => !!work.admission?.admitted)] as [string, number]] : []),
+    [t('queued'), count((work) => !!work.defence)],
     [t('not-in-plan'), works.length - inPlan.length],
   ];
 

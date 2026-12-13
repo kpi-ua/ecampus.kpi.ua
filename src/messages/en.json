@@ -1714,10 +1714,6 @@
         "confirm-delete": "Delete",
         "actions": "Actions"
       },
-      "students": {
-        "name": "Full name",
-        "group": "Group"
-      },
       "works": {
         "title": "Theses",
         "subtitle": "{department}, {year}, {level}",
@@ -1956,13 +1952,7 @@
       "supervision": {
         "title": "My thesis students",
         "subtitle": "{department}, {year}, {level}. Plan: {quota}, assigned: {assigned}, free: {free}",
-        "empty": "No students are assigned to you yet.",
-        "student": "Student",
-        "group": "Group",
-        "topic": "Topic",
-        "items": "Items",
-        "items-done": "{done} of {total}",
-        "defence": "Admission and defence"
+        "empty": "No students are assigned to you yet."
       },
       "admission": {
         "tab": "Admission",

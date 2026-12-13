@@ -1,6 +1,6 @@
 'use client';
 
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { setThesisItems } from '@/actions/thesis.actions';
@@ -10,10 +10,11 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Show } from '@/components/utils/show';
+import { EMPTY_VALUE } from '@/lib/constants/common';
 import { formatDate } from '@/lib/utils';
 import { ThesisCampaignItem, ThesisItemSettings } from '@/types/models/thesis';
 
-import { useThesisAction } from '../hooks';
+import { useItemName, useThesisAction } from '../hooks';
 
 interface Props {
   campaignId: number;
@@ -32,7 +33,7 @@ const settingsOf = (item: ThesisCampaignItem): ThesisItemSettings => ({
 export const CampaignItems = ({ campaignId, items, canManage }: Props) => {
   const t = useTranslations('private.thesislecturer.items');
   const tCard = useTranslations('private.thesislecturer.card');
-  const locale = useLocale();
+  const itemName = useItemName();
   const { run, pending: saving } = useThesisAction();
   const [settings, setSettings] = useState<ThesisItemSettings[]>(() => items.map(settingsOf));
 
@@ -65,7 +66,7 @@ export const CampaignItems = ({ campaignId, items, canManage }: Props) => {
             const setting = settings.find((candidate) => candidate.key === item.key)!;
             return (
               <TableRow key={item.key}>
-                <TableCell>{locale === 'en' ? item.nameEn : item.name}</TableCell>
+                <TableCell>{itemName(item)}</TableCell>
                 <TableCell>{tCard(`section.${item.section}`)}</TableCell>
                 <TableCell>{tCard(`marked-by.${item.markedBy}`)}</TableCell>
                 <TableCell>
@@ -78,7 +79,7 @@ export const CampaignItems = ({ campaignId, items, canManage }: Props) => {
                       aria-label={t('deadline')}
                     />
                   ) : (
-                    formatDate(setting.deadline) || '—'
+                    formatDate(setting.deadline) || EMPTY_VALUE
                   )}
                 </TableCell>
                 <TableCell>

@@ -1,8 +1,12 @@
-export type ThesisLevel = 'Bachelor' | 'Master';
+export const THESIS_LEVELS = ['Bachelor', 'Master'] as const;
+
+export type ThesisLevel = (typeof THESIS_LEVELS)[number];
 
 export type ThesisCampaignState = 'Active' | 'Archived';
 
-export type ThesisItemSection = 'Progress' | 'Admission';
+export const THESIS_ITEM_SECTIONS = ['Progress', 'Admission'] as const;
+
+export type ThesisItemSection = (typeof THESIS_ITEM_SECTIONS)[number];
 
 export type ThesisItemMarker = 'Supervisor' | 'Coordinator';
 
@@ -52,10 +56,14 @@ export interface ThesisDepartment {
   canManage: boolean;
 }
 
-export type ThesisAssignmentState = 'None' | 'Pending' | 'Assigned';
+export const THESIS_ASSIGNMENT_STATES = ['None', 'Pending', 'Assigned'] as const;
+
+export type ThesisAssignmentState = (typeof THESIS_ASSIGNMENT_STATES)[number];
+
+export const THESIS_TOPIC_STATES = ['None', 'Proposed', 'Returned', 'Agreed', 'Ordered'] as const;
 
 /** `Agreed` is ready for the submission; `Ordered` carries the order's wording, number and date. */
-export type ThesisTopicState = 'None' | 'Proposed' | 'Returned' | 'Agreed' | 'Ordered';
+export type ThesisTopicState = (typeof THESIS_TOPIC_STATES)[number];
 
 export interface ThesisTopic {
   state: ThesisTopicState;
@@ -161,7 +169,9 @@ export interface ThesisBoardPayload {
   dates: string[];
 }
 
-export type ThesisMarkState = 'NotDone' | 'Done' | 'Returned' | 'NotNeeded';
+export const THESIS_MARK_STATES = ['NotDone', 'Done', 'Returned', 'NotNeeded'] as const;
+
+export type ThesisMarkState = (typeof THESIS_MARK_STATES)[number];
 
 /** The current mark of an item, with the author and date of the last change. */
 export interface ThesisMark {

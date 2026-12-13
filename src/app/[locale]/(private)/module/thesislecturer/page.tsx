@@ -15,6 +15,7 @@ import { LocaleProps } from '@/types/locale-props';
 import { CampaignForm } from './components/campaign-form';
 import { CampaignsTable } from './components/campaigns-table';
 import { CuratorSection } from './components/curator-section';
+import { Panel } from './components/panel';
 import { SupervisionSection } from './components/supervision-section';
 
 const INTL_NAMESPACE = 'private.thesislecturer';
@@ -79,9 +80,9 @@ export default async function ThesisLecturerPage() {
             <Show when={managed.length > 0}>
               <CampaignForm departments={managed} />
             </Show>
-            <div className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
+            <Panel>
               <CampaignsTable campaigns={campaigns} managedDepartmentIds={managed.map((department) => department.id)} />
-            </div>
+            </Panel>
           </TabsContent>
         </Tabs>
       </div>

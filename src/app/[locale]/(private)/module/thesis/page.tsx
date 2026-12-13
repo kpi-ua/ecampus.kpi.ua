@@ -1,7 +1,9 @@
 import { getTranslations } from 'next-intl/server';
 
 import { getThesisChoice, getThesisStudentCard, getThesisStudentView } from '@/actions/thesis.actions';
+import { Panel } from '@/app/[locale]/(private)/module/thesislecturer/components/panel';
 import { WorkCard } from '@/app/[locale]/(private)/module/thesislecturer/components/work-card';
+import { campaignParams } from '@/app/[locale]/(private)/module/thesislecturer/utils/campaign-params';
 import { SubLayout } from '@/app/[locale]/(private)/sub-layout';
 import { Description, Heading2, Paragraph } from '@/components/typography';
 import { LocaleProps } from '@/types/locale-props';
@@ -31,11 +33,10 @@ export default async function ThesisPage() {
           <Heading2>{t('title')}</Heading2>
           <Description>
             {campaign
-              ? t('subtitle', {
-                  department: campaign.departmentName,
-                  year: `${campaign.studyYear}/${campaign.studyYear + 1}`,
-                  level: t(`level.${campaign.level}`),
-                })
+              ? t(
+                  'subtitle',
+                  campaignParams(campaign, (level) => t(`level.${level}`)),
+                )
               : t('not-a-thesis-student')}
           </Description>
         </div>
@@ -43,9 +44,9 @@ export default async function ThesisPage() {
           <>
             {choice &&
               (choice.state === 'NoWindow' ? (
-                <div className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
+                <Panel>
                   <Paragraph className="my-0 text-sm text-neutral-600">{t('supervisor-pending')}</Paragraph>
-                </div>
+                </Panel>
               ) : (
                 <ChoiceSection choice={choice} />
               ))}
