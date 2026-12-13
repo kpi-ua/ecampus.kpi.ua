@@ -1746,6 +1746,7 @@
         "TOPIC_LENGTH": "The topic is too long.",
         "ORDER_REQUIRED": "Enter the order number and the students.",
         "NO_TOPIC": "{count, plural, =0 {No student has an agreed topic.} one {# student has no agreed topic.} other {# students have no agreed topic.}}",
+        "QUOTA_RANGE": "The plan must be a whole number from 0 to 65535.",
         "UNKNOWN": "The action failed.",
         "NOT_NEEDED": "The department marked the item «Not needed». Only the coordinator can change it.",
         "COMMENT_LENGTH": "The comment is too long.",

@@ -130,6 +130,7 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
             </TabsContent>
             <TabsContent value="distribution" className="mt-0">
               <SupervisorsPanel
+                key={campaign.defaultQuota ?? 'none'}
                 campaignId={campaign.id}
                 defaultQuota={campaign.defaultQuota}
                 supervisors={supervisors}
@@ -163,7 +164,12 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
               </TabsContent>
             )}
             <TabsContent value="campaign" className="mt-0">
-              <CampaignDates campaign={campaign} canManage={canManage} />
+              {/* Keyed on the stored dates, so that the form follows «Закрити вибір зараз» instead of saving the old end. */}
+              <CampaignDates
+                key={[campaign.choiceDateStart, campaign.choiceDateEnd, campaign.topicDateEnd].join('|')}
+                campaign={campaign}
+                canManage={canManage}
+              />
               <CampaignItems campaignId={campaign.id} items={campaign.items} canManage={canManage} />
             </TabsContent>
           </Panel>

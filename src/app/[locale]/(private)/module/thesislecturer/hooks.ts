@@ -11,7 +11,11 @@ import { ThesisActionFailure, ThesisActionResult, ThesisCampaignItem } from '@/t
 /** The message of a broken rule the API answered with. */
 export const useThesisErrorMessage = () => {
   const tErrors = useTranslations('private.thesislecturer.errors');
-  return useCallback((failure: ThesisActionFailure) => tErrors(failure.code, { count: failure.count ?? 0 }), [tErrors]);
+  return useCallback(
+    (failure: ThesisActionFailure) =>
+      tErrors(tErrors.has(failure.code) ? failure.code : 'UNKNOWN', { count: failure.count ?? 0 }),
+    [tErrors],
+  );
 };
 
 interface RunOptions<T extends object> {

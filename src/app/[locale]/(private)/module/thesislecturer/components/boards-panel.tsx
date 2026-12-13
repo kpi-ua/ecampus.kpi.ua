@@ -40,8 +40,16 @@ export const BoardsPanel = ({ campaignId, studyYear, boards, works, items, canMa
   const tDefence = useTranslations('private.thesislecturer.defence');
   const { run, pending: busy } = useThesisAction();
   const [editing, setEditing] = useState<ThesisBoard | null>(null);
-  const [day, setDay] = useState<{ boardId: number; date: string } | null>(
-    boards[0]?.dates[0] ? { boardId: boards[0].id, date: boards[0].dates[0] } : null,
+  const [picked, setDay] = useState<{ boardId: number; date: string } | null>(null);
+  // The first day of the first board until a day is picked, and again when the picked one is gone.
+  const day = useMemo(
+    () =>
+      picked && boards.some((board) => board.id === picked.boardId && board.dates.includes(picked.date))
+        ? picked
+        : boards[0]?.dates[0]
+          ? { boardId: boards[0].id, date: boards[0].dates[0] }
+          : null,
+    [picked, boards],
   );
   const [target, setTarget] = useState<ThesisWorkSummary | null>(null);
 
