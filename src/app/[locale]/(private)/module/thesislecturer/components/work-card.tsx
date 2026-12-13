@@ -1,6 +1,6 @@
 'use client';
 
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { reviewThesisTopic } from '@/actions/thesis.actions';
@@ -9,17 +9,12 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Show } from '@/components/utils/show';
+import { EMPTY_VALUE } from '@/lib/constants/common';
 import { formatDate } from '@/lib/utils';
-import {
-  ThesisCampaignItem,
-  ThesisCardItem,
-  ThesisItemSection,
-  ThesisSupervisor,
-  ThesisWorkCard,
-} from '@/types/models/thesis';
+import { THESIS_ITEM_SECTIONS, ThesisCardItem, ThesisSupervisor, ThesisWorkCard } from '@/types/models/thesis';
 
-import { MARK_BADGE, TOPIC_BADGE } from '../constants';
-import { useThesisAction } from '../hooks';
+import { MARK_BADGE } from '../constants';
+import { useItemName, useThesisAction } from '../hooks';
 import { markOptions } from '../utils/mark-options';
 import { AdmissionBadge } from './admission-badge';
 import { AssignDialog } from './assign-dialog';
@@ -27,10 +22,10 @@ import { CommentDialog } from './comment-dialog';
 import { DefenceSummary } from './defence-summary';
 import { MarkMenu } from './mark-menu';
 import { NotesPanel } from './notes-panel';
+import { Panel } from './panel';
 import { TopicDialog } from './topic-dialog';
+import { TopicBadge } from './work-cells';
 import { WorkHistory } from './work-history';
-
-const SECTIONS: ThesisItemSection[] = ['Progress', 'Admission'];
 
 const isClosed = (item: ThesisCardItem) => item.mark?.state === 'Done' || item.mark?.state === 'NotNeeded';
 
@@ -47,14 +42,13 @@ export const WorkCard = ({ card, supervisors }: Props) => {
   const tWorks = useTranslations('private.thesislecturer.works');
   const tTopics = useTranslations('private.thesislecturer.topics');
   const tReview = useTranslations('private.thesislecturer.topic-review');
-  const locale = useLocale();
+  const itemName = useItemName();
   const { run, pending: agreeing } = useThesisAction();
   const [topicOpen, setTopicOpen] = useState(false);
   const [assignOpen, setAssignOpen] = useState(false);
   const [returning, setReturning] = useState(false);
 
   const { campaign, work, access } = card;
-  const itemName = (item: ThesisCampaignItem) => (locale === 'en' ? item.nameEn : item.name);
   const assigned = work.assignmentState === 'Assigned';
   const hint = access.canManage ? 'hint-coordinator' : card.notes ? 'hint-supervisor' : 'hint-viewer';
   const nearest = card.items.find(
@@ -67,7 +61,7 @@ export const WorkCard = ({ card, supervisors }: Props) => {
   return (
     <div className="flex flex-col gap-6">
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
+        <Panel>
           <Heading4 className="mt-0 mb-2">{t('supervisor')}</Heading4>
           <Paragraph className="my-0">
             {assigned
@@ -86,8 +80,8 @@ export const WorkCard = ({ card, supervisors }: Props) => {
               </Button>
             </div>
           </Show>
-        </div>
-        <div className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
+        </Panel>
+        <Panel>
           <Heading4 className="mt-0 mb-2">{t('topic')}</Heading4>
           {work.topic.uk ? (
             <>
@@ -98,7 +92,7 @@ export const WorkCard = ({ card, supervisors }: Props) => {
             <Paragraph className="my-0 text-neutral-600">{t('no-topic')}</Paragraph>
           )}
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <Badge variant={TOPIC_BADGE[work.topic.state]}>{tTopics(`state-name.${work.topic.state}`)}</Badge>
+            <TopicBadge state={work.topic.state} />
             {work.topic.state === 'Ordered' && work.topic.orderNumber && (
               <span className="text-sm text-neutral-600">
                 {tTopics('order-ref', { number: work.topic.orderNumber, date: formatDate(work.topic.orderDate) })}
@@ -139,10 +133,10 @@ export const WorkCard = ({ card, supervisors }: Props) => {
               </Button>
             </div>
           </Show>
-        </div>
+        </Panel>
       </div>
 
-      <div className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
+      <Panel>
         <Paragraph className="my-0">
           {card.nearestDeadline
             ? t('nearest-deadline', {
@@ -151,16 +145,16 @@ export const WorkCard = ({ card, supervisors }: Props) => {
               })
             : t('no-deadline')}
         </Paragraph>
-      </div>
+      </Panel>
 
-      {SECTIONS.map((section) => {
+      {THESIS_ITEM_SECTIONS.map((section) => {
         const items = card.items.filter((item) => item.item.section === section);
         if (items.length === 0) {
           return null;
         }
         const withActions = items.some((item) => markOptions(item, access.canManage).length > 0);
         return (
-          <div key={section} className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
+          <Panel key={section}>
             <Heading4 className="mt-0 mb-4">
               {t(`section.${section}`)}{' '}
               <span className="text-base font-normal text-neutral-600">
@@ -191,7 +185,7 @@ export const WorkCard = ({ card, supervisors }: Props) => {
                           {item.item.required && ` · ${t('required')}`}
                         </Paragraph>
                       </TableCell>
-                      <TableCell>{item.item.deadline ? formatDate(item.item.deadline) : '—'}</TableCell>
+                      <TableCell>{item.item.deadline ? formatDate(item.item.deadline) : EMPTY_VALUE}</TableCell>
                       <TableCell>
                         <Badge variant={MARK_BADGE[state]}>{tMark(`state.${state}`)}</Badge>
                         {state === 'Returned' && item.mark?.comment && (
@@ -207,7 +201,7 @@ export const WorkCard = ({ card, supervisors }: Props) => {
                             </Paragraph>
                           </>
                         ) : (
-                          '—'
+                          EMPTY_VALUE
                         )}
                       </TableCell>
                       <Show when={withActions}>
@@ -227,31 +221,31 @@ export const WorkCard = ({ card, supervisors }: Props) => {
                 })}
               </TableBody>
             </Table>
-          </div>
+          </Panel>
         );
       })}
       <Description className="my-0">{t(hint)}</Description>
 
-      <div className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
+      <Panel>
         <Heading4 className="mt-0 mb-2">{t('defence')}</Heading4>
         <AdmissionBadge admission={work.admission} items={campaign.items} withMissing />
         <DefenceSummary defence={work.defence} className="my-2" />
-      </div>
+      </Panel>
 
       {card.notes && (
-        <div className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
+        <Panel>
           <NotesPanel
             campaignId={campaign.id}
             studentId={work.studentId}
             notes={card.notes}
             canWrite={access.canWriteNotes}
           />
-        </div>
+        </Panel>
       )}
 
-      <div className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
+      <Panel>
         <WorkHistory history={card.history} studentId={work.studentId} />
-      </div>
+      </Panel>
 
       <TopicDialog
         campaignId={campaign.id}

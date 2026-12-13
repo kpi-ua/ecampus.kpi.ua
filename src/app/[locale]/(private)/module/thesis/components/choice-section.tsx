@@ -5,11 +5,13 @@ import { useState } from 'react';
 
 import { applyToThesisSupervisor, cancelThesisApplication } from '@/actions/thesis.actions';
 import { CommentDialog } from '@/app/[locale]/(private)/module/thesislecturer/components/comment-dialog';
+import { Panel } from '@/app/[locale]/(private)/module/thesislecturer/components/panel';
 import { useThesisAction } from '@/app/[locale]/(private)/module/thesislecturer/hooks';
 import { Description, Heading4, Paragraph } from '@/components/typography';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { EMPTY_VALUE } from '@/lib/constants/common';
 import { formatDate } from '@/lib/utils';
 import { ThesisChoiceSupervisor, ThesisChoiceView } from '@/types/models/thesis';
 
@@ -28,7 +30,7 @@ export const ChoiceSection = ({ choice }: Props) => {
   const cancel = () => run(cancelThesisApplication, { success: t('cancelled') });
 
   return (
-    <div className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
+    <Panel>
       <Heading4 className="mt-0 mb-1">{t('title')}</Heading4>
       <Description className="mt-0 mb-4">
         {t(`state.${choice.state}`, {
@@ -85,7 +87,8 @@ export const ChoiceSection = ({ choice }: Props) => {
                 <TableRow key={supervisor.userAccountId}>
                   <TableCell>{supervisor.fullName}</TableCell>
                   <TableCell className="max-w-md whitespace-normal">
-                    {[supervisor.position, supervisor.degree, supervisor.title].filter(Boolean).join(', ') || '—'}
+                    {[supervisor.position, supervisor.degree, supervisor.title].filter(Boolean).join(', ') ||
+                      EMPTY_VALUE}
                   </TableCell>
                   <TableCell>{supervisor.free}</TableCell>
                   <TableCell className="text-right">
@@ -116,6 +119,6 @@ export const ChoiceSection = ({ choice }: Props) => {
         onSubmit={(message) => applyToThesisSupervisor(applyingTo!.userAccountId, message || null)}
         onClose={() => setApplyingTo(null)}
       />
-    </div>
+    </Panel>
   );
 };

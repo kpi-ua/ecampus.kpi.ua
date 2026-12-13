@@ -1,15 +1,15 @@
-import { ThesisMarkState, ThesisTopicState } from '@/types/models/thesis';
+import { ThesisMarkState, ThesisTopicState, ThesisWorkSummary } from '@/types/models/thesis';
 
 export const THESIS_LECTURER_PATH = '/module/thesislecturer';
-
-export const THESIS_LEVELS = ['Bachelor', 'Master'] as const;
 
 export const MAX_TOPIC_LENGTH = 1000;
 
 export const MAX_ORDER_NUMBER_LENGTH = 64;
 
 /** Topics that can go into the submission and an order. */
-export const READY_TOPIC_STATES = ['Agreed', 'Ordered'] as const;
+const READY_TOPIC_STATES: readonly ThesisTopicState[] = ['Agreed', 'Ordered'];
+
+export const isTopicReady = (work: ThesisWorkSummary) => READY_TOPIC_STATES.includes(work.topic.state);
 
 export const MAX_MARK_COMMENT_LENGTH = 2000;
 

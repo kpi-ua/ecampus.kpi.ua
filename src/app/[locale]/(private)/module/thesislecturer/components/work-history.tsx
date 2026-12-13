@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { Heading5, Paragraph } from '@/components/typography';
+import { EMPTY_VALUE } from '@/lib/constants/common';
 import { formatDate } from '@/lib/utils';
 import { ThesisEvent } from '@/types/models/thesis';
 
@@ -40,16 +41,18 @@ export const WorkHistory = ({ history, studentId }: Props) => {
       return '';
     }
     if (after.state === 'Assigned') {
-      const assigned = t('assigned', { name: after.supervisorName ?? '—' });
+      const assigned = t('assigned', { name: after.supervisorName ?? EMPTY_VALUE });
       return after.byDepartment ? `${assigned}, ${t('by-department')}` : assigned;
     }
     if (after.state === 'Pending') {
-      return t('pending', { name: after.supervisorName ?? '—' });
+      return t('pending', { name: after.supervisorName ?? EMPTY_VALUE });
     }
     if (before?.state === 'Pending') {
-      return t(event.createdBy === studentId ? 'cancelled' : 'declined', { name: before.supervisorName ?? '—' });
+      return t(event.createdBy === studentId ? 'cancelled' : 'declined', {
+        name: before.supervisorName ?? EMPTY_VALUE,
+      });
     }
-    return t('unassigned', { name: before?.supervisorName ?? '—' });
+    return t('unassigned', { name: before?.supervisorName ?? EMPTY_VALUE });
   };
 
   const lists = [

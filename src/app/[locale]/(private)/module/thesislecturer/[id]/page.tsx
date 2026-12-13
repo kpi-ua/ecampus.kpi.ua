@@ -13,7 +13,6 @@ import {
 import { SubLayout } from '@/app/[locale]/(private)/sub-layout';
 import { Description, Heading2 } from '@/components/typography';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Card } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabSheetTrigger } from '@/components/ui/tabs';
 import { Show } from '@/components/utils/show';
 import { formatDate } from '@/lib/utils';
@@ -25,11 +24,12 @@ import { CampaignActions } from '../components/campaign-actions';
 import { CampaignCounters } from '../components/campaign-counters';
 import { CampaignDates } from '../components/campaign-dates';
 import { CampaignItems } from '../components/campaign-items';
+import { Panel } from '../components/panel';
 import { SupervisorsPanel } from '../components/supervisors-panel';
 import { TopicsTable } from '../components/topics-table';
 import { WorksTable } from '../components/works-table';
 import { THESIS_LECTURER_PATH } from '../constants';
-import { academicYearLabel } from '../utils/academic-year';
+import { campaignParams } from '../utils/campaign-params';
 
 const INTL_NAMESPACE = 'private.thesislecturer';
 
@@ -78,11 +78,10 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
           <div className="max-w-2xl">
             <Heading2>{t('works.title')}</Heading2>
             <Description>
-              {t('works.subtitle', {
-                department: campaign.departmentName,
-                year: academicYearLabel(campaign.studyYear),
-                level: t(`level.${campaign.level}`),
-              })}
+              {t(
+                'works.subtitle',
+                campaignParams(campaign, (level) => t(`level.${level}`)),
+              )}
             </Description>
           </div>
           <Show when={isCoordinator}>
@@ -113,7 +112,7 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
             </Show>
             <TabSheetTrigger value="campaign">{t('items.tab')}</TabSheetTrigger>
           </TabsList>
-          <Card className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
+          <Panel>
             <TabsContent value="works" className="mt-0">
               <WorksTable
                 campaignId={id}
@@ -161,7 +160,7 @@ export default async function ThesisCampaignPage({ params }: PageProps) {
               <CampaignDates campaign={campaign} canManage={canManage} />
               <CampaignItems campaignId={id} items={campaign.items} canManage={canManage} />
             </TabsContent>
-          </Card>
+          </Panel>
         </Tabs>
       </div>
     </SubLayout>

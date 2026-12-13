@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { getThesisCard, getThesisDepartments, getThesisSupervisors } from '@/actions/thesis.actions';
 import { WorkCard } from '@/app/[locale]/(private)/module/thesislecturer/components/work-card';
 import { THESIS_LECTURER_PATH } from '@/app/[locale]/(private)/module/thesislecturer/constants';
-import { academicYearLabel } from '@/app/[locale]/(private)/module/thesislecturer/utils/academic-year';
+import { campaignParams } from '@/app/[locale]/(private)/module/thesislecturer/utils/campaign-params';
 import { SubLayout } from '@/app/[locale]/(private)/sub-layout';
 import { Description, Heading2 } from '@/components/typography';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -55,9 +55,7 @@ export default async function ThesisWorkCardPage({ params }: PageProps) {
           <Description>
             {t('card.subtitle', {
               group: work.groupName,
-              department: campaign.departmentName,
-              year: academicYearLabel(campaign.studyYear),
-              level: t(`level.${campaign.level}`),
+              ...campaignParams(campaign, (level) => t(`level.${level}`)),
             })}
           </Description>
         </div>

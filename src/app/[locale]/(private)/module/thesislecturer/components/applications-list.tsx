@@ -1,6 +1,5 @@
 'use client';
 
-import dayjs from 'dayjs';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -8,10 +7,12 @@ import { acceptThesisApplication, declineThesisApplication } from '@/actions/the
 import { Description, Heading5, Paragraph } from '@/components/typography';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { EMPTY_VALUE } from '@/lib/constants/common';
 import { formatDate } from '@/lib/utils';
 import { ThesisIncomingApplication } from '@/types/models/thesis';
 
 import { useThesisAction } from '../hooks';
+import { daysSince } from '../utils/days-since';
 import { CommentDialog } from './comment-dialog';
 
 interface Props {
@@ -54,12 +55,16 @@ export const ApplicationsList = ({ campaignId, applications, free }: Props) => {
                 <Description className="my-0 text-xs">{application.groupName}</Description>
               </TableCell>
               <TableCell className="max-w-md whitespace-normal">
-                {application.message ? <Paragraph className="my-0 text-sm">{application.message}</Paragraph> : '—'}
+                {application.message ? (
+                  <Paragraph className="my-0 text-sm">{application.message}</Paragraph>
+                ) : (
+                  EMPTY_VALUE
+                )}
               </TableCell>
               <TableCell>
                 {formatDate(application.appliedAt)}
                 <Description className="my-0 text-xs">
-                  {t('waiting', { days: dayjs().diff(dayjs(application.appliedAt), 'day') })}
+                  {t('waiting', { days: daysSince(application.appliedAt) })}
                 </Description>
               </TableCell>
               <TableCell className="text-right">

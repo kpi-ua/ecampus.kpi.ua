@@ -8,14 +8,13 @@ import { z } from 'zod';
 import { createThesisCampaign } from '@/actions/thesis.actions';
 import { Heading4, Paragraph } from '@/components/typography';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ThesisDepartment } from '@/types/models/thesis';
+import { THESIS_LEVELS, ThesisDepartment } from '@/types/models/thesis';
 
-import { THESIS_LEVELS } from '../constants';
 import { useThesisFormSubmit } from '../hooks';
 import { academicYearLabel, academicYearOptions } from '../utils/academic-year';
+import { Panel } from './panel';
 
 interface Props {
   departments: ThesisDepartment[];
@@ -54,7 +53,7 @@ export const CampaignForm = ({ departments }: Props) => {
   );
 
   return (
-    <Card className="mb-6 rounded-2xl bg-white p-4 shadow-sm sm:p-6">
+    <Panel className="mb-6">
       <Heading4 className="mt-0 mb-4">{t('title')}</Heading4>
       <Form {...form}>
         <form onSubmit={handleSubmit} className="grid items-end gap-4 md:grid-cols-[2fr_1fr_1fr_auto]">
@@ -140,6 +139,6 @@ export const CampaignForm = ({ departments }: Props) => {
           )}
         </form>
       </Form>
-    </Card>
+    </Panel>
   );
 };

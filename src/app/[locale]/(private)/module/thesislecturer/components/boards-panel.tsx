@@ -1,7 +1,8 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { counting, sort } from 'radash';
+import { useMemo, useState } from 'react';
 
 import { deleteThesisBoard, placeThesisDefence, removeThesisDefence } from '@/actions/thesis.actions';
 import { Description, Heading4, Paragraph } from '@/components/typography';
@@ -10,7 +11,7 @@ import { PaginationWithLinks } from '@/components/ui/pagination-with-links';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Show } from '@/components/utils/show';
 import { usePagination } from '@/hooks/use-pagination';
-import { PAGE_SIZE_DEFAULT } from '@/lib/constants/common';
+import { EMPTY_VALUE, PAGE_SIZE_DEFAULT } from '@/lib/constants/common';
 import { formatDate } from '@/lib/utils';
 import { ThesisBoard, ThesisCampaignItem, ThesisWorkSummary } from '@/types/models/thesis';
 
@@ -18,7 +19,9 @@ import { useThesisAction } from '../hooks';
 import { AdmissionBadge } from './admission-badge';
 import { BoardForm } from './board-form';
 import { DefenceDialog } from './defence-dialog';
-import { StudentLink } from './student-link';
+import { StudentCell, SupervisorCell, TopicCell } from './work-cells';
+
+const dayKey = (boardId: number, date: string) => `${boardId}:${date}`;
 
 interface Props {
   campaignId: number;
@@ -41,13 +44,26 @@ export const BoardsPanel = ({ campaignId, studyYear, boards, works, items, canMa
   );
   const [target, setTarget] = useState<ThesisWorkSummary | null>(null);
 
-  const waiting = works.filter((work) => !work.defence && work.inStudyPlan);
+  const waiting = useMemo(() => works.filter((work) => !work.defence && work.inStudyPlan), [works]);
   const { paginatedItems, page } = usePagination(PAGE_SIZE_DEFAULT, waiting);
-  const queue = day
-    ? works
-        .filter((work) => work.defence?.boardId === day.boardId && work.defence.date === day.date)
-        .sort((a, b) => a.defence!.position - b.defence!.position)
-    : [];
+  const queue = useMemo(
+    () =>
+      day
+        ? sort(
+            works.filter((work) => work.defence?.boardId === day.boardId && work.defence.date === day.date),
+            (work) => work.defence!.position,
+          )
+        : [],
+    [works, day],
+  );
+  const queued = useMemo(
+    () =>
+      counting(
+        works.filter((work) => work.defence),
+        (work) => dayKey(work.defence!.boardId, work.defence!.date),
+      ),
+    [works],
+  );
 
   /** One place up (-1) or down (1) in the day's queue. */
   const move = (work: ThesisWorkSummary, by: number) => {
@@ -57,8 +73,7 @@ export const BoardsPanel = ({ campaignId, studyYear, boards, works, items, canMa
     });
   };
 
-  const queuedOn = (boardId: number, date: string) =>
-    works.filter((work) => work.defence?.boardId === boardId && work.defence.date === date).length;
+  const queuedOn = (boardId: number, date: string) => queued[dayKey(boardId, date)] ?? 0;
 
   return (
     <div className="flex flex-col gap-8">
@@ -149,12 +164,9 @@ export const BoardsPanel = ({ campaignId, studyYear, boards, works, items, canMa
                 {queue.map((work, index) => (
                   <TableRow key={work.studentId}>
                     <TableCell>{work.defence!.position}</TableCell>
-                    <TableCell>
-                      <StudentLink campaignId={campaignId} work={work} />
-                      <Description className="my-0 text-xs">{work.groupName}</Description>
-                    </TableCell>
-                    <TableCell className="max-w-md whitespace-normal">{work.topic.uk ?? '—'}</TableCell>
-                    <TableCell>{work.supervisorName ?? '—'}</TableCell>
+                    <StudentCell campaignId={campaignId} work={work} />
+                    <TopicCell work={work} withState={false} />
+                    <SupervisorCell work={work} />
                     <Show when={canManage}>
                       <TableCell className="text-right whitespace-nowrap">
                         <Button
@@ -220,13 +232,14 @@ export const BoardsPanel = ({ campaignId, studyYear, boards, works, items, canMa
               <TableBody>
                 {paginatedItems.map((work) => (
                   <TableRow key={work.studentId}>
-                    <TableCell>
-                      <StudentLink campaignId={campaignId} work={work} />
-                      <Description className="my-0 text-xs">{work.groupName}</Description>
-                    </TableCell>
-                    <TableCell>{work.supervisorName ?? '—'}</TableCell>
+                    <StudentCell campaignId={campaignId} work={work} />
+                    <SupervisorCell work={work} />
                     <TableCell className="max-w-sm whitespace-normal">
-                      {work.admission ? <AdmissionBadge admission={work.admission} items={items} withMissing /> : '—'}
+                      {work.admission ? (
+                        <AdmissionBadge admission={work.admission} items={items} withMissing />
+                      ) : (
+                        EMPTY_VALUE
+                      )}
                     </TableCell>
                     <Show when={canManage}>
                       <TableCell className="text-right">

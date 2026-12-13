@@ -1,11 +1,11 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { alphabetical, unique } from 'radash';
 import { useMemo, useState } from 'react';
 
 import { unassignThesisSupervisor } from '@/actions/thesis.actions';
-import { Description, Paragraph } from '@/components/typography';
-import { Badge } from '@/components/ui/badge';
+import { Paragraph } from '@/components/typography';
 import { Button } from '@/components/ui/button';
 import { PaginationWithLinks } from '@/components/ui/pagination-with-links';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -13,18 +13,19 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Show } from '@/components/utils/show';
 import { usePagination } from '@/hooks/use-pagination';
 import { PAGE_SIZE_DEFAULT } from '@/lib/constants/common';
-import { ThesisSupervisor, ThesisTopicState, ThesisWorkSummary } from '@/types/models/thesis';
+import {
+  THESIS_ASSIGNMENT_STATES,
+  THESIS_TOPIC_STATES,
+  ThesisSupervisor,
+  ThesisWorkSummary,
+} from '@/types/models/thesis';
 
-import { TOPIC_BADGE } from '../constants';
-import { AdmissionBadge } from './admission-badge';
 import { AssignDialog } from './assign-dialog';
 import { CommentDialog } from './comment-dialog';
-import { DefenceSummary } from './defence-summary';
-import { StudentLink } from './student-link';
+import { DefenceCell, ProgressCell, StudentCell, SupervisorCell, TopicCell } from './work-cells';
 
 const ALL = 'all';
-const TOPIC_STATES: ThesisTopicState[] = ['None', 'Proposed', 'Returned', 'Agreed', 'Ordered'];
-const STATUSES = ['None', 'Pending', 'Assigned', 'NotInPlan'] as const;
+const STATUSES = [...THESIS_ASSIGNMENT_STATES, 'NotInPlan'] as const;
 const ADMISSION = ['admitted', 'not-admitted'] as const;
 
 interface Filters {
@@ -66,7 +67,7 @@ export const WorksTable = ({ campaignId, works, supervisors, itemCount, canManag
   const [assignTarget, setAssignTarget] = useState<ThesisWorkSummary | null>(null);
   const [unassignTarget, setUnassignTarget] = useState<ThesisWorkSummary | null>(null);
 
-  const groups = useMemo(() => [...new Set(works.map((work) => work.groupName))].sort(), [works]);
+  const groups = useMemo(() => alphabetical(unique(works.map((work) => work.groupName)), (group) => group), [works]);
   const withAdmission = works.some((work) => work.admission);
 
   if (works.length === 0) {
@@ -125,7 +126,7 @@ export const WorksTable = ({ campaignId, works, supervisors, itemCount, canManag
           </SelectTrigger>
           <SelectContent>
             <SelectItem value={ALL}>{t('filter.all-topics')}</SelectItem>
-            {TOPIC_STATES.map((state) => (
+            {THESIS_TOPIC_STATES.map((state) => (
               <SelectItem key={state} value={state}>
                 {tTopic(state)}
               </SelectItem>
@@ -174,35 +175,11 @@ export const WorksTable = ({ campaignId, works, supervisors, itemCount, canManag
             {paginatedItems.map((work, index) => (
               <TableRow key={work.studentId}>
                 <TableCell>{offset + index + 1}</TableCell>
-                <TableCell>
-                  <StudentLink campaignId={campaignId} work={work} />
-                  <Description className="my-0 text-xs">{work.groupName}</Description>
-                  <Show when={!work.inStudyPlan}>
-                    <Badge variant="orange" className="mt-1">
-                      {t('not-in-plan')}
-                    </Badge>
-                  </Show>
-                </TableCell>
-                <TableCell>
-                  {work.assignmentState === 'None' ? '—' : work.supervisorName}
-                  <Badge
-                    variant={work.assignmentState === 'Assigned' ? 'success' : 'neutral'}
-                    className="mt-1 block w-fit"
-                  >
-                    {t(`assignment.${work.assignmentState}`)}
-                  </Badge>
-                </TableCell>
-                <TableCell className="max-w-md whitespace-normal">
-                  {work.topic.uk ?? '—'}
-                  <Badge variant={TOPIC_BADGE[work.topic.state]} className="mt-1 block w-fit">
-                    {tTopic(work.topic.state)}
-                  </Badge>
-                </TableCell>
-                <TableCell>{t('items-done', { done: work.itemsDone, total: itemCount })}</TableCell>
-                <TableCell>
-                  <AdmissionBadge admission={work.admission} />
-                  <DefenceSummary defence={work.defence} className="my-1 text-xs text-neutral-600" />
-                </TableCell>
+                <StudentCell campaignId={campaignId} work={work} withPlanState />
+                <SupervisorCell work={work} withState />
+                <TopicCell work={work} />
+                <ProgressCell work={work} itemCount={itemCount} />
+                <DefenceCell work={work} />
                 <Show when={canManage}>
                   <TableCell className="text-right whitespace-nowrap">
                     <Show when={work.inStudyPlan}>

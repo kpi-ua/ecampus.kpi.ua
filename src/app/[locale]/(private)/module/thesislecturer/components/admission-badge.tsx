@@ -1,10 +1,12 @@
 'use client';
 
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 
 import { Paragraph } from '@/components/typography';
 import { Badge } from '@/components/ui/badge';
 import { ThesisAdmission, ThesisCampaignItem } from '@/types/models/thesis';
+
+import { useItemName } from '../hooks';
 
 interface Props {
   admission: ThesisAdmission | null;
@@ -17,7 +19,7 @@ interface Props {
 /** «Допущено до захисту»; nothing when the department marked no item as required. */
 export const AdmissionBadge = ({ admission, items = [], withMissing = false }: Props) => {
   const t = useTranslations('private.thesislecturer.defence');
-  const locale = useLocale();
+  const itemName = useItemName();
 
   if (!admission) {
     return null;
@@ -26,7 +28,7 @@ export const AdmissionBadge = ({ admission, items = [], withMissing = false }: P
   const missing = admission.missing
     .map((key) => items.find((item) => item.key === key))
     .filter((item) => !!item)
-    .map((item) => (locale === 'en' ? item.nameEn : item.name));
+    .map(itemName);
 
   return (
     <>

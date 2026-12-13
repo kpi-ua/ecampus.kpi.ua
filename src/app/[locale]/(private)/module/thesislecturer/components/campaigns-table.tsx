@@ -14,6 +14,7 @@ import { ThesisCampaign } from '@/types/models/thesis';
 import { THESIS_LECTURER_PATH } from '../constants';
 import { useThesisAction } from '../hooks';
 import { academicYearLabel } from '../utils/academic-year';
+import { campaignParams } from '../utils/campaign-params';
 import { ConfirmDialog } from './confirm-dialog';
 
 interface Props {
@@ -82,10 +83,10 @@ export const CampaignsTable = ({ campaigns, managedDepartmentIds }: Props) => {
         open={!!deleteTarget}
         title={
           deleteTarget &&
-          t('table.delete-title', {
-            year: academicYearLabel(deleteTarget.studyYear),
-            level: t(`level.${deleteTarget.level}`),
-          })
+          t(
+            'table.delete-title',
+            campaignParams(deleteTarget, (level) => t(`level.${level}`)),
+          )
         }
         description={t('table.delete-description')}
         confirm={t('table.confirm-delete')}

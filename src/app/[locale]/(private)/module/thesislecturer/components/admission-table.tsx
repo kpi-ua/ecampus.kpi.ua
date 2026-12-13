@@ -1,7 +1,8 @@
 'use client';
 
-import { useLocale, useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { toggle } from 'radash';
+import { useMemo, useState } from 'react';
 
 import { setThesisMark } from '@/actions/thesis.actions';
 import { Description, Paragraph } from '@/components/typography';
@@ -13,24 +14,24 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Show } from '@/components/utils/show';
 import { usePagination } from '@/hooks/use-pagination';
-import { PAGE_SIZE_DEFAULT } from '@/lib/constants/common';
+import { EMPTY_VALUE, PAGE_SIZE_DEFAULT } from '@/lib/constants/common';
 import {
   ThesisCampaignItem,
   ThesisCardItem,
-  ThesisMark,
   ThesisMarkState,
   ThesisStudentMark,
   ThesisWorkSummary,
 } from '@/types/models/thesis';
 
 import { MARK_BADGE } from '../constants';
-import { useThesisAction } from '../hooks';
+import { useItemName, useThesisAction } from '../hooks';
 import { markOptions } from '../utils/mark-options';
+import { findMark, indexMarks } from '../utils/marks';
 import { AdmissionBadge } from './admission-badge';
 import { MarkMenu } from './mark-menu';
-import { StudentLink } from './student-link';
+import { StudentCell } from './work-cells';
 
-const BULK_STATES: ThesisMarkState[] = ['Done', 'NotDone', 'NotNeeded'];
+const BULK_STATES = ['Done', 'NotDone', 'NotNeeded'] as const satisfies readonly ThesisMarkState[];
 
 interface Props {
   campaignId: number;
@@ -45,27 +46,20 @@ interface Props {
 export const AdmissionTable = ({ campaignId, items, works, marks, canManage }: Props) => {
   const t = useTranslations('private.thesislecturer.admission');
   const tMark = useTranslations('private.thesislecturer.mark');
-  const locale = useLocale();
+  const itemName = useItemName();
   const { run, pending: applying } = useThesisAction();
   const { paginatedItems, page } = usePagination(PAGE_SIZE_DEFAULT, works);
-  const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [selected, setSelected] = useState<number[]>([]);
   const [bulkItem, setBulkItem] = useState('');
   const [bulkState, setBulkState] = useState<ThesisMarkState | ''>('');
 
-  const admission = items.filter((item) => item.section === 'Admission');
-  const itemName = (item: ThesisCampaignItem) => (locale === 'en' ? item.nameEn : item.name);
-
-  const byStudent = new Map<number, Map<string, ThesisMark>>();
-  for (const { studentId, mark } of marks) {
-    const own = byStudent.get(studentId) ?? new Map<string, ThesisMark>();
-    own.set(mark.itemKey, mark);
-    byStudent.set(studentId, own);
-  }
+  const admission = useMemo(() => items.filter((item) => item.section === 'Admission'), [items]);
+  const markIndex = useMemo(() => indexMarks(marks), [marks]);
 
   // The coordinator marks their own items; a supervisor's item only gets «not needed» from them.
   const cardItem = (work: ThesisWorkSummary, item: ThesisCampaignItem): ThesisCardItem => ({
     item,
-    mark: byStudent.get(work.studentId)?.get(item.key) ?? null,
+    mark: findMark(markIndex, work.studentId, item.key),
     canMark: canManage && item.markedBy === 'Coordinator',
   });
 
@@ -75,24 +69,13 @@ export const AdmissionTable = ({ campaignId, items, works, marks, canManage }: P
 
   const offset = (page - 1) * PAGE_SIZE_DEFAULT;
 
-  const toggle = (studentId: number, checked: boolean) =>
-    setSelected((current) => {
-      const next = new Set(current);
-      if (checked) {
-        next.add(studentId);
-      } else {
-        next.delete(studentId);
-      }
-      return next;
-    });
-
   const applyBulk = async () => {
     const item = admission.find((candidate) => candidate.key === bulkItem);
     if (!item || !bulkState) {
       return;
     }
     const targets = works.filter(
-      (work) => selected.has(work.studentId) && markOptions(cardItem(work, item), canManage).includes(bulkState),
+      (work) => selected.includes(work.studentId) && markOptions(cardItem(work, item), canManage).includes(bulkState),
     );
     let done = 0;
     let stoppedAt = '';
@@ -109,12 +92,12 @@ export const AdmissionTable = ({ campaignId, items, works, marks, canManage }: P
         return { ok: true };
       },
       {
-        success: () => t('applied', { count: done, skipped: selected.size - done }),
+        success: () => t('applied', { count: done, skipped: selected.length - done }),
         failureTitle: () => t('stopped', { count: done, student: stoppedAt }),
       },
     );
     if (applied) {
-      setSelected(new Set());
+      setSelected([]);
     }
   };
 
@@ -149,10 +132,10 @@ export const AdmissionTable = ({ campaignId, items, works, marks, canManage }: P
           <Button
             size="small"
             loading={applying}
-            disabled={!bulkItem || !bulkState || selected.size === 0}
+            disabled={!bulkItem || !bulkState || selected.length === 0}
             onClick={applyBulk}
           >
-            {t('apply', { count: selected.size })}
+            {t('apply', { count: selected.length })}
           </Button>
         </div>
       </Show>
@@ -162,9 +145,9 @@ export const AdmissionTable = ({ campaignId, items, works, marks, canManage }: P
             <Show when={canManage}>
               <TableHead className="w-10">
                 <Checkbox
-                  checked={works.length > 0 && selected.size === works.length}
+                  checked={works.length > 0 && selected.length === works.length}
                   onCheckedChange={(checked) =>
-                    setSelected(checked === true ? new Set(works.map((work) => work.studentId)) : new Set())
+                    setSelected(checked === true ? works.map((work) => work.studentId) : [])
                   }
                   aria-label={t('select-all')}
                 />
@@ -187,17 +170,14 @@ export const AdmissionTable = ({ campaignId, items, works, marks, canManage }: P
               <Show when={canManage}>
                 <TableCell>
                   <Checkbox
-                    checked={selected.has(work.studentId)}
-                    onCheckedChange={(checked) => toggle(work.studentId, checked === true)}
+                    checked={selected.includes(work.studentId)}
+                    onCheckedChange={() => setSelected((current) => toggle(current, work.studentId))}
                     aria-label={work.fullName}
                   />
                 </TableCell>
               </Show>
               <TableCell>{offset + index + 1}</TableCell>
-              <TableCell>
-                <StudentLink campaignId={campaignId} work={work} />
-                <Description className="my-0 text-xs">{work.groupName}</Description>
-              </TableCell>
+              <StudentCell campaignId={campaignId} work={work} />
               {admission.map((item) => {
                 const cell = cardItem(work, item);
                 const state = cell.mark?.state ?? 'NotDone';
@@ -222,7 +202,7 @@ export const AdmissionTable = ({ campaignId, items, works, marks, canManage }: P
                   </TableCell>
                 );
               })}
-              <TableCell>{work.admission ? <AdmissionBadge admission={work.admission} /> : '—'}</TableCell>
+              <TableCell>{work.admission ? <AdmissionBadge admission={work.admission} /> : EMPTY_VALUE}</TableCell>
             </TableRow>
           ))}
         </TableBody>

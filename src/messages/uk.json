@@ -1802,10 +1802,6 @@
         "confirm-delete": "Видалити",
         "actions": "Дії"
       },
-      "students": {
-        "name": "ПІБ",
-        "group": "Група"
-      },
       "works": {
         "title": "Список робіт",
         "subtitle": "{department}, {year}, {level}",
@@ -2044,13 +2040,7 @@
       "supervision": {
         "title": "Мої дипломники",
         "subtitle": "{department}, {year}, {level}. План: {quota}, закріплено: {assigned}, вільно: {free}",
-        "empty": "За вами ще не закріплено студентів.",
-        "student": "Студент",
-        "group": "Група",
-        "topic": "Тема",
-        "items": "Пункти",
-        "items-done": "{done} з {total}",
-        "defence": "Допуск і захист"
+        "empty": "За вами ще не закріплено студентів."
       },
       "admission": {
         "tab": "Допуск",

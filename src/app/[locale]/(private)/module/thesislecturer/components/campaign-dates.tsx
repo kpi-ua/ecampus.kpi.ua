@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Show } from '@/components/utils/show';
+import { EMPTY_VALUE } from '@/lib/constants/common';
 import { formatDate } from '@/lib/utils';
 import { ThesisCampaign, ThesisCampaignDates } from '@/types/models/thesis';
 
@@ -82,7 +83,7 @@ export const CampaignDates = ({ campaign, canManage }: Props) => {
                 onChange={(e) => setDates((current) => ({ ...current, [field]: e.target.value || null }))}
               />
             ) : (
-              <Paragraph className="my-0">{formatDate(dates[field]) || '—'}</Paragraph>
+              <Paragraph className="my-0">{formatDate(dates[field]) || EMPTY_VALUE}</Paragraph>
             )}
           </div>
         ))}
