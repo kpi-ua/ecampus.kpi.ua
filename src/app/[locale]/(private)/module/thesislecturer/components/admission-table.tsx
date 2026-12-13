@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { toggle } from 'radash';
 import { useMemo, useState } from 'react';
 
-import { setThesisMark } from '@/actions/thesis.actions';
+import { setThesisMarks } from '@/actions/thesis.actions';
 import { Description, Paragraph } from '@/components/typography';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -33,6 +33,7 @@ import { MarkMenu } from './mark-menu';
 import { StudentCell } from './work-cells';
 
 const BULK_STATES = ['Done', 'NotDone', 'NotNeeded'] as const satisfies readonly ThesisMarkState[];
+type BulkState = (typeof BULK_STATES)[number];
 
 interface Props {
   campaignId: number;
@@ -52,7 +53,7 @@ export const AdmissionTable = ({ campaignId, items, works, marks, canManage }: P
   const { paginatedItems, page } = usePagination(PAGE_SIZE_DEFAULT, works, PAGE_PARAMS.admission);
   const [selected, setSelected] = useState<number[]>([]);
   const [bulkItem, setBulkItem] = useState('');
-  const [bulkState, setBulkState] = useState<ThesisMarkState | ''>('');
+  const [bulkState, setBulkState] = useState<BulkState | ''>('');
 
   const admission = useMemo(() => items.filter((item) => item.section === 'Admission'), [items]);
   const markIndex = useMemo(() => indexMarks(marks), [marks]);
@@ -71,32 +72,12 @@ export const AdmissionTable = ({ campaignId, items, works, marks, canManage }: P
   const offset = (page - 1) * PAGE_SIZE_DEFAULT;
 
   const applyBulk = async () => {
-    const item = admission.find((candidate) => candidate.key === bulkItem);
-    if (!item || !bulkState) {
+    if (!bulkItem || !bulkState) {
       return;
     }
-    const targets = works.filter(
-      (work) => selected.includes(work.studentId) && markOptions(cardItem(work, item), canManage).includes(bulkState),
-    );
-    let done = 0;
-    let stoppedAt = '';
-    const applied = await run(
-      async () => {
-        for (const work of targets) {
-          const result = await setThesisMark(campaignId, work.studentId, item.key, bulkState, null);
-          if (!result.ok) {
-            stoppedAt = work.fullName;
-            return result;
-          }
-          done += 1;
-        }
-        return { ok: true };
-      },
-      {
-        success: () => t('applied', { count: done, skipped: selected.length - done }),
-        failureTitle: () => t('stopped', { count: done, student: stoppedAt }),
-      },
-    );
+    const applied = await run(() => setThesisMarks(campaignId, bulkItem, bulkState, selected), {
+      success: ({ marked, skipped }) => t('applied', { count: marked, skipped }),
+    });
     if (applied) {
       setSelected([]);
     }
@@ -118,7 +99,7 @@ export const AdmissionTable = ({ campaignId, items, works, marks, canManage }: P
               ))}
             </SelectContent>
           </Select>
-          <Select value={bulkState} onValueChange={(value) => setBulkState(value as ThesisMarkState)}>
+          <Select value={bulkState} onValueChange={(value) => setBulkState(value as BulkState)}>
             <SelectTrigger variant="small" className="w-56">
               <SelectValue placeholder={t('state')} />
             </SelectTrigger>
