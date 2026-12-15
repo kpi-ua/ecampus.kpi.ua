@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server';
+import { notFound } from 'next/navigation';
 import { type SearchParams } from 'nuqs/server';
 
 import { getDeanEmployees, getDeanPersonnel } from '@/actions/dean.actions';
@@ -23,7 +24,12 @@ export async function generateMetadata({ params }: LocaleProps) {
 
 export default async function Page({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { departmentId } = await loadDepartmentSearchParams(searchParams);
-  const { departments, selected } = await getDeanDepartmentSelection(departmentId);
+  const selection = await getDeanDepartmentSelection(departmentId);
+  if (!selection) {
+    notFound();
+  }
+
+  const { departments, selected } = selection;
 
   const [employees, personnel, t] = await Promise.all([
     departments.length > 0 ? getDeanEmployees(selected?.id) : [],

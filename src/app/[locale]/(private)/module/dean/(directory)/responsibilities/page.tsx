@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server';
+import { notFound } from 'next/navigation';
 import { type SearchParams } from 'nuqs/server';
 
 import { getDeanResponsibilities } from '@/actions/dean.actions';
@@ -27,7 +28,13 @@ export async function generateMetadata({ params }: LocaleProps) {
 
 export default async function Page({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { departmentId, unassigned } = await loadResponsibilitySearchParams(searchParams);
-  const { departments, selected } = await getDeanDepartmentSelection(departmentId);
+  const selection = await getDeanDepartmentSelection(departmentId);
+  if (!selection) {
+    notFound();
+  }
+
+  const { departments, selected } = selection;
+
   const assignments = await getDeanResponsibilities(selected?.id);
   const responsibilities = unassigned ? assignments.filter((row) => !row.responsiblePerson) : assignments;
 

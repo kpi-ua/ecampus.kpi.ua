@@ -1,4 +1,5 @@
 import { getLocale, getTranslations } from 'next-intl/server';
+import { notFound } from 'next/navigation';
 import { type SearchParams } from 'nuqs/server';
 
 import { getDeanLecturerSurveys } from '@/actions/dean.actions';
@@ -28,7 +29,13 @@ export async function generateMetadata({ params }: LocaleProps) {
 
 export default async function Page({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const params = await loadSurveySearchParams(searchParams);
-  const { departments, selected } = await getDeanDepartmentSelection(params.departmentId);
+  const selection = await getDeanDepartmentSelection(params.departmentId);
+  if (!selection) {
+    notFound();
+  }
+
+  const { departments, selected } = selection;
+
   const surveyPage = departments.length
     ? await getDeanLecturerSurveys({
         departmentId: selected?.id,
