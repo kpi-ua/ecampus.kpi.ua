@@ -59,20 +59,18 @@ export const CuratorAdministrationView = ({ initialGroups, initialLecturers, dep
   );
   const groups = data?.groups ?? [];
 
+  const filterLabels = {
+    course: (value: string) => value,
+    educationLevel: (value: string) => tEducationLevel(value),
+    studyForm: (value: string) => t(`filters.options.studyForm.${value}`),
+  };
+
   const getFilterOptions = (key: GroupFilterKey) => {
     const values = groups.map((group) => group[key]);
     const definedValues = values.filter((value) => value != null);
     const uniqueValues = unique(definedValues.map(String));
 
-    return uniqueValues.map((value) => ({
-      value,
-      label:
-        key === 'educationLevel'
-          ? tEducationLevel(value)
-          : key === 'studyForm'
-            ? t(`filters.options.studyForm.${value}`)
-            : value,
-    }));
+    return uniqueValues.map((value) => ({ value, label: filterLabels[key](value) }));
   };
 
   const filteredGroups = useMemo(
