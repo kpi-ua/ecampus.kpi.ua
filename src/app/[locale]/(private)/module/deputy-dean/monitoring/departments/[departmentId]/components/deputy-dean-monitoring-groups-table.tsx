@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 
-import { DeputyDeanTableCard } from '@/app/[locale]/(private)/module/deputy-dean/components/deputy-dean-table-card';
+import { DeputyDeanCount } from '@/app/[locale]/(private)/module/deputy-dean/components/deputy-dean-count';
 import { DeputyDeanView } from '@/app/[locale]/(private)/module/deputy-dean/constants';
 import { DeputyDeanMonitoringGroup } from '@/app/[locale]/(private)/module/deputy-dean/types';
 import { getDeputyDeanReportPath } from '@/app/[locale]/(private)/module/deputy-dean/utils/report-path';
@@ -17,40 +17,45 @@ export const DeputyDeanMonitoringGroupsTable = async ({ groups, departmentId }: 
   const t = await getTranslations('private.deputy-dean');
 
   return (
-    <Show when={groups.length > 0} fallback={<Paragraph>{t('empty')}</Paragraph>}>
-      <DeputyDeanTableCard>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t('columns.course')}</TableHead>
-              <TableHead>{t('columns.group')}</TableHead>
-              <TableHead>{t('columns.disciplineCount')}</TableHead>
-              <TableHead>{t('columns.sheetCount')}</TableHead>
+    <Show
+      when={groups.length > 0}
+      fallback={<Paragraph className="my-0 py-12 text-center text-sm text-muted-foreground">{t('empty')}</Paragraph>}
+    >
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>{t('columns.course')}</TableHead>
+            <TableHead>{t('columns.group')}</TableHead>
+            <TableHead>{t('columns.disciplineCount')}</TableHead>
+            <TableHead>{t('columns.sheetCount')}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {groups.map((row, index) => (
+            <TableRow key={index}>
+              <TableCell className="whitespace-pre-wrap">{row.course}</TableCell>
+              <TableCell className="whitespace-pre-wrap">
+                <Link
+                  className="text-basic-blue underline"
+                  href={getDeputyDeanReportPath({
+                    view: DeputyDeanView.GroupLoad,
+                    departmentId,
+                    groupId: row.group.id,
+                  })}
+                >
+                  {row.group.name}
+                </Link>
+              </TableCell>
+              <TableCell className="whitespace-pre-wrap">
+                <DeputyDeanCount value={row.disciplineCount} />
+              </TableCell>
+              <TableCell className="whitespace-pre-wrap">
+                <DeputyDeanCount value={row.sheetCount} />
+              </TableCell>
             </TableRow>
-          </TableHeader>
-          <TableBody>
-            {groups.map((row, index) => (
-              <TableRow key={index}>
-                <TableCell className="whitespace-pre-wrap">{row.course}</TableCell>
-                <TableCell className="whitespace-pre-wrap">
-                  <Link
-                    className="underline"
-                    href={getDeputyDeanReportPath({
-                      view: DeputyDeanView.GroupLoad,
-                      departmentId,
-                      groupId: row.groupId,
-                    })}
-                  >
-                    {row.group}
-                  </Link>
-                </TableCell>
-                <TableCell className="whitespace-pre-wrap">{row.disciplineCount}</TableCell>
-                <TableCell className="whitespace-pre-wrap">{row.sheetCount}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </DeputyDeanTableCard>
+          ))}
+        </TableBody>
+      </Table>
     </Show>
   );
 };

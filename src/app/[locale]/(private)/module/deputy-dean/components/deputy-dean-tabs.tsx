@@ -1,6 +1,9 @@
-import { getTranslations } from 'next-intl/server';
+'use client';
+
+import { useTranslations } from 'next-intl';
 import { ReactNode } from 'react';
 
+import { DeputyDeanTableCard } from '@/app/[locale]/(private)/module/deputy-dean/components/deputy-dean-table-card';
 import { DeputyDeanView } from '@/app/[locale]/(private)/module/deputy-dean/constants';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Link } from '@/i18n/routing';
@@ -13,12 +16,12 @@ interface Props {
   children: ReactNode;
 }
 
-export const DeputyDeanTabs = async ({ section, children }: Props) => {
-  const t = await getTranslations('private.deputy-dean');
+export const DeputyDeanTabs = ({ section, children }: Props) => {
+  const t = useTranslations('private.deputy-dean');
 
   return (
     <Tabs value={section} activationMode="manual">
-      <TabsList aria-label={t('title')}>
+      <TabsList className="bg-white" aria-label={t('title')}>
         <TabsTrigger value="groups" asChild>
           <Link href={getDeputyDeanReportPath({ view: DeputyDeanView.Groups })}>{t('sections.groups')}</Link>
         </TabsTrigger>
@@ -28,8 +31,8 @@ export const DeputyDeanTabs = async ({ section, children }: Props) => {
           </Link>
         </TabsTrigger>
       </TabsList>
-      <TabsContent value={section} className="mt-8">
-        <div className="flex flex-col gap-8">{children}</div>
+      <TabsContent value={section} className="mt-5 min-w-0">
+        <DeputyDeanTableCard>{children}</DeputyDeanTableCard>
       </TabsContent>
     </Tabs>
   );

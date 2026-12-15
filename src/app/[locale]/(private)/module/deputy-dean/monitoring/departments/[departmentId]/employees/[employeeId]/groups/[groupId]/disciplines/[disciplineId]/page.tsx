@@ -1,11 +1,12 @@
 import { getTranslations } from 'next-intl/server';
 
 import { getDeputyDeanSheets } from '@/actions/deputy-dean.actions';
+import { DeputyDeanReportHeader } from '@/app/[locale]/(private)/module/deputy-dean/components/deputy-dean-report-header';
 import { DeputyDeanTabs } from '@/app/[locale]/(private)/module/deputy-dean/components/deputy-dean-tabs';
 import { DeputyDeanView } from '@/app/[locale]/(private)/module/deputy-dean/constants';
 import { getDeputyDeanReportPath } from '@/app/[locale]/(private)/module/deputy-dean/utils/report-path';
 import { SubLayout } from '@/app/[locale]/(private)/sub-layout';
-import { Heading2, Heading3 } from '@/components/typography';
+import { Heading2 } from '@/components/typography';
 
 import { DeputyDeanEmployeeSheetsTable } from './components/deputy-dean-employee-sheets-table';
 const INTL_NAMESPACE = 'private.deputy-dean';
@@ -25,7 +26,7 @@ export default async function MonitoringPage({ params }: Props) {
   const groupId = Number(route.groupId);
   const disciplineId = Number(route.disciplineId);
   const t = await getTranslations(INTL_NAMESPACE);
-  const items = await getDeputyDeanSheets(groupId, disciplineId);
+  const items = await getDeputyDeanSheets(groupId, disciplineId, employeeId);
   return (
     <SubLayout
       pageTitle={t('navigation.lecturerSheets')}
@@ -37,10 +38,15 @@ export default async function MonitoringPage({ params }: Props) {
         ],
       ]}
     >
-      <div className="col-span-full flex w-full min-w-0 flex-col gap-6 pb-8">
+      <div className="col-span-full flex w-full min-w-0 flex-col gap-4 pb-8">
         <Heading2>{t('title')}</Heading2>
         <DeputyDeanTabs section="monitoring">
-          <Heading3>{t('navigation.lecturerSheets')}</Heading3>
+          <DeputyDeanReportHeader
+            parent={{ view: DeputyDeanView.EmployeeLoad, departmentId, employeeId }}
+            title={[t('navigation.lecturerSheets'), items[0]?.discipline.name, items[0]?.group.name]
+              .filter(Boolean)
+              .join(' · ')}
+          />
           <DeputyDeanEmployeeSheetsTable sheets={items} departmentId={departmentId} employeeId={employeeId} />
         </DeputyDeanTabs>
       </div>

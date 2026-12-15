@@ -1,18 +1,17 @@
 import { getTranslations } from 'next-intl/server';
 
-import { getDeputyDeanDepartmentSummary } from '@/actions/deputy-dean.actions';
-import { DeputyDeanTableCard } from '@/app/[locale]/(private)/module/deputy-dean/components/deputy-dean-table-card';
+import { getDeputyDeanDepartments, getDeputyDeanDepartmentSummary } from '@/actions/deputy-dean.actions';
+import { DeputyDeanCount } from '@/app/[locale]/(private)/module/deputy-dean/components/deputy-dean-count';
+import { DeputyDeanDepartmentFilter } from '@/app/[locale]/(private)/module/deputy-dean/components/deputy-dean-department-filter';
+import { DeputyDeanMonitoringTabs } from '@/app/[locale]/(private)/module/deputy-dean/components/deputy-dean-monitoring-tabs';
 import { DeputyDeanTabs } from '@/app/[locale]/(private)/module/deputy-dean/components/deputy-dean-tabs';
 import { DeputyDeanView } from '@/app/[locale]/(private)/module/deputy-dean/constants';
-import {
-  DeputyDeanCourseIndicators,
-  DeputyDeanDepartmentSummary,
-} from '@/app/[locale]/(private)/module/deputy-dean/types';
+import { DeputyDeanCourseIndicators } from '@/app/[locale]/(private)/module/deputy-dean/types';
 import { getDeputyDeanReportPath } from '@/app/[locale]/(private)/module/deputy-dean/utils/report-path';
 import { SubLayout } from '@/app/[locale]/(private)/sub-layout';
-import { Heading2, Heading3, Heading4, Paragraph } from '@/components/typography';
+import { Heading2, Heading3, Paragraph } from '@/components/typography';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Show } from '@/components/utils/show';
+
 const INTL_NAMESPACE = 'private.deputy-dean';
 export const dynamic = 'force-dynamic';
 
@@ -37,58 +36,60 @@ export default async function MonitoringPage({ params }: Props) {
   const route = await params;
   const departmentId = Number(route.departmentId);
   const t = await getTranslations(INTL_NAMESPACE);
-  const report = await getDeputyDeanDepartmentSummary(departmentId);
-  const departments = report.departments.filter((department) => department.departmentId === departmentId);
+  const [report, options] = await Promise.all([
+    getDeputyDeanDepartmentSummary(departmentId),
+    getDeputyDeanDepartments(),
+  ]);
+  const department = report.departments.find((item) => item.department.id === departmentId);
 
-  const renderIndicators = (
-    indicators: DeputyDeanCourseIndicators[],
-    title: string,
-    department: DeputyDeanDepartmentSummary['departments'][number],
-  ) => (
-    <div className="space-y-4">
-      <Heading4>{title}</Heading4>
-      <DeputyDeanTableCard>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead rowSpan={2}>{t('columns.faculty')}</TableHead>
-              <TableHead rowSpan={2}>{t('columns.department')}</TableHead>
-              <TableHead rowSpan={2}>{t('summary.indicator')}</TableHead>
-              {courses.map((level) => (
-                <TableHead key={level.educationLevel} colSpan={level.count}>
-                  {t(`summary.${level.educationLevel}`)}
+  const renderIndicators = (indicators: DeputyDeanCourseIndicators[], title: string) => (
+    <section className="flex min-w-0 flex-col gap-3">
+      <Heading3 className="text-base leading-6 lg:text-base lg:leading-6">{title}</Heading3>
+
+      <Table className="min-w-[880px] table-fixed [&_td]:h-14 [&_td]:py-2 [&_th]:h-10">
+        <TableHeader>
+          <TableRow>
+            <TableHead rowSpan={2} className="w-[32%]">
+              {t('summary.indicator')}
+            </TableHead>
+            {courses.map((level) => (
+              <TableHead key={level.educationLevel} colSpan={level.count} className="[&>span]:justify-center">
+                {t(`summary.${level.educationLevel}`)}
+              </TableHead>
+            ))}
+          </TableRow>
+          <TableRow>
+            {courses.flatMap((level) =>
+              Array.from({ length: level.count }, (_, index) => (
+                <TableHead key={`${level.educationLevel}-${index}`} className="[&>span]:justify-center">
+                  {index + 1}
                 </TableHead>
-              ))}
-            </TableRow>
-            <TableRow>
+              )),
+            )}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {metrics.map((metric) => (
+            <TableRow key={metric}>
+              <TableCell>{t(`summary.${metric}`)}</TableCell>
               {courses.flatMap((level) =>
                 Array.from({ length: level.count }, (_, index) => (
-                  <TableHead key={`${level.educationLevel}-${index}`}>{index + 1}</TableHead>
+                  <TableCell key={`${level.educationLevel}-${index}`} className="text-center tabular-nums">
+                    <DeputyDeanCount
+                      value={
+                        indicators.find(
+                          (item) => item.educationLevel === level.educationLevel && item.course === index + 1,
+                        )?.[metric] ?? 0
+                      }
+                    />
+                  </TableCell>
                 )),
               )}
             </TableRow>
-          </TableHeader>
-          <TableBody>
-            {metrics.map((metric) => (
-              <TableRow key={metric}>
-                <TableCell>{department.faculty}</TableCell>
-                <TableCell>{department.department}</TableCell>
-                <TableCell>{t(`summary.${metric}`)}</TableCell>
-                {courses.flatMap((level) =>
-                  Array.from({ length: level.count }, (_, index) => (
-                    <TableCell key={`${level.educationLevel}-${index}`} className="text-start tabular-nums">
-                      {indicators.find(
-                        (item) => item.educationLevel === level.educationLevel && item.course === index + 1,
-                      )?.[metric] ?? 0}
-                    </TableCell>
-                  )),
-                )}
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </DeputyDeanTableCard>
-    </div>
+          ))}
+        </TableBody>
+      </Table>
+    </section>
   );
 
   return (
@@ -96,26 +97,19 @@ export default async function MonitoringPage({ params }: Props) {
       pageTitle={t('views.summary')}
       breadcrumbs={[[getDeputyDeanReportPath({ view: DeputyDeanView.Groups }), t('title')]]}
     >
-      <div className="col-span-full flex w-full min-w-0 flex-col gap-6 pb-8">
+      <div className="col-span-full flex w-full min-w-0 flex-col gap-4 pb-8">
         <Heading2>{t('title')}</Heading2>
         <DeputyDeanTabs section="monitoring">
-          <Heading3>{t('views.summary')}</Heading3>
-          <Show
-            when={departments.length > 0}
-            fallback={<Paragraph className="py-12 text-center text-sm text-muted-foreground">{t('empty')}</Paragraph>}
-          >
-            <div className="space-y-10">
-              {departments.map((department) => (
-                <section key={department.departmentId} className="space-y-8">
-                  <Heading3>
-                    {department.faculty} — {department.department}
-                  </Heading3>
-                  {renderIndicators(department.curriculum, t('summary.curriculum'), department)}
-                  {renderIndicators(department.outwardTeaching, t('summary.outwardTeaching'), department)}
-                </section>
-              ))}
-            </div>
-          </Show>
+          <DeputyDeanMonitoringTabs view={DeputyDeanView.Summary} />
+          <DeputyDeanDepartmentFilter departments={options} departmentId={departmentId} view={DeputyDeanView.Summary} />
+          {department ? (
+            <>
+              {renderIndicators(department.curriculum, t('summary.curriculum'))}
+              {renderIndicators(department.outwardTeaching, t('summary.outwardTeaching'))}
+            </>
+          ) : (
+            <Paragraph className="my-0 py-12 text-center text-sm text-muted-foreground">{t('empty')}</Paragraph>
+          )}
         </DeputyDeanTabs>
       </div>
     </SubLayout>

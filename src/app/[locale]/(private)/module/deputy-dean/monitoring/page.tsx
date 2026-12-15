@@ -1,12 +1,13 @@
 import { getTranslations } from 'next-intl/server';
 
 import { getDeputyDeanDepartments } from '@/actions/deputy-dean.actions';
-import { DeputyDeanTableCard } from '@/app/[locale]/(private)/module/deputy-dean/components/deputy-dean-table-card';
+import { DeputyDeanMonitoringTabs } from '@/app/[locale]/(private)/module/deputy-dean/components/deputy-dean-monitoring-tabs';
 import { DeputyDeanTabs } from '@/app/[locale]/(private)/module/deputy-dean/components/deputy-dean-tabs';
 import { DeputyDeanView } from '@/app/[locale]/(private)/module/deputy-dean/constants';
 import { getDeputyDeanReportPath } from '@/app/[locale]/(private)/module/deputy-dean/utils/report-path';
 import { SubLayout } from '@/app/[locale]/(private)/sub-layout';
-import { Heading2, Heading3, Paragraph } from '@/components/typography';
+import { Heading2, Paragraph } from '@/components/typography';
+import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Show } from '@/components/utils/show';
 import { Link } from '@/i18n/routing';
@@ -29,47 +30,43 @@ export default async function MonitoringPage() {
       pageTitle={t('navigation.departments')}
       breadcrumbs={[[getDeputyDeanReportPath({ view: DeputyDeanView.Groups }), t('title')]]}
     >
-      <div className="col-span-full flex w-full min-w-0 flex-col gap-6 pb-8">
+      <div className="col-span-full flex w-full min-w-0 flex-col gap-4 pb-8">
         <Heading2>{t('title')}</Heading2>
         <DeputyDeanTabs section="monitoring">
-          <nav aria-label={t('sections.monitoring')} className="flex flex-wrap gap-4">
-            <Link className="underline" href={getDeputyDeanReportPath({ view: DeputyDeanView.Employees })}>
-              {t('views.employees')}
-            </Link>
-            <Link className="underline" href={getDeputyDeanReportPath({ view: DeputyDeanView.Summary })}>
-              {t('views.summary')}
-            </Link>
-          </nav>
-          <Heading3>{t('navigation.departments')}</Heading3>
-          <Show when={departments.length > 0} fallback={<Paragraph>{t('empty')}</Paragraph>}>
-            <DeputyDeanTableCard>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{t('columns.facultyShort')}</TableHead>
-                    <TableHead>{t('navigation.departmentGroups')}</TableHead>
-                    <TableHead>{t('navigation.curriculumStatistics')}</TableHead>
-                    <TableHead>{t('navigation.outwardStatistics')}</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {departments.map((department) => (
-                    <TableRow key={department.id}>
-                      <TableCell>{department.faculty}</TableCell>
-                      <TableCell>
+          <DeputyDeanMonitoringTabs view={DeputyDeanView.MonitoringGroups} />
+          <Show
+            when={departments.length > 0}
+            fallback={
+              <Paragraph className="my-0 py-12 text-center text-sm text-muted-foreground">{t('empty')}</Paragraph>
+            }
+          >
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t('columns.facultyShort')}</TableHead>
+                  <TableHead>{t('navigation.departmentGroups')}</TableHead>
+                  <TableHead>{t('navigation.curriculumStatistics')}</TableHead>
+                  <TableHead>{t('navigation.outwardStatistics')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {departments.map((department) => (
+                  <TableRow key={department.id}>
+                    <TableCell>{department.faculty}</TableCell>
+                    <TableCell>
+                      <Link
+                        className="text-basic-blue underline"
+                        href={getDeputyDeanReportPath({
+                          view: DeputyDeanView.DepartmentGroups,
+                          departmentId: department.id,
+                        })}
+                      >
+                        {department.name}
+                      </Link>
+                    </TableCell>
+                    <TableCell>
+                      <Button asChild variant="secondary" size="small">
                         <Link
-                          className="underline"
-                          href={getDeputyDeanReportPath({
-                            view: DeputyDeanView.DepartmentGroups,
-                            departmentId: department.id,
-                          })}
-                        >
-                          {department.name}
-                        </Link>
-                      </TableCell>
-                      <TableCell>
-                        <Link
-                          className="underline"
                           href={getDeputyDeanReportPath({
                             view: DeputyDeanView.Statistics,
                             departmentId: department.id,
@@ -77,10 +74,11 @@ export default async function MonitoringPage() {
                         >
                           {t('navigation.open')}
                         </Link>
-                      </TableCell>
-                      <TableCell>
+                      </Button>
+                    </TableCell>
+                    <TableCell>
+                      <Button asChild variant="secondary" size="small">
                         <Link
-                          className="underline"
                           href={getDeputyDeanReportPath({
                             view: DeputyDeanView.OutwardStatistics,
                             departmentId: department.id,
@@ -88,12 +86,12 @@ export default async function MonitoringPage() {
                         >
                           {t('navigation.open')}
                         </Link>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </DeputyDeanTableCard>
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           </Show>
         </DeputyDeanTabs>
       </div>

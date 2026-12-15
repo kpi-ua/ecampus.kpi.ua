@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 
 import { getDeputyDeanEmployeeDisciplines, getDeputyDeanEmployeeActivity } from '@/actions/deputy-dean.actions';
+import { DeputyDeanReportHeader } from '@/app/[locale]/(private)/module/deputy-dean/components/deputy-dean-report-header';
 import { DeputyDeanTabs } from '@/app/[locale]/(private)/module/deputy-dean/components/deputy-dean-tabs';
 import { DeputyDeanView } from '@/app/[locale]/(private)/module/deputy-dean/constants';
 import { getDeputyDeanReportPath } from '@/app/[locale]/(private)/module/deputy-dean/utils/report-path';
@@ -39,10 +40,13 @@ export default async function MonitoringPage({ params }: Props) {
         ],
       ]}
     >
-      <div className="col-span-full flex w-full min-w-0 flex-col gap-6 pb-8">
+      <div className="col-span-full flex w-full min-w-0 flex-col gap-4 pb-8">
         <Heading2>{t('title')}</Heading2>
         <DeputyDeanTabs section="monitoring">
-          <Heading3>{t('views.employee-load')}</Heading3>
+          <DeputyDeanReportHeader
+            parent={{ view: DeputyDeanView.DepartmentEmployees, departmentId }}
+            title={[t('views.employee-load'), items[0]?.employee.name].filter(Boolean).join(': ')}
+          />
           <DeputyDeanEmployeeDisciplinesTable disciplines={items} departmentId={departmentId} />
           <hr />
           <Heading3>{t('views.activity')}</Heading3>

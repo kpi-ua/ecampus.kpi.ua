@@ -1,13 +1,13 @@
 import { getTranslations } from 'next-intl/server';
 
 import { getDeputyDeanSheetMarks } from '@/actions/deputy-dean.actions';
+import { DeputyDeanSheetMarksTable } from '@/app/[locale]/(private)/module/deputy-dean/components/deputy-dean-sheet-marks-table';
 import { DeputyDeanTabs } from '@/app/[locale]/(private)/module/deputy-dean/components/deputy-dean-tabs';
 import { DeputyDeanView } from '@/app/[locale]/(private)/module/deputy-dean/constants';
 import { getDeputyDeanReportPath } from '@/app/[locale]/(private)/module/deputy-dean/utils/report-path';
 import { SubLayout } from '@/app/[locale]/(private)/sub-layout';
-import { Heading2, Heading3 } from '@/components/typography';
+import { Heading2 } from '@/components/typography';
 
-import { DeputyDeanEmployeeSheetMarksTable } from './components/deputy-dean-employee-sheet-marks-table';
 const INTL_NAMESPACE = 'private.deputy-dean';
 export const dynamic = 'force-dynamic';
 interface Props {
@@ -45,11 +45,16 @@ export default async function MonitoringPage({ params }: Props) {
         ],
       ]}
     >
-      <div className="col-span-full flex w-full min-w-0 flex-col gap-6 pb-8">
+      <div className="col-span-full flex w-full min-w-0 flex-col gap-4 pb-8">
         <Heading2>{t('title')}</Heading2>
         <DeputyDeanTabs section="monitoring">
-          <Heading3>{t('views.sheet')}</Heading3>
-          <DeputyDeanEmployeeSheetMarksTable marks={items} />
+          <DeputyDeanSheetMarksTable
+            marks={items}
+            departmentId={departmentId}
+            groupId={groupId}
+            disciplineId={disciplineId}
+            employeeId={employeeId}
+          />
         </DeputyDeanTabs>
       </div>
     </SubLayout>

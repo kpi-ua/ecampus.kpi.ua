@@ -15,26 +15,48 @@ import {
   DeputyDeanEmployeeDiscipline,
   DeputyDeanEmployeeActivity,
   DeputyDeanDepartmentStatistics,
+  StudentRecord,
+  StudentGradeJournal,
   DeputyDeanDepartmentSummary,
   DeputyDeanDepartment,
 } from '@/app/[locale]/(private)/module/deputy-dean/types';
 import { campusFetch } from '@/lib/client';
 
-export const getDeputyDeanGroups = async (): Promise<DeputyDeanGroup[]> => {
+export const getDeputyDeanGroups = async (): Promise<DeputyDeanGroup[] | null> => {
   const response = await campusFetch<DeputyDeanGroup[]>('/deputy-dean/groups');
+  if (response.status === 403) {
+    return null;
+  }
   if (!response.ok) {
     throw new Error(`${response.status} Error`);
   }
   return response.json();
 };
 
-export const getDeputyDeanAgreements = async (groupId: number): Promise<DeputyDeanAgreement[]> => {
+export const getDeputyDeanAgreements = async (groupId: number): Promise<DeputyDeanAgreement[] | null> => {
   const url = qs.stringifyUrl({ url: '/deputy-dean/agreements', query: { groupId } });
   const response = await campusFetch<DeputyDeanAgreement[]>(url);
+  if (response.status === 403) {
+    return null;
+  }
   if (!response.ok) {
     throw new Error(`${response.status} Error`);
   }
   return response.json();
+};
+
+const getStudentData = async <T>(url: string) => {
+  const response = await campusFetch<T>(url);
+  if (response.status === 403) {
+    return { data: null, error: 'accessDenied' } as const;
+  }
+  if (response.status === 404) {
+    return { data: null, error: 'recordNotFound' } as const;
+  }
+  if (!response.ok) {
+    return { data: null, error: 'loadFailed' } as const;
+  }
+  return { data: await response.json(), error: null } as const;
 };
 
 export const getDeputyDeanStudentResults = async ({
@@ -47,18 +69,19 @@ export const getDeputyDeanStudentResults = async ({
   pageSize: number;
   sort: ExamResultSortColumn | null;
   descending: boolean;
-}): Promise<DeputyDeanExamResultPage> => {
+}) => {
   const url = qs.stringifyUrl({ url: `/deputy-dean/students/${studentId}/results/page`, query }, { skipNull: true });
-  const response = await campusFetch<DeputyDeanExamResultPage>(url);
-  if (!response.ok) {
-    throw new Error(`${response.status} Error`);
-  }
-  return response.json();
+  return getStudentData<DeputyDeanExamResultPage>(url);
 };
 
-export const getDeputyDeanMonitoringGroups = async (departmentId: number): Promise<DeputyDeanMonitoringGroup[]> => {
+export const getDeputyDeanMonitoringGroups = async (
+  departmentId: number,
+): Promise<DeputyDeanMonitoringGroup[] | null> => {
   const url = qs.stringifyUrl({ url: '/deputy-dean/monitoring/groups', query: { departmentId } });
   const response = await campusFetch<DeputyDeanMonitoringGroup[]>(url);
+  if (response.status === 403) {
+    return null;
+  }
   if (!response.ok) {
     throw new Error(`${response.status} Error`);
   }
@@ -165,4 +188,12 @@ export const getDeputyDeanOtherDepartmentStatistics = async (
     throw new Error(`${response.status} Error`);
   }
   return response.json();
+};
+
+export const getDeputyDeanStudentRecord = async (studentId: number) => {
+  return getStudentData<StudentRecord>(`/dean/students/${studentId}`);
+};
+
+export const getDeputyDeanGradeJournal = async (studentId: number, sheetId: number) => {
+  return getStudentData<StudentGradeJournal>(`/dean/students/${studentId}/monitoring/${sheetId}`);
 };

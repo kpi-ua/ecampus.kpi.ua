@@ -1,17 +1,12 @@
 import { getTranslations } from 'next-intl/server';
 
 import { getDeputyDeanSheetMarks } from '@/actions/deputy-dean.actions';
-import { DeputyDeanTableCard } from '@/app/[locale]/(private)/module/deputy-dean/components/deputy-dean-table-card';
+import { DeputyDeanSheetMarksTable } from '@/app/[locale]/(private)/module/deputy-dean/components/deputy-dean-sheet-marks-table';
 import { DeputyDeanTabs } from '@/app/[locale]/(private)/module/deputy-dean/components/deputy-dean-tabs';
 import { DeputyDeanView } from '@/app/[locale]/(private)/module/deputy-dean/constants';
-import { groupSheetMarks } from '@/app/[locale]/(private)/module/deputy-dean/utils/group-sheet-marks';
 import { getDeputyDeanReportPath } from '@/app/[locale]/(private)/module/deputy-dean/utils/report-path';
 import { SubLayout } from '@/app/[locale]/(private)/sub-layout';
-import { Heading2, Heading3, Paragraph } from '@/components/typography';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Show } from '@/components/utils/show';
-import { EMPTY_VALUE } from '@/lib/constants/common';
-import { formatDate } from '@/lib/utils';
+import { Heading2 } from '@/components/typography';
 const INTL_NAMESPACE = 'private.deputy-dean';
 export const dynamic = 'force-dynamic';
 interface Props {
@@ -36,7 +31,6 @@ export default async function MonitoringPage({ params }: Props) {
   const monitoringId = Number(route.monitoringId);
   const t = await getTranslations(INTL_NAMESPACE);
   const items = await getDeputyDeanSheetMarks(monitoringId);
-  const { students, assessments } = groupSheetMarks(items);
   return (
     <SubLayout
       pageTitle={t('views.sheet')}
@@ -48,36 +42,15 @@ export default async function MonitoringPage({ params }: Props) {
         ],
       ]}
     >
-      <div className="col-span-full flex w-full min-w-0 flex-col gap-6 pb-8">
+      <div className="col-span-full flex w-full min-w-0 flex-col gap-4 pb-8">
         <Heading2>{t('title')}</Heading2>
         <DeputyDeanTabs section="monitoring">
-          <Heading3>{t('views.sheet')}</Heading3>
-          <Show when={students.length > 0} fallback={<Paragraph>{t('empty')}</Paragraph>}>
-            <DeputyDeanTableCard>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{t('columns.student')}</TableHead>
-                    {assessments.map((assessment) => (
-                      <TableHead key={assessment.key}>
-                        <Show when={!!assessment.date}>{assessment.date && formatDate(assessment.date)}</Show>
-                      </TableHead>
-                    ))}
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {students.map((student) => (
-                    <TableRow key={student.studentId}>
-                      <TableCell>{student.student}</TableCell>
-                      {assessments.map((assessment) => (
-                        <TableCell key={assessment.key}>{student.marks[assessment.key] ?? EMPTY_VALUE}</TableCell>
-                      ))}
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </DeputyDeanTableCard>
-          </Show>
+          <DeputyDeanSheetMarksTable
+            marks={items}
+            departmentId={departmentId}
+            groupId={groupId}
+            disciplineId={disciplineId}
+          />
         </DeputyDeanTabs>
       </div>
     </SubLayout>

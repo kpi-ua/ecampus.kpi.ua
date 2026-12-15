@@ -1,3 +1,6 @@
+import { StudyForm } from '@/types/enums/study-form';
+import { EntityIdName } from '@/types/models/entity-id-name';
+
 import { DeputyDeanExamStatus, DeputyDeanMarkStatus, DeputyDeanView } from './constants';
 
 export type DeputyDeanSection = 'groups' | 'monitoring';
@@ -21,14 +24,9 @@ export type DeputyDeanQuery =
   | (DisciplineRoute & { view: DeputyDeanView.Sheet; monitoringId: number })
   | { view: DeputyDeanView.Summary; departmentId?: number };
 
-interface GroupReference {
-  id: number;
-  name: string;
-}
-
 export interface DeputyDeanGroup {
   course: number;
-  group: GroupReference;
+  group: EntityIdName;
   curator: string;
   department: string;
 }
@@ -37,9 +35,9 @@ export interface DeputyDeanAgreement {
   studentId: number;
   fullName: string;
   status: string;
-  group: GroupReference;
+  group: EntityIdName;
   department: string;
-  hasAgreement: boolean;
+  hasAgreement: boolean | null;
   acceptedAt: string | null;
 }
 
@@ -64,19 +62,16 @@ export interface DeputyDeanExamResultPage {
 }
 
 export interface DeputyDeanMonitoringGroup {
-  groupId: number;
   course: number;
-  group: string;
+  group: EntityIdName;
   disciplineCount: number;
   sheetCount: number;
 }
 
 export interface DeputyDeanGroupDiscipline {
-  groupId: number;
   course: number;
-  group: string;
-  disciplineId: number;
-  discipline: string;
+  group: EntityIdName;
+  discipline: EntityIdName;
   teachingDepartment: string;
   sheetCount: number;
 }
@@ -85,26 +80,21 @@ export interface DeputyDeanMonitoringSheet {
   course: number;
   sheetId: number;
   employeeSheetId: number;
-  groupId: number;
-  group: string;
-  disciplineId: number;
-  discipline: string;
-  employeeId: number;
-  employee: string;
+  group: EntityIdName;
+  discipline: EntityIdName;
+  employee: EntityIdName;
   name: string;
   assessmentCount: number;
   markCount: number;
 }
 
 export interface DeputyDeanSheetMark {
-  studentId: number;
-  student: string;
+  student: EntityIdName;
   employeeSheetId: number;
-  assessmentId: number | null;
-  assessmentDescription: string | null;
+  assessment: EntityIdName | null;
   assessmentDate: string | null;
   sheetName: string;
-  teacher: string;
+  lecturer: string;
   mark: number | null;
 }
 
@@ -118,31 +108,24 @@ export interface DeputyDeanEmployee {
 }
 
 export interface DeputyDeanEmployeeDiscipline {
-  employeeId: number;
-  employee: string;
-  groupId: number;
-  group: string;
-  disciplineId: number;
-  discipline: string;
+  employee: EntityIdName;
+  group: EntityIdName;
+  discipline: EntityIdName;
   teachingTypes: string | null;
   sheetCount: number;
 }
 
 export interface DeputyDeanEmployeeActivity {
-  employeeId: number;
-  employee: string;
+  employee: EntityIdName;
   department: string;
   date: string;
 }
 
 export interface DeputyDeanDepartmentStatistics {
   departmentId: number;
-  groupId: number;
-  group: string;
-  disciplineId: number;
-  discipline: string;
-  teachingDepartmentId: number;
-  teachingDepartment: string;
+  group: EntityIdName;
+  discipline: EntityIdName;
+  teachingDepartment: EntityIdName;
   recipientDepartment: string;
   lecturers: string | null;
   semester: number;
@@ -159,9 +142,8 @@ export interface DeputyDeanCourseIndicators {
 }
 
 export interface DeputyDeanDepartmentIndicators {
-  departmentId: number;
   faculty: string;
-  department: string;
+  department: EntityIdName;
   curriculum: DeputyDeanCourseIndicators[];
   outwardTeaching: DeputyDeanCourseIndicators[];
 }
@@ -176,4 +158,55 @@ export interface DeputyDeanDepartment {
   id: number;
   name: string;
   faculty: string;
+}
+
+export interface StudentSurvey {
+  studyYear: string;
+  survey: string;
+  lecturer: string;
+  submittedAt: string | null;
+}
+
+export interface StudentAttestation {
+  studyYear: string;
+  semester: number;
+  discipline: string;
+  lecturer: string;
+  assessment: string;
+  result: 'attested' | 'notAttested' | 'notStudying' | null;
+}
+
+export interface StudentMonitoringSheet {
+  sheetId: number;
+  studyYear: string;
+  semester: number;
+  discipline: string;
+  lecturers: string[];
+}
+
+interface StudentMonitoringMark {
+  lecturer: string;
+  assessment: string;
+  assessmentDate: string | null;
+  mark: number | null;
+}
+
+export interface StudentGradeJournal {
+  studentName: string;
+  sheetId: number;
+  discipline: string;
+  marks: StudentMonitoringMark[];
+}
+
+export interface StudentRecord {
+  fullName: string;
+  studyForm?: StudyForm;
+  speciality?: string | null;
+  specialityCode?: string | null;
+  course?: number | null;
+  department?: string | null;
+  groupName?: string | null;
+  surveys: StudentSurvey[];
+  attestations: StudentAttestation[];
+  monitoringSheets: StudentMonitoringSheet[];
 }
