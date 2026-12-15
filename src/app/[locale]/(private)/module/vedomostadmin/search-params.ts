@@ -18,4 +18,4 @@ const parseAsCourse = (minimum: number) => {
 export const sessionAdministrationSearchParams = { course: parseAsCourse(1), employeeId: parseAsString };
 export const loadSessionAdministrationSearchParams = createLoader(sessionAdministrationSearchParams);
 
-export const loadSheetSearchParams = createLoader({ course: parseAsCourse(0) });
+export const loadSheetSearchParams = createLoader({ ...sessionAdministrationSearchParams, course: parseAsCourse(0) });

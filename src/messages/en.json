@@ -414,6 +414,8 @@
     },
     "session-administration": {
       "title": "Session Administrator",
+      "backToSheets": "Back to examination sheets",
+      "backToStudents": "Back to the student list",
       "description": "Monitor examination sheets for your assigned faculties and view student results and lecturer workloads.",
       "rowNumber": "№",
       "all": "All",
@@ -422,6 +424,8 @@
       "actions": "Actions",
       "points": "Points",
       "lecturerName": "Lecturer name",
+      "lecturerNotFound": "Not found in eCampus",
+      "lecturerNotAssigned": "No lecturer assigned",
       "course": "Course",
       "courseOption": "Year {course}",
       "mastersCourse": "Master’s year {course}",
@@ -1499,6 +1503,8 @@
         "downloadPdf": "Download PDF"
       },
       "generation": {
+        "pausedTitle": "K-7 report generation is temporarily paused",
+        "pausedDescription": "You can still view and download existing reports while the source data is being corrected.",
         "queuedTitle": "Report request created",
         "queuedDescription": "The request status updates in the table below. The preview becomes available as soon as the data is ready.",
         "alreadyQueuedTitle": "The report is already being generated",

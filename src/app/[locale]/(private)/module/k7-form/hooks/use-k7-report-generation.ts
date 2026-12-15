@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { createK7FormRequest } from '@/actions/k7-form.actions';
 import { useServerErrorToast } from '@/hooks/use-server-error-toast';
 import { useToast } from '@/hooks/use-toast';
+import { useRouter } from '@/i18n/routing';
 import { K7_REPORT_REQUEST_STATUS, K7FormLecturerProfile, K7ReportRequest } from '@/types/models/k7-form';
 
 const activeRequestStatuses = new Set<K7ReportRequest['status']>([
@@ -15,6 +16,7 @@ const activeRequestStatuses = new Set<K7ReportRequest['status']>([
 ]);
 
 interface Params {
+  generationEnabled: boolean;
   reports: K7ReportRequest[];
   selectedProfile?: K7FormLecturerProfile;
   selectedYear?: number;
@@ -23,6 +25,7 @@ interface Params {
 }
 
 export const useK7ReportGeneration = ({
+  generationEnabled,
   reports,
   selectedProfile,
   selectedYear,
@@ -30,6 +33,7 @@ export const useK7ReportGeneration = ({
   onRequestCreated,
 }: Params) => {
   const t = useTranslations('private.k-7');
+  const router = useRouter();
   const { errorToast } = useServerErrorToast();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -44,7 +48,7 @@ export const useK7ReportGeneration = ({
   );
 
   const generate = async () => {
-    if (!selectedProfile || selectedYear === undefined || isSubmitting) {
+    if (!generationEnabled || !selectedProfile || selectedYear === undefined || isSubmitting) {
       return;
     }
 
@@ -63,6 +67,12 @@ export const useK7ReportGeneration = ({
         departmentId: selectedProfile.departmentId,
         position: selectedProfile.position,
       });
+
+      if (result.outcome === 'paused') {
+        toast({ title: t('generation.pausedTitle'), description: t('generation.pausedDescription') });
+        router.refresh();
+        return;
+      }
 
       if (result.outcome === 'throttled') {
         toast({
@@ -85,6 +95,6 @@ export const useK7ReportGeneration = ({
   return {
     generate,
     isSubmitting,
-    canGenerate: selectedProfile !== undefined && selectedYear !== undefined,
+    canGenerate: generationEnabled && selectedProfile !== undefined && selectedYear !== undefined,
   };
 };

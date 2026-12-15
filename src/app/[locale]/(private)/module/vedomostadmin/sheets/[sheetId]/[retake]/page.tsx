@@ -25,9 +25,10 @@ export default async function Page({
 }) {
   const { sheetId, retake } = await params;
 
-  const { course } = await loadSheetSearchParams(searchParams);
+  const { course, employeeId } = await loadSheetSearchParams(searchParams);
+  const query = { course, ...(employeeId && { employeeId }) };
   const [data, t] = await Promise.all([
-    getSessionAdministrationSheet(course, sheetId, Number(retake)),
+    getSessionAdministrationSheet(employeeId ? 0 : course, sheetId, Number(retake)),
     getTranslations('private.session-administration'),
   ]);
   if (!data) {
@@ -48,7 +49,9 @@ export default async function Page({
   ];
 
   return (
-    <SessionAdministrationContent>
+    <SessionAdministrationContent
+      backHref={{ pathname: '/module/vedomostadmin', query: { ...query, course: course || 1 } }}
+    >
       <Heading2 className="text-xl leading-tight lg:text-xl lg:leading-tight">{sheet.discipline}</Heading2>
       <dl className="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
         {fields.map(([label, value]) => (
@@ -86,7 +89,7 @@ export default async function Page({
                 retake +
                 '/students/' +
                 encodeURIComponent(student.id),
-              query: { course },
+              query,
             };
 
             return (

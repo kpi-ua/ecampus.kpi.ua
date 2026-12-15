@@ -11,7 +11,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
   const { course, employeeId } = await loadSessionAdministrationSearchParams(searchParams);
   const sheets = await getSessionAdministrationSheets(employeeId ? 0 : course, employeeId ?? undefined);
   return (
-    <SessionAdministrationContent>
+    <SessionAdministrationContent
+      backHref={employeeId ? { pathname: '/module/vedomostadmin', query: { course } } : undefined}
+    >
       {employeeId && sheets[0]?.lecturer && (
         <Heading2 className="text-xl leading-tight lg:text-xl lg:leading-tight">{sheets[0].lecturer}</Heading2>
       )}
@@ -19,7 +21,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
         key={`${course}:${employeeId ?? ''}`}
         sheets={sheets}
         course={course}
-        lecturerView={employeeId !== null}
+        employeeId={employeeId}
       />
     </SessionAdministrationContent>
   );
