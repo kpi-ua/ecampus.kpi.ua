@@ -16,13 +16,7 @@ import { formatDateOrPlaceholder } from '@/lib/utils';
 import { ExaminationAttendanceStatus } from '@/types/models/session-administration';
 
 import { AssessmentName } from '../../../components/assessment-name';
-import {
-  buildSessionAdministrationHref,
-  lecturerHref,
-  listHref,
-  loadSheetSearchParams,
-  sheetPath,
-} from '../../../search-params';
+import { withQuery, lecturerHref, listHref, loadSheetSearchParams, sheetPath } from '../../../search-params';
 
 export default async function Page({
   params,
@@ -67,7 +61,7 @@ export default async function Page({
       pageTitle={title}
       listHref={backToList}
       breadcrumbs={lecturer ? [lecturer] : []}
-      back={lecturer ? { href: lecturer[0], label: 'backToLecturer' } : { href: backToList, label: 'backToSheets' }}
+      back={{ href: lecturer?.[0] ?? backToList, label: 'backToSheets' }}
     >
       <Heading2 className="text-xl leading-tight lg:text-xl lg:leading-tight">{sheet.discipline}</Heading2>
       <dl className="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
@@ -98,10 +92,7 @@ export default async function Page({
             </TableRow>
           )}
           {students.map((student, index) => {
-            const href = buildSessionAdministrationHref(
-              sheetPath(sheetId, retake) + '/students/' + encodeURIComponent(student.id),
-              query,
-            );
+            const href = withQuery(sheetPath(sheetId, retake) + '/students/' + encodeURIComponent(student.id), query);
 
             return (
               <TableRow key={student.id}>
