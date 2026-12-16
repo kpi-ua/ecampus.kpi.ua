@@ -16,7 +16,7 @@ interface Props {
   breadcrumbs?: string[][];
   /** Where the module's crumb leads, with the list's filters; the module's crumb is shown only with it. */
   listHref?: string;
-  back?: { href: string; label: 'backToSheets' | 'backToLecturer' | 'backToStudents' };
+  back?: { href: string; label: 'backToSheets' | 'backToStudents' };
 }
 
 export const SessionAdministrationContent = async ({

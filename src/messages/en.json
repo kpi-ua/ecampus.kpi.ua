@@ -324,7 +324,6 @@
     "session-administration": {
       "title": "Session Administrator",
       "backToSheets": "Back to examination sheets",
-      "backToLecturer": "Back to the lecturer's sheets",
       "backToStudents": "Back to the student list",
       "description": "Monitor examination sheets for your assigned faculties and view student results and lecturer workloads.",
       "rowNumber": "№",

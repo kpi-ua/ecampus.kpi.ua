@@ -2,20 +2,14 @@ import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { type SearchParams } from 'nuqs/server';
 
-import { getSessionAdministrationMarks, getSessionAdministrationSheet } from '@/actions/session-administration.actions';
+import { getSessionAdministrationMarks } from '@/actions/session-administration.actions';
 import { SessionAdministrationContent } from '@/app/[locale]/(private)/module/vedomostadmin/components/session-administration-content';
 import { Heading2 } from '@/components/typography';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { EMPTY_VALUE } from '@/lib/constants/common';
 
 import { AssessmentName } from '../../../../../components/assessment-name';
-import {
-  buildSessionAdministrationHref,
-  lecturerHref,
-  listHref,
-  loadSheetSearchParams,
-  sheetPath,
-} from '../../../../../search-params';
+import { withQuery, lecturerHref, listHref, loadSheetSearchParams, sheetPath } from '../../../../../search-params';
 
 export default async function Page({
   params,
@@ -28,9 +22,8 @@ export default async function Page({
 
   const query = await loadSheetSearchParams(searchParams);
   const { course, employeeId } = query;
-  const [result, details, t] = await Promise.all([
+  const [result, t] = await Promise.all([
     getSessionAdministrationMarks(employeeId ? 0 : course, sheetId, Number(retake), studentId),
-    getSessionAdministrationSheet(employeeId ? 0 : course, sheetId, Number(retake)),
     getTranslations('private.session-administration'),
   ]);
 
@@ -39,12 +32,10 @@ export default async function Page({
   }
 
   const listQuery = { ...query, course: course || 1 };
-  const sheetHref = buildSessionAdministrationHref(sheetPath(sheetId, retake), query);
-  const sheet = details?.sheet;
-  const sheetTitle = [sheet?.discipline, sheet?.group].filter(Boolean).join(', ') || t('sheet');
+  const sheetHref = withQuery(sheetPath(sheetId, retake), query);
   const breadcrumbs = [
-    ...(employeeId ? [[lecturerHref(listQuery, employeeId), sheet?.lecturer ?? t('lecturer')]] : []),
-    [sheetHref, sheetTitle],
+    ...(employeeId ? [[lecturerHref(listQuery, employeeId), t('lecturer')]] : []),
+    [sheetHref, t('sheet')],
   ];
 
   return (

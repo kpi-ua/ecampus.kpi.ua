@@ -27,7 +27,7 @@ export function CourseFilter() {
   });
 
   const handleCourseChange = (value: string) => {
-    void setQuery({ course: Number(value), page: null });
+    void setQuery({ course: Number(value) });
   };
 
   return (
