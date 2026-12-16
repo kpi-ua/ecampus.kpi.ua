@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useQueryState } from 'nuqs';
+import { useQueryStates } from 'nuqs';
 
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -21,13 +21,13 @@ const COURSES = [
 
 export function CourseFilter() {
   const t = useTranslations('private.session-administration');
-  const [course, setCourse] = useQueryState(
-    'course',
-    sessionAdministrationSearchParams.course.withOptions({ shallow: false, history: 'replace' }),
-  );
+  const [{ course }, setQuery] = useQueryStates(sessionAdministrationSearchParams, {
+    shallow: false,
+    history: 'push',
+  });
 
   const handleCourseChange = (value: string) => {
-    void setCourse(Number(value));
+    void setQuery({ course: Number(value), page: null });
   };
 
   return (

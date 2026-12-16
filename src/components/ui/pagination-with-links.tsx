@@ -34,6 +34,8 @@ export interface PaginationWithLinksProps {
   pageSize: number;
   page: number;
   pageSearchParam?: string;
+  /** Change the page without a server round trip, for lists the client already holds in full. */
+  shallow?: boolean;
 }
 
 export function PaginationWithLinks({
@@ -42,6 +44,7 @@ export function PaginationWithLinks({
   totalCount,
   page = 1,
   pageSearchParam,
+  shallow = false,
 }: PaginationWithLinksProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -53,7 +56,7 @@ export function PaginationWithLinks({
   const [, setPagination] = useQueryStates(paginationParsers, {
     urlKeys,
     history: 'push',
-    shallow: false,
+    shallow,
     scroll: true,
   });
   const serialize = createSerializer(paginationParsers, { urlKeys });
