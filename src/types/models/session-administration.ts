@@ -1,3 +1,4 @@
+import { type AssessmentType } from '@/types/enums/session/assessment-type';
 import { type StudyForm } from '@/types/enums/study-form';
 
 export enum SessionSheetStatus {
@@ -14,6 +15,8 @@ export interface SessionSheet {
   group: string;
   discipline: string;
   assessment: string;
+  /** Absent until the API that returns it is deployed, and null for a name the API does not recognise. */
+  assessmentType?: AssessmentType | null;
   educationForm: StudyForm;
   educationFormId: string;
   employeeId: string;
@@ -46,6 +49,7 @@ export interface SessionSheetDetails {
 export interface SessionMark {
   discipline: string;
   assessment: string;
+  assessmentType?: AssessmentType | null;
   mark: string;
 }
 

@@ -324,16 +324,16 @@
     "session-administration": {
       "title": "Session Administrator",
       "backToSheets": "Back to examination sheets",
+      "backToLecturer": "Back to the lecturer's sheets",
       "backToStudents": "Back to the student list",
       "description": "Monitor examination sheets for your assigned faculties and view student results and lecturer workloads.",
       "rowNumber": "№",
       "all": "All",
-
       "sheetStatus": "Sheet status",
       "actions": "Actions",
       "points": "Points",
       "lecturerName": "Lecturer name",
-      "lecturerNotFound": "Not found in eCampus",
+      "lecturerNotFound": "Not found in Electronic Campus",
       "lecturerNotAssigned": "No lecturer assigned",
       "course": "Course",
       "courseOption": "Year {course}",
@@ -373,7 +373,9 @@
         "Absent": "Absent",
         "NotAdmitted": "Not admitted",
         "Removed": "Removed"
-      }
+      },
+      "groupSearchPlaceholder": "Search by group name",
+      "lecturerSearchPlaceholder": "Search by lecturer name"
     },
     "yiystat": {
       "title": "Statistical data",

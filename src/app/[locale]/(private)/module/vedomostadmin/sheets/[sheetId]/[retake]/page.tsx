@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { type SearchParams } from 'nuqs/server';
+import { type ReactNode } from 'react';
 
 import { getSessionAdministrationSheet } from '@/actions/session-administration.actions';
 import { SessionAdministrationContent } from '@/app/[locale]/(private)/module/vedomostadmin/components/session-administration-content';
@@ -14,7 +15,14 @@ import { EMPTY_VALUE } from '@/lib/constants/common';
 import { formatDateOrPlaceholder } from '@/lib/utils';
 import { ExaminationAttendanceStatus } from '@/types/models/session-administration';
 
-import { loadSheetSearchParams } from '../../../search-params';
+import { AssessmentName } from '../../../components/assessment-name';
+import {
+  buildSessionAdministrationHref,
+  lecturerHref,
+  listHref,
+  loadSheetSearchParams,
+  sheetPath,
+} from '../../../search-params';
 
 export default async function Page({
   params,
@@ -25,8 +33,8 @@ export default async function Page({
 }) {
   const { sheetId, retake } = await params;
 
-  const { course, employeeId } = await loadSheetSearchParams(searchParams);
-  const query = { course, ...(employeeId && { employeeId }) };
+  const query = await loadSheetSearchParams(searchParams);
+  const { course, employeeId } = query;
   const [data, t] = await Promise.all([
     getSessionAdministrationSheet(employeeId ? 0 : course, sheetId, Number(retake)),
     getTranslations('private.session-administration'),
@@ -36,21 +44,30 @@ export default async function Page({
   }
   const { sheet, students } = data;
 
-  const fields = [
+  const fields: [string, ReactNode][] = [
     [t('number'), sheet.number],
     [t('group'), sheet.group],
     [t('opensAt'), formatDateOrPlaceholder(sheet.opensAt, 'YYYY-MM-DD HH:mm:ss')],
     [t('examAt'), formatDateOrPlaceholder(sheet.examAt, 'YYYY-MM-DD HH:mm:ss')],
     [t('closesAt'), formatDateOrPlaceholder(sheet.closesAt, 'YYYY-MM-DD HH:mm:ss')],
-    [t('assessment'), sheet.assessment],
+    [t('assessment'), <AssessmentName key="assessment" type={sheet.assessmentType} name={sheet.assessment} />],
     [t('retake'), t(sheet.retake === 0 ? 'main' : 'retakeOption', { number: sheet.retake })],
     [t('discipline'), sheet.discipline],
     [t('lecturerName'), sheet.lecturer],
   ];
 
+  const backToList = listHref({ ...query, course: course || 1 });
+  const lecturer = employeeId
+    ? [lecturerHref({ ...query, course: course || 1 }, employeeId), sheet.lecturer ?? t('lecturer')]
+    : null;
+  const title = [sheet.discipline, sheet.group].filter(Boolean).join(', ') || t('sheet');
+
   return (
     <SessionAdministrationContent
-      backHref={{ pathname: '/module/vedomostadmin', query: { ...query, course: course || 1 } }}
+      pageTitle={title}
+      listHref={backToList}
+      breadcrumbs={lecturer ? [lecturer] : []}
+      back={lecturer ? { href: lecturer[0], label: 'backToLecturer' } : { href: backToList, label: 'backToSheets' }}
     >
       <Heading2 className="text-xl leading-tight lg:text-xl lg:leading-tight">{sheet.discipline}</Heading2>
       <dl className="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
@@ -81,16 +98,10 @@ export default async function Page({
             </TableRow>
           )}
           {students.map((student, index) => {
-            const href = {
-              pathname:
-                '/module/vedomostadmin/sheets/' +
-                encodeURIComponent(sheetId) +
-                '/' +
-                retake +
-                '/students/' +
-                encodeURIComponent(student.id),
+            const href = buildSessionAdministrationHref(
+              sheetPath(sheetId, retake) + '/students/' + encodeURIComponent(student.id),
               query,
-            };
+            );
 
             return (
               <TableRow key={student.id}>

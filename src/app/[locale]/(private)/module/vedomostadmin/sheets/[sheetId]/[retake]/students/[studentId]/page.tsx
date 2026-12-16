@@ -2,13 +2,20 @@ import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { type SearchParams } from 'nuqs/server';
 
-import { getSessionAdministrationMarks } from '@/actions/session-administration.actions';
+import { getSessionAdministrationMarks, getSessionAdministrationSheet } from '@/actions/session-administration.actions';
 import { SessionAdministrationContent } from '@/app/[locale]/(private)/module/vedomostadmin/components/session-administration-content';
 import { Heading2 } from '@/components/typography';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { EMPTY_VALUE } from '@/lib/constants/common';
 
-import { loadSheetSearchParams } from '../../../../../search-params';
+import { AssessmentName } from '../../../../../components/assessment-name';
+import {
+  buildSessionAdministrationHref,
+  lecturerHref,
+  listHref,
+  loadSheetSearchParams,
+  sheetPath,
+} from '../../../../../search-params';
 
 export default async function Page({
   params,
@@ -19,9 +26,11 @@ export default async function Page({
 }) {
   const { sheetId, retake, studentId } = await params;
 
-  const { course, employeeId } = await loadSheetSearchParams(searchParams);
-  const [result, t] = await Promise.all([
+  const query = await loadSheetSearchParams(searchParams);
+  const { course, employeeId } = query;
+  const [result, details, t] = await Promise.all([
     getSessionAdministrationMarks(employeeId ? 0 : course, sheetId, Number(retake), studentId),
+    getSessionAdministrationSheet(employeeId ? 0 : course, sheetId, Number(retake)),
     getTranslations('private.session-administration'),
   ]);
 
@@ -29,13 +38,21 @@ export default async function Page({
     notFound();
   }
 
+  const listQuery = { ...query, course: course || 1 };
+  const sheetHref = buildSessionAdministrationHref(sheetPath(sheetId, retake), query);
+  const sheet = details?.sheet;
+  const sheetTitle = [sheet?.discipline, sheet?.group].filter(Boolean).join(', ') || t('sheet');
+  const breadcrumbs = [
+    ...(employeeId ? [[lecturerHref(listQuery, employeeId), sheet?.lecturer ?? t('lecturer')]] : []),
+    [sheetHref, sheetTitle],
+  ];
+
   return (
     <SessionAdministrationContent
-      studentName={result.name || t('studentMarks')}
-      backHref={{
-        pathname: '/module/vedomostadmin/sheets/' + encodeURIComponent(sheetId) + '/' + retake,
-        query: { course, ...(employeeId && { employeeId }) },
-      }}
+      pageTitle={result.name || t('studentMarks')}
+      listHref={listHref(listQuery)}
+      breadcrumbs={breadcrumbs}
+      back={{ href: sheetHref, label: 'backToStudents' }}
     >
       <Heading2 className="text-xl leading-tight lg:text-xl lg:leading-tight">
         {result.name || t('studentMarks')}
@@ -61,7 +78,9 @@ export default async function Page({
             <TableRow key={index}>
               <TableCell>{index + 1}</TableCell>
               <TableCell>{row.discipline}</TableCell>
-              <TableCell>{row.assessment}</TableCell>
+              <TableCell>
+                <AssessmentName type={row.assessmentType} name={row.assessment} />
+              </TableCell>
               <TableCell>{row.mark ?? EMPTY_VALUE}</TableCell>
             </TableRow>
           ))}
