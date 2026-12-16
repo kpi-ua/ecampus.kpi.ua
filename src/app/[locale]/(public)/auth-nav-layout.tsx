@@ -16,7 +16,7 @@ export const AuthNavLayout = async ({ children, header, description, className }
   const t = await getTranslations('global.navigation');
 
   return (
-    <div className="flex flex-col items-start">
+    <div className="flex w-full grow flex-col items-start">
       <TextButton variant="secondary" icon={<CaretLeftRegular />} className="mb-6" href="/">
         {t('back')}
       </TextButton>

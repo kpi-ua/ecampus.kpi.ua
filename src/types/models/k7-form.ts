@@ -23,6 +23,7 @@ export interface K7FormCathedra extends EntityIdName {
 }
 
 export interface K7FormFilters {
+  generationEnabled: boolean;
   years: number[];
   profiles: K7FormLecturerProfile[];
   lecturers: K7FormLecturer[];
@@ -67,6 +68,7 @@ export interface K7ReportRequestFilter {
 
 export type CreateK7FormRequestResult =
   | { outcome: 'created'; request: K7ReportRequest }
+  | { outcome: 'paused' }
   | { outcome: 'throttled'; message: string | null; retryAfterSeconds: number | null };
 
 export interface CreateK7ReportRequestInput {
