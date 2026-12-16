@@ -25,8 +25,8 @@ export interface DeansOfficeDiscipline {
   id: number;
   name: string;
   attestationSemester: number | null;
-  lecturers: string | null;
-  groupNames: string | null;
+  lecturers: string[];
+  groupNames: string[];
 }
 
 export interface DeansOfficeReportRow {

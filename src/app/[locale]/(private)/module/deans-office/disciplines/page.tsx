@@ -50,8 +50,8 @@ export default async function DisciplineSettingsPage({ searchParams }: { searchP
                   <TableCell>
                     <AttestationSemesterSelect id={row.id} semester={row.attestationSemester} />
                   </TableCell>
-                  <TableCell>{row.lecturers ?? EMPTY_VALUE}</TableCell>
-                  <TableCell>{row.groupNames ?? EMPTY_VALUE}</TableCell>
+                  <TableCell>{row.lecturers.join(', ') || EMPTY_VALUE}</TableCell>
+                  <TableCell>{row.groupNames.join(', ') || EMPTY_VALUE}</TableCell>
                 </TableRow>
               ))}
             </Show>

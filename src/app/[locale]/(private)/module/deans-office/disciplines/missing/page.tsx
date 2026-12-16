@@ -69,8 +69,8 @@ export default async function MissingAttestationsPage({ searchParams }: { search
               {rows.map((row) => (
                 <TableRow key={row.id}>
                   <TableCell className="wrap-anywhere">{row.name}</TableCell>
-                  <TableCell>{row.lecturers ?? EMPTY_VALUE}</TableCell>
-                  <TableCell>{row.groupNames ?? EMPTY_VALUE}</TableCell>
+                  <TableCell>{row.lecturers.join(', ') || EMPTY_VALUE}</TableCell>
+                  <TableCell>{row.groupNames.join(', ') || EMPTY_VALUE}</TableCell>
                 </TableRow>
               ))}
             </Show>
