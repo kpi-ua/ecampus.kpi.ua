@@ -37,6 +37,7 @@ interface Props {
 export const CuratorAdministrationView = ({ initialGroups, initialLecturers, departments, currentYear }: Props) => {
   const yearId = currentYear?.id;
   const t = useTranslations('private.curatorlecturer.group-curator.administration');
+  const tEducationLevel = useTranslations('global.enums.education-level');
   const { errorToast } = useServerErrorToast();
   const exportMutation = useMutation({
     mutationFn: exportCuratorAdministration,
@@ -58,15 +59,18 @@ export const CuratorAdministrationView = ({ initialGroups, initialLecturers, dep
   );
   const groups = data?.groups ?? [];
 
+  const filterLabels = {
+    course: (value: string) => value,
+    educationLevel: (value: string) => tEducationLevel(value),
+    studyForm: (value: string) => t(`filters.options.studyForm.${value}`),
+  };
+
   const getFilterOptions = (key: GroupFilterKey) => {
     const values = groups.map((group) => group[key]);
     const definedValues = values.filter((value) => value != null);
     const uniqueValues = unique(definedValues.map(String));
 
-    return uniqueValues.map((value) => ({
-      value,
-      label: key === 'course' ? value : t(`filters.options.${key}.${value}`),
-    }));
+    return uniqueValues.map((value) => ({ value, label: filterLabels[key](value) }));
   };
 
   const filteredGroups = useMemo(
