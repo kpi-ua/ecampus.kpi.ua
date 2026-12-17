@@ -31,7 +31,7 @@ export function CourseFilter() {
   };
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex min-w-0 flex-col gap-2">
       <Label htmlFor="session-course">{t('course')}</Label>
       <Select value={String(course)} onValueChange={handleCourseChange}>
         <SelectTrigger id="session-course" variant="small">

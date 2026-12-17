@@ -16,7 +16,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Link } from '@/i18n/routing';
 import { EMPTY_VALUE, SEARCH_DEBOUNCE_MS } from '@/lib/constants/common';
-import { formatDateOrPlaceholder } from '@/lib/utils';
+import { cn, formatDateOrPlaceholder } from '@/lib/utils';
 import { type SessionSheet, SessionSheetStatus } from '@/types/models/session-administration';
 
 import { sessionAdministrationSearchParams } from '../search-params';
@@ -70,9 +70,16 @@ export function SessionSheetsTable({ sheets }: Props) {
   return (
     <div className="flex min-w-0 flex-col gap-5">
       <div className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <div
+          className={cn(
+            'grid min-w-0 gap-4 sm:grid-cols-2',
+            lecturerView
+              ? 'xl:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)]'
+              : 'xl:grid-cols-[auto_auto_minmax(0,1fr)_minmax(0,1fr)]',
+          )}
+        >
           {!lecturerView && <CourseFilter />}
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex min-w-0 flex-col gap-2">
             <Label id="session-study-form">{t('educationForm')}</Label>
             <Tabs value={query.form} onValueChange={(form) => void setQuery({ form })}>
               <TabsList aria-labelledby="session-study-form" size="small" className="h-auto flex-wrap">
@@ -85,13 +92,11 @@ export function SessionSheetsTable({ sheets }: Props) {
               </TabsList>
             </Tabs>
           </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <div className="flex w-full min-w-0 flex-wrap items-center gap-3 sm:w-auto">
+          <div className="flex min-w-0 flex-col gap-2">
             <Label htmlFor="session-sheet-status">{t('sheetStatus')}</Label>
             <MultipleSelector
               id="session-sheet-status"
-              className="w-full sm:w-[28rem]"
+              className="w-full"
               options={statuses.map((value) => ({ value, label: t(value) }))}
               placeholder={t('all')}
               value={query.status.map((value) => ({ value, label: t(value) }))}
@@ -99,11 +104,11 @@ export function SessionSheetsTable({ sheets }: Props) {
               hideClearAllButton
             />
           </div>
-          <div className="flex w-full min-w-0 flex-wrap items-center gap-3 sm:w-auto">
+          <div className="flex min-w-0 flex-col gap-2">
             <Label htmlFor="session-sheet-type">{t('retake')}</Label>
             <MultipleSelector
               id="session-sheet-type"
-              className="w-full sm:w-[28rem]"
+              className="w-full"
               options={retakes.map(retakeOption)}
               placeholder={t('all')}
               value={query.retake.map(retakeOption)}
@@ -112,36 +117,37 @@ export function SessionSheetsTable({ sheets }: Props) {
             />
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <div className="flex w-full min-w-0 flex-wrap items-center gap-3 sm:w-auto">
+        <div className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-[minmax(0,16rem)_minmax(0,20rem)_1fr]">
+          <div className="flex min-w-0 flex-col gap-2">
             <Label htmlFor="session-group-search">{t('group')}</Label>
             <Input
               id="session-group-search"
               type="search"
-              className="w-full sm:w-64"
               value={query.group}
               onChange={(event) => setSearch('group')(event.target.value)}
               placeholder={t('groupSearchPlaceholder')}
             />
           </div>
           {!lecturerView && (
-            <div className="flex w-full min-w-0 flex-wrap items-center gap-3 sm:w-auto">
+            <div className="flex min-w-0 flex-col gap-2">
               <Label htmlFor="session-lecturer-search">{t('lecturer')}</Label>
               <Input
                 id="session-lecturer-search"
                 type="search"
-                className="w-full sm:w-80"
                 value={query.lecturer}
                 onChange={(event) => setSearch('lecturer')(event.target.value)}
                 placeholder={t('lecturerSearchPlaceholder')}
               />
             </div>
           )}
+          <Paragraph
+            role="status"
+            className="m-0 self-end text-sm font-semibold sm:col-span-2 xl:col-span-1 xl:col-start-3 xl:justify-self-end xl:py-3"
+          >
+            {t('count', { visible: rows.length, total: sheets.length })}
+          </Paragraph>
         </div>
       </div>
-      <Paragraph role="status" className="m-0 text-sm font-semibold">
-        {t('count', { visible: rows.length, total: sheets.length })}
-      </Paragraph>
       <Table className="min-w-[66rem] [&_th]:h-10">
         <TableHeader>
           <TableRow>
