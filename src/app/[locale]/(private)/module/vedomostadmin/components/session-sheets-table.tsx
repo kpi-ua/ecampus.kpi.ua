@@ -72,10 +72,8 @@ export function SessionSheetsTable({ sheets }: Props) {
       <div className="flex flex-col gap-4">
         <div
           className={cn(
-            'grid min-w-0 gap-4 sm:grid-cols-2',
-            lecturerView
-              ? 'xl:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)]'
-              : 'xl:grid-cols-[auto_auto_minmax(0,1fr)_minmax(0,1fr)]',
+            'grid min-w-0 gap-4 sm:grid-cols-[auto_minmax(0,1fr)]',
+            !lecturerView && 'xl:grid-cols-[auto_auto_minmax(0,1fr)]',
           )}
         >
           {!lecturerView && <CourseFilter />}
@@ -92,6 +90,17 @@ export function SessionSheetsTable({ sheets }: Props) {
               </TabsList>
             </Tabs>
           </div>
+          <Paragraph
+            role="status"
+            className={cn(
+              'm-0 self-end text-sm font-semibold sm:justify-self-end sm:py-2',
+              !lecturerView && 'sm:col-span-2 xl:col-span-1',
+            )}
+          >
+            {t('count', { visible: rows.length, total: sheets.length })}
+          </Paragraph>
+        </div>
+        <div className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <div className="flex min-w-0 flex-col gap-2">
             <Label htmlFor="session-sheet-status">{t('sheetStatus')}</Label>
             <MultipleSelector
@@ -116,13 +125,12 @@ export function SessionSheetsTable({ sheets }: Props) {
               hideClearAllButton
             />
           </div>
-        </div>
-        <div className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-[minmax(0,16rem)_minmax(0,20rem)_1fr]">
           <div className="flex min-w-0 flex-col gap-2">
             <Label htmlFor="session-group-search">{t('group')}</Label>
             <Input
               id="session-group-search"
               type="search"
+              className="h-10"
               value={query.group}
               onChange={(event) => setSearch('group')(event.target.value)}
               placeholder={t('groupSearchPlaceholder')}
@@ -134,18 +142,13 @@ export function SessionSheetsTable({ sheets }: Props) {
               <Input
                 id="session-lecturer-search"
                 type="search"
+                className="h-10"
                 value={query.lecturer}
                 onChange={(event) => setSearch('lecturer')(event.target.value)}
                 placeholder={t('lecturerSearchPlaceholder')}
               />
             </div>
           )}
-          <Paragraph
-            role="status"
-            className="m-0 self-end text-sm font-semibold sm:col-span-2 xl:col-span-1 xl:col-start-3 xl:justify-self-end xl:py-3"
-          >
-            {t('count', { visible: rows.length, total: sheets.length })}
-          </Paragraph>
         </div>
       </div>
       <Table className="min-w-[66rem] [&_th]:h-10">
