@@ -41,9 +41,9 @@ export default async function Page({
   const fields: [string, ReactNode][] = [
     [t('number'), sheet.number],
     [t('group'), sheet.group],
-    [t('opensAt'), formatDateOrPlaceholder(sheet.opensAt, 'YYYY-MM-DD HH:mm:ss')],
-    [t('examAt'), formatDateOrPlaceholder(sheet.examAt, 'YYYY-MM-DD HH:mm:ss')],
-    [t('closesAt'), formatDateOrPlaceholder(sheet.closesAt, 'YYYY-MM-DD HH:mm:ss')],
+    [t('opensAt'), formatDateOrPlaceholder(sheet.opensAt)],
+    [t('examAt'), formatDateOrPlaceholder(sheet.examAt)],
+    [t('closesAt'), formatDateOrPlaceholder(sheet.closesAt)],
     [t('assessment'), <AssessmentName key="assessment" type={sheet.assessmentType} name={sheet.assessment} />],
     [t('retake'), t(sheet.retake === 0 ? 'main' : 'retakeOption', { number: sheet.retake })],
     [t('discipline'), sheet.discipline],
