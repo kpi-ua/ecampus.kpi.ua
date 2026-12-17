@@ -6,7 +6,7 @@ import { Table, TableBody, TableCell, TableEmptyRow, TableHead, TableHeader, Tab
 import { Show } from '@/components/utils/show';
 
 import { ExportButton } from '../components/export-button';
-import { INTL_NAMESPACE } from '../translations';
+import { INTL_NAMESPACE, GROUP_COLUMNS } from '../constants';
 
 export default async function GroupsPage() {
   const [rows, t] = await Promise.all([getDeansOfficeGroupCounts(), getTranslations(INTL_NAMESPACE)]);
@@ -30,20 +30,21 @@ export default async function GroupsPage() {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>{t('department')}</TableHead>
-            <TableHead>{t('course')}</TableHead>
-            <TableHead>{t('group')}</TableHead>
-            <TableHead>{t('studentCount')}</TableHead>
+            {GROUP_COLUMNS.map(([key, label]) => (
+              <TableHead key={key}>{t(label)}</TableHead>
+            ))}
           </TableRow>
         </TableHeader>
         <TableBody>
-          <Show when={rows.length > 0} fallback={<TableEmptyRow colSpan={4}>{t('empty')}</TableEmptyRow>}>
+          <Show
+            when={rows.length > 0}
+            fallback={<TableEmptyRow colSpan={GROUP_COLUMNS.length}>{t('empty')}</TableEmptyRow>}
+          >
             {rows.map((row) => (
               <TableRow key={`${row.department}-${row.course}-${row.groupName}`}>
-                <TableCell>{row.department}</TableCell>
-                <TableCell>{row.course}</TableCell>
-                <TableCell>{row.groupName}</TableCell>
-                <TableCell>{row.studentCount}</TableCell>
+                {GROUP_COLUMNS.map(([key]) => (
+                  <TableCell key={key}>{row[key]}</TableCell>
+                ))}
               </TableRow>
             ))}
           </Show>

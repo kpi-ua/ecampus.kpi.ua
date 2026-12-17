@@ -1,21 +1,15 @@
-import { createLoader, createParser } from 'nuqs/server';
+import { createLoader } from 'nuqs/server';
 
-const positiveId = createParser({
-  parse(value) {
-    const id = Number(value);
-    return /^[1-9]\d*$/.test(value) && id <= 2147483647 ? id : null;
-  },
-  serialize: String,
-});
+import { parseAsId } from '@/app/[locale]/(private)/module/dean/search-params';
 
 export const deansOfficeSearchParams = {
-  facultyId: positiveId,
-  departmentId: positiveId,
-  course: positiveId,
-  groupId: positiveId,
-  programId: positiveId,
-  semester: positiveId,
-  periodTypeId: positiveId,
+  facultyId: parseAsId,
+  departmentId: parseAsId,
+  course: parseAsId,
+  groupId: parseAsId,
+  programId: parseAsId,
+  semester: parseAsId,
+  periodTypeId: parseAsId,
 };
 
 export const loadDeansOfficeSearchParams = createLoader(deansOfficeSearchParams);

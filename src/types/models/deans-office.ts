@@ -1,17 +1,13 @@
-export interface DeansOfficeOption {
-  id: number;
-  name: string;
-}
+import { type EntityIdName } from '@/types/models/entity-id-name';
 
-export interface DeansOfficeStudentSearchResult extends DeansOfficeOption {
+export interface DeansOfficeStudentSearchResult extends EntityIdName {
   groupId: number | null;
 }
 
 export interface DeansOfficeOptions {
-  faculties: DeansOfficeOption[];
-  departments: DeansOfficeOption[];
-  years: DeansOfficeOption[];
-  periodTypes: DeansOfficeOption[];
+  faculties: EntityIdName[];
+  departments: EntityIdName[];
+  periodTypes: EntityIdName[];
 }
 
 export interface DeansOfficeGroupCount {
@@ -21,9 +17,7 @@ export interface DeansOfficeGroupCount {
   studentCount: number;
 }
 
-export interface DeansOfficeDiscipline {
-  id: number;
-  name: string;
+export interface DeansOfficeDiscipline extends EntityIdName {
   attestationSemester: number | null;
   lecturers: string[];
   groupNames: string[];
@@ -31,6 +25,7 @@ export interface DeansOfficeDiscipline {
 
 export interface DeansOfficeReportRow {
   course: number;
+  // This report returns the degree display name from DcOKR, not an EducationLevel code.
   educationLevel: string;
   groupCount: number;
   studentCount: number;

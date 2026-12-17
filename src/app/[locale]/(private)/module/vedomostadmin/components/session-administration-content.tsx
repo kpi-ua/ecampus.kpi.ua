@@ -1,6 +1,6 @@
 import { ArrowLeft } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
-import { type ComponentProps, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 
 import { SubLayout } from '@/app/[locale]/(private)/sub-layout';
 import { Heading1, Paragraph } from '@/components/typography';
@@ -10,25 +10,33 @@ import { Link } from '@/i18n/routing';
 
 interface Props {
   children: ReactNode;
-  studentName?: string;
-  backHref?: ComponentProps<typeof Link>['href'];
+  pageTitle?: string;
+  breadcrumbs?: string[][];
+  listHref?: string;
+  back?: { href: string; label: 'backToSheets' | 'backToStudents' };
 }
 
-export const SessionAdministrationContent = async ({ children, studentName, backHref }: Props) => {
+export const SessionAdministrationContent = async ({
+  children,
+  pageTitle,
+  breadcrumbs = [],
+  listHref,
+  back,
+}: Props) => {
   const t = await getTranslations('private.session-administration');
 
   return (
     <SubLayout
-      pageTitle={studentName ?? t('title')}
-      breadcrumbs={studentName ? [['/module/vedomostadmin', t('title')]] : undefined}
+      pageTitle={pageTitle ?? t('title')}
+      breadcrumbs={listHref ? [[listHref, t('title')], ...breadcrumbs] : undefined}
       className="block"
     >
       <Heading1 className="text-3xl leading-tight lg:text-4xl lg:leading-tight">{t('title')}</Heading1>
       <Paragraph className="mt-3 mb-6 max-w-2xl text-sm text-muted-foreground">{t('description')}</Paragraph>
       <Card className="flex min-w-0 flex-col gap-6 rounded-3xl p-4 sm:p-6">
-        {backHref && (
+        {back && (
           <Button asChild variant="tertiary" size="small" icon={<ArrowLeft />} className="self-start">
-            <Link href={backHref}>{t(studentName ? 'backToStudents' : 'backToSheets')}</Link>
+            <Link href={back.href}>{t(back.label)}</Link>
           </Button>
         )}
         {children}

@@ -2,23 +2,21 @@ import { getTranslations } from 'next-intl/server';
 import { type NextRequest } from 'next/server';
 import qs from 'query-string';
 
+import { GROUP_COLUMNS, REPORT_COLUMNS, INTL_NAMESPACE } from '@/app/[locale]/(private)/module/deans-office/constants';
 import { loadDeansOfficeSearchParams } from '@/app/[locale]/(private)/module/deans-office/search-params';
 import { DEFAULT_LOCALE, LOCALE } from '@/i18n/routing';
 import { campusFetch } from '@/lib/client';
 import { createCsvResponse } from '@/lib/csv-response';
 import { formatDate } from '@/lib/utils';
-import {
-  type DeansOfficeGroupCount,
-  type DeansOfficeOption,
-  type DeansOfficeReportRow,
-} from '@/types/models/deans-office';
+import { type DeansOfficeGroupCount, type DeansOfficeReportRow } from '@/types/models/deans-office';
+import { type EntityIdName } from '@/types/models/entity-id-name';
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ kind: string }> }) {
   const { kind } = await params;
   const query = request.nextUrl.searchParams;
   const { facultyId, groupId, semester, periodTypeId } = loadDeansOfficeSearchParams(query);
   const locale = query.get('locale') === LOCALE.EN ? LOCALE.EN : DEFAULT_LOCALE;
-  const t = await getTranslations({ locale, namespace: 'private.deans-office' });
+  const t = await getTranslations({ locale, namespace: INTL_NAMESPACE });
   const filename = `deans-office-${kind}-${formatDate(new Date())}.csv`;
 
   const badRequest = () => new Response(null, { status: 400 });
@@ -33,7 +31,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   switch (kind) {
     case 'roster':
       return groupId
-        ? exportCsv<DeansOfficeOption>(
+        ? exportCsv<EntityIdName>(
             qs.stringifyUrl(
               { url: `/deans-office/groups/${groupId}/students`, query: { facultyId } },
               { skipNull: true },
@@ -46,8 +44,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     case 'groups':
       return exportCsv<DeansOfficeGroupCount>(
         '/deans-office/group-counts',
-        [t('department'), t('course'), t('group'), t('studentCount')],
-        (group) => [group.department, group.course, group.groupName, group.studentCount],
+        GROUP_COLUMNS.map(([, label]) => t(label)),
+        (row) => GROUP_COLUMNS.map(([key]) => row[key]),
       );
 
     case 'reports':
@@ -57,26 +55,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
               { url: '/deans-office/reports', query: { facultyId, semester, periodTypeId } },
               { skipNull: true },
             ),
-            [
-              t('course'),
-              t('educationLevel'),
-              t('groupCount'),
-              t('studentCount'),
-              t('attested'),
-              t('notAttested'),
-              t('threeOrMoreFailures'),
-              t('oneOrTwoFailures'),
-            ],
-            (row) => [
-              row.course,
-              row.educationLevel,
-              row.groupCount,
-              row.studentCount,
-              row.attestedCount,
-              row.notAttestedCount,
-              row.threeOrMoreFailuresCount,
-              row.oneOrTwoFailuresCount,
-            ],
+            REPORT_COLUMNS.map(([, label]) => t(label)),
+            (row) => REPORT_COLUMNS.map(([key]) => row[key]),
           )
         : badRequest();
 

@@ -7,7 +7,7 @@ import { Card } from '@/components/ui/card';
 import { type LocaleProps } from '@/types/locale-props';
 
 import { DeansOfficeNavigation } from './components/deans-office-navigation';
-import { INTL_NAMESPACE } from './translations';
+import { INTL_NAMESPACE } from './constants';
 
 export async function generateMetadata({ params }: LocaleProps) {
   const { locale } = await params;

@@ -41,6 +41,7 @@ export const EMPLOYMENT_TYPE = {
   [EmploymentType.PartTime]: 'сумісник',
   [EmploymentType.PartTimeInternal]: 'внутрішній сумісник',
   [EmploymentType.PartTimeExternal]: 'зовнішній сумісник',
+  [EmploymentType.HourlyPay]: 'погодинна оплата праці',
 };
 
 export const EMPTY_VALUE = '—';

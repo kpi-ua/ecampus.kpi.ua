@@ -1,8 +1,7 @@
-import { getTranslations } from 'next-intl/server';
 import { type SearchParams } from 'nuqs/server';
 import { range } from 'radash';
 
-import { getDeansOfficeGroups, getDeansOfficeOptions, getDeansOfficeStudents } from '@/actions/deans-office.actions';
+import { getDeansOfficeGroups, getDeansOfficeStudents } from '@/actions/deans-office.actions';
 import { Paragraph } from '@/components/typography';
 import { Table, TableBody, TableCell, TableEmptyRow, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Show } from '@/components/utils/show';
@@ -11,22 +10,19 @@ import { AddStudentSearch } from './components/add-student-search';
 import { DeansOfficeSelect } from './components/deans-office-select';
 import { ExportButton } from './components/export-button';
 import { RemoveStudentButton } from './components/remove-student-button';
-import { loadDeansOfficeSearchParams } from './search-params';
-import { INTL_NAMESPACE } from './translations';
+import { loadDeansOfficeFilters } from './load-filters';
 
 export default async function RosterPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
-  const params = await loadDeansOfficeSearchParams(searchParams);
-  const [options, t] = await Promise.all([getDeansOfficeOptions(null), getTranslations(INTL_NAMESPACE)]);
-  const departmentId = options.departments.find((item) => item.id === params.departmentId)?.id ?? null;
+  const { params, options, t, departmentId } = await loadDeansOfficeFilters(searchParams);
 
   if (!options.faculties.length) {
     return <Paragraph>{t('noFaculty')}</Paragraph>;
   }
 
   const { course, groupId } = params;
-  const groups = departmentId && course && course <= 6 ? await getDeansOfficeGroups(null, departmentId, course) : [];
+  const groups = departmentId && course && course <= 6 ? await getDeansOfficeGroups(departmentId, course) : [];
   const selected = groups.find((group) => group.id === groupId);
-  const students = selected ? await getDeansOfficeStudents(null, selected.id) : [];
+  const students = selected ? await getDeansOfficeStudents(selected.id) : [];
 
   return (
     <>

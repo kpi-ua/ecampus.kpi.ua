@@ -2,18 +2,12 @@
 
 import { useQueryStates } from 'nuqs';
 
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { type DeansOfficeOption } from '@/types/models/deans-office';
+import { FilterSelect } from '@/components/ui/filter-select';
+import { type EntityIdName } from '@/types/models/entity-id-name';
 
 import { deansOfficeSearchParams } from '../search-params';
 
-type Filter = keyof typeof deansOfficeSearchParams;
-
-const resets: Partial<Record<Filter, Filter[]>> = {
-  facultyId: ['departmentId', 'groupId', 'programId'],
-  departmentId: ['groupId', 'programId'],
-  course: ['groupId'],
-};
+type Filter = Exclude<keyof typeof deansOfficeSearchParams, 'facultyId'>;
 
 export function DeansOfficeSelect({
   name,
@@ -24,34 +18,27 @@ export function DeansOfficeSelect({
   name: Filter;
   value?: number | null;
   label: string;
-  options: DeansOfficeOption[];
+  options: EntityIdName[];
 }) {
   const [query, setQuery] = useQueryStates(deansOfficeSearchParams, { shallow: false, history: 'push' });
   const selected = options.find((option) => option.id === query[name]);
 
-  const handleValueChange = (next: string) => {
+  const handleValueChange = (next: number | null) => {
     void setQuery({
-      ...Object.fromEntries((resets[name] ?? []).map((filter) => [filter, null])),
-      [name]: Number(next),
+      ...(name === 'departmentId' && { programId: null, groupId: null }),
+      ...(name === 'course' && { groupId: null }),
+      [name]: next,
     });
   };
 
   return (
-    <Select
-      value={String(selected?.id ?? value ?? '')}
-      disabled={options.length === 0}
-      onValueChange={handleValueChange}
-    >
-      <SelectTrigger className="w-full" aria-label={label}>
-        <SelectValue placeholder={label} />
-      </SelectTrigger>
-      <SelectContent>
-        {options.map((option) => (
-          <SelectItem key={option.id} value={String(option.id)}>
-            {option.name}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <FilterSelect
+      className="grid gap-2"
+      label={label}
+      disabled={!options.length}
+      value={selected?.id ?? value ?? null}
+      options={options.map(({ id, name }) => ({ value: id, label: name }))}
+      onChange={handleValueChange}
+    />
   );
 }

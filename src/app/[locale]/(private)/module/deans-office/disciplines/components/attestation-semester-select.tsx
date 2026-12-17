@@ -1,7 +1,7 @@
 'use client';
 
+import { useMutation } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useTransition } from 'react';
 
 import { setDeansOfficeAttestationSemester } from '@/actions/deans-office.actions';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -9,25 +9,16 @@ import { useServerErrorToast } from '@/hooks/use-server-error-toast';
 
 export function AttestationSemesterSelect({ id, semester }: { id: number; semester: number | null }) {
   const t = useTranslations('private.deans-office');
-  const [pending, startTransition] = useTransition();
   const { errorToast } = useServerErrorToast();
-
-  const handleSemesterChange = (value: string) => {
-    startTransition(async () => {
-      try {
-        if (!(await setDeansOfficeAttestationSemester(id, value === '0' ? null : Number(value)))) {
-          errorToast();
-        }
-      } catch {
-        errorToast();
-      }
-    });
-  };
-
+  const semesterChange = useMutation({
+    mutationFn: (value: string) => setDeansOfficeAttestationSemester(id, value === '0' ? null : Number(value)),
+    onError: () => errorToast(),
+  });
+  const handleSemesterChange = (value: string) => semesterChange.mutate(value);
   return (
     <Select
       value={semester === null ? 'unset' : String(semester)}
-      disabled={pending}
+      disabled={semesterChange.isPending}
       onValueChange={handleSemesterChange}
     >
       <SelectTrigger aria-label={t('attestationSemester')}>

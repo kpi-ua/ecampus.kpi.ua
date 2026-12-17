@@ -1,35 +1,52 @@
 'use client';
 
+import { useMutation } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useTransition } from 'react';
 
 import { setDeansOfficeStudentGroup } from '@/actions/deans-office.actions';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
 import { useServerErrorToast } from '@/hooks/use-server-error-toast';
 import { useToast } from '@/hooks/use-toast';
-import { type DeansOfficeOption } from '@/types/models/deans-office';
+import { type EntityIdName } from '@/types/models/entity-id-name';
 
-import { StudentGroupConfirm } from './student-group-confirm';
-
-export function RemoveStudentButton({ student, group }: { student: DeansOfficeOption; group: DeansOfficeOption }) {
+export function RemoveStudentButton({ student, group }: { student: EntityIdName; group: EntityIdName }) {
   const t = useTranslations('private.deans-office');
-  const { toast } = useToast();
-  const [pending, startTransition] = useTransition();
   const { errorToast } = useServerErrorToast();
-
-  const handleRemove = () => {
-    startTransition(async () => {
-      try {
-        if (!(await setDeansOfficeStudentGroup(student.id, null, group.id))) {
-          errorToast();
-          return;
-        }
-
-        toast({ title: t('studentRemoved', { student: student.name, group: group.name }) });
-      } catch {
-        errorToast();
-      }
-    });
-  };
-
-  return <StudentGroupConfirm action="remove" student={student.name} pending={pending} onConfirm={handleRemove} />;
+  const { toast } = useToast();
+  const removal = useMutation({
+    mutationFn: () => setDeansOfficeStudentGroup(student.id, null, group.id),
+    onSuccess: () => {
+      toast({ title: t('studentRemoved', { student: student.name, group: group.name }) });
+    },
+    onError: () => errorToast(),
+  });
+  const handleRemove = () => removal.mutate();
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <Button type="button" variant="secondary" loading={removal.isPending}>
+          {t('remove')}
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent closable={false} aria-describedby={undefined}>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{t('confirmRemove', { student: student.name })}</AlertDialogTitle>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
+          <AlertDialogAction onClick={handleRemove}>{t('remove')}</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
 }
