@@ -6,7 +6,7 @@ import { group } from 'radash';
 
 import { TOKEN_COOKIE_NAME } from '@/lib/constants/common';
 import { MODULES } from '@/lib/constants/modules';
-import { getJWTPayload, hasModuleAccess } from '@/lib/jwt';
+import { getJWTPayload } from '@/lib/jwt';
 import { CampusJwtPayload } from '@/types/campus-jwt-payload';
 import { ProfileArea } from '@/types/enums/profile-area';
 import { MenuGroup } from '@/types/menu-item-meta';
@@ -82,7 +82,7 @@ export const getModuleMenuSection = async (): Promise<MenuGroup[]> => {
     const t = await getTranslations('global.modules');
     const profileArea = userDetails.studentProfile ? ProfileArea.Student : ProfileArea.Employee;
     const isEmployee = profileArea === ProfileArea.Employee;
-    const availableModules = MODULES.filter((module) => hasModuleAccess(jwtPayload.modules, module.name));
+    const availableModules = MODULES.filter((module) => jwtPayload.modules.includes(module.name));
     const groups = group(availableModules, (module) => module.group || module.name);
 
     const composeMenuGroup = getMenuGroupComposer(t);

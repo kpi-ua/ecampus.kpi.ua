@@ -1,8 +1,6 @@
 import { NextRequest } from 'next/server';
 import UrlPattern from 'url-pattern';
 
-import { hasModuleAccess } from '@/lib/jwt';
-
 import { MODULES_BASE_PATH } from './contants';
 import { intlProxy } from './intl.proxy';
 import { getAuthInfo, gotoNotFound, matchesUrl } from './utils';
@@ -24,7 +22,7 @@ const isAuthorized = async (request: NextRequest) => {
 
   const { module } = match;
 
-  return hasModuleAccess(payload.modules, module);
+  return payload.modules.includes(module);
 };
 
 export const authorizationProxy = async (request: NextRequest) => {
