@@ -117,6 +117,7 @@ export function SessionSheetsTable({ sheets }: Props) {
             <Label htmlFor="session-group-search">{t('group')}</Label>
             <Input
               id="session-group-search"
+              type="search"
               className="w-full sm:w-64"
               value={query.group}
               onChange={(event) => setSearch('group')(event.target.value)}
@@ -128,6 +129,7 @@ export function SessionSheetsTable({ sheets }: Props) {
               <Label htmlFor="session-lecturer-search">{t('lecturer')}</Label>
               <Input
                 id="session-lecturer-search"
+                type="search"
                 className="w-full sm:w-80"
                 value={query.lecturer}
                 onChange={(event) => setSearch('lecturer')(event.target.value)}
