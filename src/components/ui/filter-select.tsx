@@ -13,6 +13,7 @@ interface Props<Value extends string | number> {
   options: { value: Value; label: string }[];
   onChange: (value: Value | null) => void;
   className?: string;
+  disabled?: boolean;
 }
 
 const getOptionKey = (value: string | number) => typeof value + ':' + value;
@@ -24,6 +25,7 @@ export const FilterSelect = <Value extends string | number>({
   options,
   onChange,
   className,
+  disabled,
 }: Props<Value>) => {
   const id = useId();
 
@@ -44,7 +46,11 @@ export const FilterSelect = <Value extends string | number>({
       <Label className="shrink-0 text-neutral-700" htmlFor={id}>
         {label}
       </Label>
-      <Select value={value === null ? 'all' : getOptionKey(value)} onValueChange={handleValueChange}>
+      <Select
+        disabled={disabled}
+        value={value === null ? 'all' : getOptionKey(value)}
+        onValueChange={handleValueChange}
+      >
         <SelectTrigger id={id} variant="small" className="min-w-0 flex-1 bg-white text-left">
           <SelectValue />
         </SelectTrigger>
