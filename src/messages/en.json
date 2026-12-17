@@ -68,7 +68,7 @@
       "rnpupd2": "RNP Editing KM 2",
       "voteresult": "Survey results",
       "vedomostadmin": "Session Administrator",
-      "deputy-dean": "Deputy Dean",
+      "dean-deputy": "Deputy Dean",
       "zavkaf": "Head of Department",
       "dean": "Dean",
       "ekk": "EKK",
@@ -1716,7 +1716,7 @@
       "title": "Calendar control results",
       "subtitle": "This presents the results of calendar controls by semester, indicating disciplines, teachers, and grades according to the educational process schedule."
     },
-    "deputy-dean": {
+    "dean-deputy": {
       "title": "Deputy dean office",
       "sheetCount": "{count, plural, one {# sheet} other {# sheets}}",
       "sections": {

@@ -1,0 +1,42 @@
+import { getTranslations } from 'next-intl/server';
+
+import { getDeputyDeanSheetMarks } from '@/actions/dean-deputy.actions';
+import { DeputyDeanSheetMarksTable } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-sheet-marks-table';
+
+const INTL_NAMESPACE = 'private.dean-deputy';
+
+export const dynamic = 'force-dynamic';
+
+interface Props {
+  params: Promise<{
+    locale: string;
+    departmentId: string;
+    groupId: string;
+    disciplineId: string;
+    monitoringId: string;
+  }>;
+}
+
+export async function generateMetadata({ params }: Props) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: INTL_NAMESPACE });
+  return { title: t('views.sheet') };
+}
+
+export default async function MonitoringPage({ params }: Props) {
+  const route = await params;
+  const departmentId = Number(route.departmentId);
+  const groupId = Number(route.groupId);
+  const disciplineId = Number(route.disciplineId);
+  const monitoringId = Number(route.monitoringId);
+  const items = await getDeputyDeanSheetMarks(monitoringId);
+  return (
+    <DeputyDeanSheetMarksTable
+      monitoringId={monitoringId}
+      marks={items}
+      departmentId={departmentId}
+      groupId={groupId}
+      disciplineId={disciplineId}
+    />
+  );
+}
