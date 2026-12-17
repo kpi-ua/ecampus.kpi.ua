@@ -1,3 +1,4 @@
+import { type EducationLevel } from '@/types/enums/education-level';
 import { type Department } from '@/types/models/dean';
 import { EntityIdName } from '@/types/models/entity-id-name';
 
@@ -133,7 +134,7 @@ export interface DeputyDeanDepartmentStatistics {
 }
 
 export interface DeputyDeanCourseIndicators {
-  educationLevel: 'bachelor' | 'master' | 'phd';
+  educationLevel: EducationLevel;
   course: number;
   groupCount: number;
   moduleCount: number;
@@ -141,17 +142,17 @@ export interface DeputyDeanCourseIndicators {
   filledSheetCount: number;
 }
 
-export interface DeputyDeanDepartmentIndicators {
+export interface DeputyDeanDepartmentIndicators<TCourse = DeputyDeanCourseIndicators> {
   faculty: string;
   department: EntityIdName;
-  curriculum: DeputyDeanCourseIndicators[];
-  outwardTeaching: DeputyDeanCourseIndicators[];
+  curriculum: TCourse[];
+  outwardTeaching: TCourse[];
 }
 
-export interface DeputyDeanDepartmentSummary {
+export interface DeputyDeanDepartmentSummary<TCourse = DeputyDeanCourseIndicators> {
   yearId: number;
   semester: number;
-  departments: DeputyDeanDepartmentIndicators[];
+  departments: DeputyDeanDepartmentIndicators<TCourse>[];
 }
 
 export type DeputyDeanDepartment = Pick<Department, 'id' | 'name' | 'faculty'>;

@@ -9,6 +9,7 @@ import { DeputyDeanView } from '@/app/[locale]/(private)/module/deputy-dean/cons
 import { DeputyDeanCourseIndicators } from '@/app/[locale]/(private)/module/deputy-dean/types';
 import { Heading3, Paragraph } from '@/components/typography';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { EducationLevel } from '@/types/enums/education-level';
 
 const INTL_NAMESPACE = 'private.deputy-dean';
 
@@ -16,9 +17,9 @@ export const dynamic = 'force-dynamic';
 
 const metrics = ['groupCount', 'moduleCount', 'sheetCount', 'filledSheetCount'] as const;
 const courses = [
-  { educationLevel: 'bachelor', count: 4 },
-  { educationLevel: 'master', count: 2 },
-  { educationLevel: 'phd', count: 2 },
+  { educationLevel: EducationLevel.Bachelor, label: 'summary.bachelor', count: 4 },
+  { educationLevel: EducationLevel.MasterProfessional, label: 'summary.master', count: 2 },
+  { educationLevel: EducationLevel.PhD, label: 'summary.phd', count: 2 },
 ] as const;
 
 interface Props {
@@ -52,7 +53,7 @@ export default async function MonitoringPage({ params }: Props) {
             </TableHead>
             {courses.map((level) => (
               <TableHead key={level.educationLevel} colSpan={level.count} className="[&>span]:justify-center">
-                {t(`summary.${level.educationLevel}`)}
+                {t(level.label)}
               </TableHead>
             ))}
           </TableRow>
