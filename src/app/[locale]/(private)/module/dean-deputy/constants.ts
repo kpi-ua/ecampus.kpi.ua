@@ -3,7 +3,6 @@ export enum DeputyDeanView {
   Results = 'results',
   MonitoringGroups = 'monitoring-groups',
   DepartmentGroups = 'department-groups',
-  DepartmentEmployees = 'department-employees',
   GroupLoad = 'group-load',
   Sheets = 'sheets',
   Sheet = 'sheet',

@@ -7,8 +7,8 @@ import {
   getDeputyDeanAgreements,
   getDeputyDeanStudentResults,
 } from '@/actions/dean-deputy.actions';
+import { DeputyDeanPageLayout } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-page-layout';
 import { DeputyDeanReportHeader } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-report-header';
-import { DeputyDeanTabs } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-tabs';
 import { DeputyDeanView } from '@/app/[locale]/(private)/module/dean-deputy/constants';
 import { StudentAttestationTable } from '@/app/[locale]/(private)/module/dean/(directory)/students/[studentId]/components/student-attestation-table';
 import { StudentSummary } from '@/app/[locale]/(private)/module/dean/(directory)/students/[studentId]/components/student-summary';
@@ -57,7 +57,7 @@ export default async function StudentResultsPage({ params, searchParams }: Props
   const group = groups?.find((item) => item.group.id === groupId);
   const title = record?.fullName ?? student?.fullName ?? t('views.results');
   return (
-    <DeputyDeanTabs pageTitle={title} section="groups">
+    <DeputyDeanPageLayout pageTitle={title} section="groups">
       <DeputyDeanReportHeader parent={{ view: DeputyDeanView.Groups }} title={title} />
       <StudentSummary
         student={{
@@ -109,6 +109,6 @@ export default async function StudentResultsPage({ params, searchParams }: Props
           )}
         </TabsContent>
       </Tabs>
-    </DeputyDeanTabs>
+    </DeputyDeanPageLayout>
   );
 }

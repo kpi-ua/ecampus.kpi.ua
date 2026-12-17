@@ -2,9 +2,9 @@ import { getTranslations } from 'next-intl/server';
 
 import { DeputyDeanCount } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-count';
 import { DeputyDeanExport } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-export';
+import { DeputyDeanPageLayout } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-page-layout';
 import { DeputyDeanReportHeader } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-report-header';
 import { DeputyDeanSemesterFilter } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-semester-filter';
-import { DeputyDeanTabs } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-tabs';
 import { DeputyDeanView } from '@/app/[locale]/(private)/module/dean-deputy/constants';
 import { Paragraph } from '@/components/typography';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -25,7 +25,7 @@ export const DeputyDeanStatistics = async ({ departmentId, allItems, semester, o
   const selectedSemester = semesters.find((value) => String(value) === semester);
   const items = selectedSemester === undefined ? allItems : allItems.filter((row) => row.semester === selectedSemester);
   return (
-    <DeputyDeanTabs pageTitle={title}>
+    <DeputyDeanPageLayout pageTitle={title}>
       <DeputyDeanReportHeader parent={{ view: DeputyDeanView.MonitoringGroups }} title={title}>
         <DeputyDeanExport
           query={{ report: 'statistics', departmentId, semester: selectedSemester, outward }}
@@ -66,6 +66,6 @@ export const DeputyDeanStatistics = async ({ departmentId, allItems, semester, o
           </TableBody>
         </Table>
       </Show>
-    </DeputyDeanTabs>
+    </DeputyDeanPageLayout>
   );
 };

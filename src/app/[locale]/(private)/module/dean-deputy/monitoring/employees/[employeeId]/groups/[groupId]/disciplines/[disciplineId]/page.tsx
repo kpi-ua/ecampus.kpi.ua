@@ -1,9 +1,11 @@
 import { getTranslations } from 'next-intl/server';
+import { notFound } from 'next/navigation';
+import { parseAsInteger } from 'nuqs/server';
 
 import { getDeputyDeanSheets } from '@/actions/dean-deputy.actions';
+import { DeputyDeanPageLayout } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-page-layout';
 import { DeputyDeanReportHeader } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-report-header';
 import { DeputyDeanSheetsTable } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-sheets-table';
-import { DeputyDeanTabs } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-tabs';
 import { DeputyDeanView } from '@/app/[locale]/(private)/module/dean-deputy/constants';
 import { getDeputyDeanReportPath } from '@/app/[locale]/(private)/module/dean-deputy/utils/report-path';
 
@@ -12,7 +14,8 @@ const INTL_NAMESPACE = 'private.dean-deputy';
 export const dynamic = 'force-dynamic';
 
 interface Props {
-  params: Promise<{ locale: string; departmentId: string; employeeId: string; groupId: string; disciplineId: string }>;
+  params: Promise<{ locale: string; employeeId: string; groupId: string; disciplineId: string }>;
+  searchParams: Promise<{ departmentId?: string | string[] }>;
 }
 
 export async function generateMetadata({ params }: Props) {
@@ -21,16 +24,19 @@ export async function generateMetadata({ params }: Props) {
   return { title: t('navigation.lecturerSheets') };
 }
 
-export default async function MonitoringPage({ params }: Props) {
-  const route = await params;
-  const departmentId = Number(route.departmentId);
+export default async function MonitoringPage({ params, searchParams }: Props) {
+  const [route, query] = await Promise.all([params, searchParams]);
+  const departmentId = parseAsInteger.parseServerSide(query.departmentId);
+  if (departmentId === null) {
+    notFound();
+  }
   const employeeId = Number(route.employeeId);
   const groupId = Number(route.groupId);
   const disciplineId = Number(route.disciplineId);
   const t = await getTranslations(INTL_NAMESPACE);
   const items = await getDeputyDeanSheets(groupId, disciplineId, employeeId);
   return (
-    <DeputyDeanTabs
+    <DeputyDeanPageLayout
       pageTitle={t('navigation.lecturerSheets')}
       breadcrumb={[
         getDeputyDeanReportPath({ view: DeputyDeanView.EmployeeLoad, departmentId, employeeId }),
@@ -44,6 +50,6 @@ export default async function MonitoringPage({ params }: Props) {
           .join(' · ')}
       />
       <DeputyDeanSheetsTable sheets={items} departmentId={departmentId} employeeId={employeeId} />
-    </DeputyDeanTabs>
+    </DeputyDeanPageLayout>
   );
 }

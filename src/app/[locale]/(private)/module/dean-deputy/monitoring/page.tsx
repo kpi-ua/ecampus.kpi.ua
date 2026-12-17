@@ -2,7 +2,6 @@ import { getTranslations } from 'next-intl/server';
 
 import { getDeputyDeanDepartments } from '@/actions/dean-deputy.actions';
 import { DeputyDeanMonitoringTabs } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-monitoring-tabs';
-import { DeputyDeanTabs } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-tabs';
 import { DeputyDeanView } from '@/app/[locale]/(private)/module/dean-deputy/constants';
 import { getDeputyDeanReportPath } from '@/app/[locale]/(private)/module/dean-deputy/utils/report-path';
 import { Paragraph } from '@/components/typography';
@@ -29,7 +28,7 @@ export default async function MonitoringPage() {
   const t = await getTranslations(INTL_NAMESPACE);
   const departments = await getDeputyDeanDepartments();
   return (
-    <DeputyDeanTabs pageTitle={t('navigation.departments')}>
+    <>
       <DeputyDeanMonitoringTabs view={DeputyDeanView.MonitoringGroups} />
       <Show
         when={departments.length > 0}
@@ -88,6 +87,6 @@ export default async function MonitoringPage() {
           </TableBody>
         </Table>
       </Show>
-    </DeputyDeanTabs>
+    </>
   );
 }

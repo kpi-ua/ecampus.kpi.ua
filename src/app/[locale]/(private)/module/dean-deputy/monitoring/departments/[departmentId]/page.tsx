@@ -1,8 +1,8 @@
 import { getTranslations } from 'next-intl/server';
 
 import { getDeputyDeanDepartments, getDeputyDeanMonitoringGroups } from '@/actions/dean-deputy.actions';
+import { DeputyDeanPageLayout } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-page-layout';
 import { DeputyDeanReportHeader } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-report-header';
-import { DeputyDeanTabs } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-tabs';
 import { DeputyDeanView } from '@/app/[locale]/(private)/module/dean-deputy/constants';
 import { Paragraph } from '@/components/typography';
 
@@ -31,7 +31,7 @@ export default async function MonitoringPage({ params }: Props) {
   ]);
   const department = departments.find((item) => item.id === departmentId);
   return (
-    <DeputyDeanTabs pageTitle={t('navigation.groups')}>
+    <DeputyDeanPageLayout pageTitle={t('navigation.groups')}>
       <DeputyDeanReportHeader
         parent={{ view: DeputyDeanView.MonitoringGroups }}
         title={[t('navigation.groups'), department?.name].filter(Boolean).join(' · ')}
@@ -41,6 +41,6 @@ export default async function MonitoringPage({ params }: Props) {
       ) : (
         <Paragraph className="my-0 py-12 text-center text-muted-foreground">{t('restricted')}</Paragraph>
       )}
-    </DeputyDeanTabs>
+    </DeputyDeanPageLayout>
   );
 }

@@ -1,53 +1,47 @@
+'use client';
+
 import { useTranslations } from 'next-intl';
-import { ReactNode } from 'react';
+import { type ReactNode } from 'react';
 
-import { DeputyDeanView } from '@/app/[locale]/(private)/module/dean-deputy/constants';
-import { SubLayout } from '@/app/[locale]/(private)/sub-layout';
-import { Heading2 } from '@/components/typography';
-import { Card } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Link } from '@/i18n/routing';
+import { useRouter } from '@/i18n/routing';
 
-import { DeputyDeanSection } from '../types';
+import { DeputyDeanView } from '../constants';
+import { type DeputyDeanSection } from '../types';
 import { getDeputyDeanReportPath } from '../utils/report-path';
 
+const sections = ['groups', 'monitoring'] as const;
+
 interface Props {
-  pageTitle: string;
-  root?: boolean;
-  breadcrumb?: [string, string];
-  section?: DeputyDeanSection;
+  section: DeputyDeanSection;
   children: ReactNode;
 }
 
-export const DeputyDeanTabs = ({ section = 'monitoring', children, pageTitle, root, breadcrumb }: Props) => {
+export const DeputyDeanTabs = ({ section, children }: Props) => {
   const t = useTranslations('private.dean-deputy');
+  const router = useRouter();
 
-  const breadcrumbs = root ? [] : [[getDeputyDeanReportPath({ view: DeputyDeanView.Groups }), t('title')]];
-  if (breadcrumb) {
-    breadcrumbs.push(breadcrumb);
-  }
+  const handleSectionChange = (value: string) =>
+    router.push(
+      getDeputyDeanReportPath({
+        view: value === 'groups' ? DeputyDeanView.Groups : DeputyDeanView.MonitoringGroups,
+      }),
+    );
+
   return (
-    <SubLayout pageTitle={pageTitle} breadcrumbs={breadcrumbs}>
-      <div className="col-span-full flex w-full min-w-0 flex-col gap-4 pb-8">
-        <Heading2>{t('title')}</Heading2>
-        <Tabs value={section} activationMode="manual">
-          <TabsList className="bg-white" aria-label={t('title')}>
-            <TabsTrigger value="groups" asChild>
-              <Link href={getDeputyDeanReportPath({ view: DeputyDeanView.Groups })}>{t('sections.groups')}</Link>
+    <Tabs value={section} activationMode="manual" onValueChange={handleSectionChange}>
+      <div className="overflow-x-auto">
+        <TabsList className="bg-white" size="medium" aria-label={t('title')}>
+          {sections.map((item) => (
+            <TabsTrigger key={item} value={item} className="h-9">
+              {t(`sections.${item}`)}
             </TabsTrigger>
-            <TabsTrigger value="monitoring" asChild>
-              <Link href={getDeputyDeanReportPath({ view: DeputyDeanView.MonitoringGroups })}>
-                {t('sections.monitoring')}
-              </Link>
-            </TabsTrigger>
-          </TabsList>
-          <TabsContent value={section} className="mt-5 min-w-0">
-            <Card className="flex w-full max-w-[1320px] min-w-0 flex-col gap-6 rounded-[20px] bg-white p-5 shadow-lg sm:p-6">
-              {children}
-            </Card>
-          </TabsContent>
-        </Tabs>
+          ))}
+        </TabsList>
       </div>
-    </SubLayout>
+      <TabsContent value={section} className="mt-5 min-w-0">
+        {children}
+      </TabsContent>
+    </Tabs>
   );
 };

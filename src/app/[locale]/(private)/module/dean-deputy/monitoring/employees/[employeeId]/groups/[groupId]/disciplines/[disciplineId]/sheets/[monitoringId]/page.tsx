@@ -1,4 +1,6 @@
 import { getTranslations } from 'next-intl/server';
+import { notFound } from 'next/navigation';
+import { parseAsInteger } from 'nuqs/server';
 
 import { getDeputyDeanSheetMarks } from '@/actions/dean-deputy.actions';
 import { DeputyDeanSheetMarksTable } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-sheet-marks-table';
@@ -10,12 +12,12 @@ export const dynamic = 'force-dynamic';
 interface Props {
   params: Promise<{
     locale: string;
-    departmentId: string;
     employeeId: string;
     groupId: string;
     disciplineId: string;
     monitoringId: string;
   }>;
+  searchParams: Promise<{ departmentId?: string | string[] }>;
 }
 
 export async function generateMetadata({ params }: Props) {
@@ -24,9 +26,12 @@ export async function generateMetadata({ params }: Props) {
   return { title: t('views.sheet') };
 }
 
-export default async function MonitoringPage({ params }: Props) {
-  const route = await params;
-  const departmentId = Number(route.departmentId);
+export default async function MonitoringPage({ params, searchParams }: Props) {
+  const [route, query] = await Promise.all([params, searchParams]);
+  const departmentId = parseAsInteger.parseServerSide(query.departmentId);
+  if (departmentId === null) {
+    notFound();
+  }
   const employeeId = Number(route.employeeId);
   const groupId = Number(route.groupId);
   const disciplineId = Number(route.disciplineId);

@@ -11,8 +11,8 @@ import { EMPTY_VALUE } from '@/lib/constants/common';
 import { DeputyDeanView } from '../constants';
 import { getDeputyDeanReportPath } from '../utils/report-path';
 import { DeputyDeanExport } from './dean-deputy-export';
+import { DeputyDeanPageLayout } from './dean-deputy-page-layout';
 import { DeputyDeanReportHeader } from './dean-deputy-report-header';
-import { DeputyDeanTabs } from './dean-deputy-tabs';
 interface Props {
   monitoringId: number;
   marks: DeputyDeanSheetMark[];
@@ -34,7 +34,10 @@ export const DeputyDeanSheetMarksTable = async ({
   const headers = [t('columns.student'), ...columns, t('total')];
   const parent = { view: DeputyDeanView.Sheets, departmentId, groupId, disciplineId, employeeId } as const;
   return (
-    <DeputyDeanTabs pageTitle={t('views.sheet')} breadcrumb={[getDeputyDeanReportPath(parent), t('views.sheets')]}>
+    <DeputyDeanPageLayout
+      pageTitle={t('views.sheet')}
+      breadcrumb={[getDeputyDeanReportPath(parent), t('views.sheets')]}
+    >
       <DeputyDeanReportHeader parent={parent} title={marks[0]?.sheetName || t('views.sheet')}>
         <DeputyDeanExport query={{ report: 'marks', monitoringId }} disabled={!rows.length} />
       </DeputyDeanReportHeader>
@@ -70,6 +73,6 @@ export const DeputyDeanSheetMarksTable = async ({
       <Show when={!rows.some((row) => row.total !== null)}>
         <Paragraph className="my-0 py-8 text-center text-sm text-muted-foreground">{t('noMarks')}</Paragraph>
       </Show>
-    </DeputyDeanTabs>
+    </DeputyDeanPageLayout>
   );
 };

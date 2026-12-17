@@ -2,8 +2,8 @@ import { getTranslations } from 'next-intl/server';
 
 import { getDeputyDeanGroupDisciplines } from '@/actions/dean-deputy.actions';
 import { DeputyDeanCount } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-count';
+import { DeputyDeanPageLayout } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-page-layout';
 import { DeputyDeanReportHeader } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-report-header';
-import { DeputyDeanTabs } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-tabs';
 import { DeputyDeanView } from '@/app/[locale]/(private)/module/dean-deputy/constants';
 import { getDeputyDeanReportPath } from '@/app/[locale]/(private)/module/dean-deputy/utils/report-path';
 import { Paragraph } from '@/components/typography';
@@ -32,7 +32,7 @@ export default async function MonitoringPage({ params }: Props) {
   const t = await getTranslations(INTL_NAMESPACE);
   const items = await getDeputyDeanGroupDisciplines(groupId);
   return (
-    <DeputyDeanTabs
+    <DeputyDeanPageLayout
       pageTitle={t('navigation.group')}
       breadcrumb={[
         getDeputyDeanReportPath({ view: DeputyDeanView.DepartmentGroups, departmentId }),
@@ -84,6 +84,6 @@ export default async function MonitoringPage({ params }: Props) {
           </TableBody>
         </Table>
       </Show>
-    </DeputyDeanTabs>
+    </DeputyDeanPageLayout>
   );
 }

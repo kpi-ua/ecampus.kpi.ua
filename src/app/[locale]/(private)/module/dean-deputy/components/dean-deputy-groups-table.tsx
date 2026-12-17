@@ -33,9 +33,13 @@ export const DeputyDeanGroupsTable = ({ groups }: Props) => {
   const studentsMutation = useMutation({ mutationFn: getDeputyDeanAgreements });
   const { errorToast } = useServerErrorToast();
 
-  const [department, setDepartment] = useState<string | null>(null);
+  const [selectedDepartment, setSelectedDepartment] = useState<string | null>(null);
   const [course, setCourse] = useState<number | null>(null);
   const departments = [...new Set(groups.map((row) => row.department).filter(Boolean))].sort();
+  const department =
+    selectedDepartment !== null && departments.includes(selectedDepartment)
+      ? selectedDepartment
+      : (departments[0] ?? null);
   const courses = [...new Set(groups.map((row) => row.course))].sort((a, b) => a - b);
   const filtered = groups.filter(
     (row) => (department === null || row.department === department) && (course === null || row.course === course),
@@ -71,10 +75,9 @@ export const DeputyDeanGroupsTable = ({ groups }: Props) => {
         <FilterSelect
           className="w-full max-w-md"
           label={t('columns.department')}
-          allLabel={t('allDepartments')}
           value={department}
           options={departments.map((value) => ({ value, label: value }))}
-          onChange={setDepartment}
+          onChange={setSelectedDepartment}
         />
         <FilterSelect
           className="w-56"

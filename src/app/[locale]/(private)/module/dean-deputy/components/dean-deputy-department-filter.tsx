@@ -11,14 +11,13 @@ import { getDeputyDeanReportPath } from '../utils/report-path';
 interface Props {
   departments: DeputyDeanDepartment[];
   departmentId: number;
-  view: DeputyDeanView.DepartmentEmployees | DeputyDeanView.Summary;
 }
-export const DeputyDeanDepartmentFilter = ({ departments, departmentId, view }: Props) => {
+export const DeputyDeanDepartmentFilter = ({ departments, departmentId }: Props) => {
   const router = useRouter();
   const t = useTranslations('private.dean-deputy');
   const handleDepartmentChange = (value: number | null) => {
     if (value !== null) {
-      router.push(getDeputyDeanReportPath({ view, departmentId: value }));
+      router.push(getDeputyDeanReportPath({ view: DeputyDeanView.Employees, departmentId: value }));
     }
   };
   return (

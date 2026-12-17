@@ -1,19 +1,18 @@
-import { getTranslations } from 'next-intl/server';
+'use client';
 
-import { getDeputyDeanDepartments, getDeputyDeanDepartmentSummary } from '@/actions/dean-deputy.actions';
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+
 import { DeputyDeanCount } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-count';
-import { DeputyDeanDepartmentFilter } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-department-filter';
-import { DeputyDeanMonitoringTabs } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-monitoring-tabs';
-import { DeputyDeanTabs } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-tabs';
-import { DeputyDeanView } from '@/app/[locale]/(private)/module/dean-deputy/constants';
-import { DeputyDeanCourseIndicators } from '@/app/[locale]/(private)/module/dean-deputy/types';
+import {
+  DeputyDeanCourseIndicators,
+  DeputyDeanDepartment,
+  DeputyDeanDepartmentIndicators,
+} from '@/app/[locale]/(private)/module/dean-deputy/types';
 import { Heading3, Paragraph } from '@/components/typography';
+import { FilterSelect } from '@/components/ui/filter-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { EducationLevel } from '@/types/enums/education-level';
-
-const INTL_NAMESPACE = 'private.dean-deputy';
-
-export const dynamic = 'force-dynamic';
 
 const metrics = ['groupCount', 'moduleCount', 'sheetCount', 'filledSheetCount'] as const;
 const courses = [
@@ -23,23 +22,15 @@ const courses = [
 ] as const;
 
 interface Props {
-  params: Promise<{ locale: string; departmentId: string }>;
+  departments: DeputyDeanDepartment[];
+  indicators: DeputyDeanDepartmentIndicators[];
 }
 
-export async function generateMetadata({ params }: Props) {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: INTL_NAMESPACE });
-  return { title: t('views.summary') };
-}
-
-export default async function MonitoringPage({ params }: Props) {
-  const departmentId = Number((await params).departmentId);
-  const t = await getTranslations(INTL_NAMESPACE);
-  const [report, options] = await Promise.all([
-    getDeputyDeanDepartmentSummary(departmentId),
-    getDeputyDeanDepartments(),
-  ]);
-  const department = report.departments.find((item) => item.department.id === departmentId);
+export const DeputyDeanSummary = ({ departments, indicators }: Props) => {
+  const t = useTranslations('private.dean-deputy');
+  const [selectedDepartmentId, setSelectedDepartmentId] = useState<number | null>(null);
+  const departmentId = departments.find(({ id }) => id === selectedDepartmentId)?.id ?? departments[0]?.id ?? null;
+  const department = indicators.find((item) => item.department.id === departmentId);
 
   const renderIndicators = (indicators: DeputyDeanCourseIndicators[], title: string) => (
     <section className="flex min-w-0 flex-col gap-3">
@@ -92,9 +83,14 @@ export default async function MonitoringPage({ params }: Props) {
   );
 
   return (
-    <DeputyDeanTabs pageTitle={t('views.summary')}>
-      <DeputyDeanMonitoringTabs view={DeputyDeanView.Summary} />
-      <DeputyDeanDepartmentFilter departments={options} departmentId={departmentId} view={DeputyDeanView.Summary} />
+    <>
+      <FilterSelect
+        className="max-w-md"
+        label={t('columns.department')}
+        value={departmentId}
+        options={departments.map(({ id, name }) => ({ value: id, label: name.trim() }))}
+        onChange={setSelectedDepartmentId}
+      />
       {department ? (
         <>
           {renderIndicators(department.curriculum, t('summary.curriculum'))}
@@ -103,6 +99,6 @@ export default async function MonitoringPage({ params }: Props) {
       ) : (
         <Paragraph className="my-0 py-12 text-center text-sm text-muted-foreground">{t('empty')}</Paragraph>
       )}
-    </DeputyDeanTabs>
+    </>
   );
-}
+};

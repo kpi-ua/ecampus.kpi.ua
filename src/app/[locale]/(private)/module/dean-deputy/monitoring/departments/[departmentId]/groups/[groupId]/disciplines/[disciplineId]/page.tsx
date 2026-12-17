@@ -1,9 +1,9 @@
 import { getTranslations } from 'next-intl/server';
 
 import { getDeputyDeanSheets } from '@/actions/dean-deputy.actions';
+import { DeputyDeanPageLayout } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-page-layout';
 import { DeputyDeanReportHeader } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-report-header';
 import { DeputyDeanSheetsTable } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-sheets-table';
-import { DeputyDeanTabs } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-tabs';
 import { DeputyDeanView } from '@/app/[locale]/(private)/module/dean-deputy/constants';
 import { getDeputyDeanReportPath } from '@/app/[locale]/(private)/module/dean-deputy/utils/report-path';
 
@@ -29,7 +29,7 @@ export default async function MonitoringPage({ params }: Props) {
   const t = await getTranslations(INTL_NAMESPACE);
   const items = await getDeputyDeanSheets(groupId, disciplineId);
   return (
-    <DeputyDeanTabs
+    <DeputyDeanPageLayout
       pageTitle={t('views.sheets')}
       breadcrumb={[
         getDeputyDeanReportPath({ view: DeputyDeanView.GroupLoad, departmentId, groupId }),
@@ -41,6 +41,6 @@ export default async function MonitoringPage({ params }: Props) {
         title={[t('views.sheets'), items[0]?.discipline.name, items[0]?.group.name].filter(Boolean).join(' · ')}
       />
       <DeputyDeanSheetsTable sheets={items} departmentId={departmentId} />
-    </DeputyDeanTabs>
+    </DeputyDeanPageLayout>
   );
 }
