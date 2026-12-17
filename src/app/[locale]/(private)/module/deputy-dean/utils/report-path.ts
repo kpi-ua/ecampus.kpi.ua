@@ -22,15 +22,9 @@ export const getDeputyDeanReportPath = (query: DeputyDeanQuery): string => {
     case DeputyDeanView.EmployeeLoad:
       return `${departmentPath(query.departmentId)}/employees/${query.employeeId}`;
     case DeputyDeanView.Sheets: {
-      const parent =
-        query.employeeId === undefined
-          ? getDeputyDeanReportPath({
-              view: DeputyDeanView.GroupLoad,
-              departmentId: query.departmentId,
-              groupId: query.groupId,
-            })
-          : `${getDeputyDeanReportPath({ view: DeputyDeanView.EmployeeLoad, departmentId: query.departmentId, employeeId: query.employeeId })}/groups/${query.groupId}`;
-      return `${parent}/disciplines/${query.disciplineId}`;
+      const department = departmentPath(query.departmentId);
+      const parent = query.employeeId === undefined ? department : `${department}/employees/${query.employeeId}`;
+      return `${parent}/groups/${query.groupId}/disciplines/${query.disciplineId}`;
     }
     case DeputyDeanView.Sheet:
       return `${getDeputyDeanReportPath({ ...query, view: DeputyDeanView.Sheets })}/sheets/${query.monitoringId}`;

@@ -9,7 +9,7 @@ import { DeputyDeanView } from '@/app/[locale]/(private)/module/deputy-dean/cons
 import { SpinnerGap } from '@/app/images';
 import { Heading3, Heading4, Paragraph } from '@/components/typography';
 import { Badge } from '@/components/ui/badge';
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
+import { FilterSelect } from '@/components/ui/filter-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { TableExpandButton } from '@/components/ui/table-expand-button';
 import { Show } from '@/components/utils/show';
@@ -33,13 +33,12 @@ export const DeputyDeanGroupsTable = ({ groups }: Props) => {
   const studentsMutation = useMutation({ mutationFn: getDeputyDeanAgreements });
   const { errorToast } = useServerErrorToast();
 
-  const [department, setDepartment] = useState('all');
-  const [course, setCourse] = useState('all');
+  const [department, setDepartment] = useState<string | null>(null);
+  const [course, setCourse] = useState<number | null>(null);
   const departments = [...new Set(groups.map((row) => row.department).filter(Boolean))].sort();
   const courses = [...new Set(groups.map((row) => row.course))].sort((a, b) => a - b);
   const filtered = groups.filter(
-    (row) =>
-      (department === 'all' || row.department === department) && (course === 'all' || String(row.course) === course),
+    (row) => (department === null || row.department === department) && (course === null || row.course === course),
   );
 
   const toggleGroup = async (groupId: number) => {
@@ -75,38 +74,22 @@ export const DeputyDeanGroupsTable = ({ groups }: Props) => {
         />
       </div>
       <div className="flex flex-wrap gap-6">
-        <div className="flex min-w-0 items-center gap-3">
-          <label htmlFor="department">{t('columns.department')}</label>
-          <Select value={department} onValueChange={setDepartment}>
-            <SelectTrigger id="department" className="w-88 max-w-full min-w-0">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{t('allDepartments')}</SelectItem>
-              {departments.map((name) => (
-                <SelectItem key={name} value={name}>
-                  {name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="flex items-center gap-3">
-          <label htmlFor="course">{t('columns.course')}</label>
-          <Select value={course} onValueChange={setCourse}>
-            <SelectTrigger id="course" className="w-32">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{t('allCourses')}</SelectItem>
-              {courses.map((year) => (
-                <SelectItem key={year} value={String(year)}>
-                  {year}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <FilterSelect
+          className="w-full max-w-md"
+          label={t('columns.department')}
+          allLabel={t('allDepartments')}
+          value={department}
+          options={departments.map((value) => ({ value, label: value }))}
+          onChange={setDepartment}
+        />
+        <FilterSelect
+          className="w-56"
+          label={t('columns.course')}
+          allLabel={t('allCourses')}
+          value={course}
+          options={courses.map((value) => ({ value, label: String(value) }))}
+          onChange={setCourse}
+        />
       </div>
       <div className="flex min-w-0 flex-col gap-3">
         <Heading4 className="text-base lg:text-base lg:leading-6">{t('views.groups')}</Heading4>

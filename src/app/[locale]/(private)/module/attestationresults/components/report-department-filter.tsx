@@ -4,8 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { useReportFilters } from '@/app/[locale]/(private)/module/attestationresults/hooks';
 import { AttestationDepartment } from '@/app/[locale]/(private)/module/attestationresults/types';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { FilterSelect } from '@/components/ui/filter-select';
 
 interface Props {
   departments: AttestationDepartment[];
@@ -19,26 +18,18 @@ export const ReportDepartmentFilter = ({ departments, departmentId }: Props) => 
   const facultyId = departments.find((department) => department.id === selectedDepartmentId)?.faculty.id;
   const facultyDepartments = departments.filter(({ faculty }) => faculty.id === facultyId);
 
+  const handleDepartmentChange = (value: number | null) => {
+    if (value !== null) {
+      updateFilters({ departmentId: value });
+    }
+  };
+
   return (
-    <div className="flex min-w-0 items-center gap-3">
-      <Label className="shrink-0" htmlFor="departmentId">
-        {t('departmentId')}
-      </Label>
-      <Select
-        value={String(selectedDepartmentId)}
-        onValueChange={(value) => updateFilters({ departmentId: Number(value) })}
-      >
-        <SelectTrigger id="departmentId" variant="small" className="min-w-0 gap-2 bg-white text-left">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {facultyDepartments.map((item) => (
-            <SelectItem key={item.id} value={String(item.id)}>
-              {item.name}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
+    <FilterSelect
+      label={t('departmentId')}
+      value={selectedDepartmentId}
+      options={facultyDepartments.map(({ id, name }) => ({ value: id, label: name }))}
+      onChange={handleDepartmentChange}
+    />
   );
 };

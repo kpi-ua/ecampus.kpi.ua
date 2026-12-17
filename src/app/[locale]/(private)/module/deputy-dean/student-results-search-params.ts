@@ -1,4 +1,6 @@
-import { createLoader, createParser, parseAsStringLiteral } from 'nuqs/server';
+import { createLoader, parseAsStringLiteral } from 'nuqs/server';
+
+import { parseAsId } from '@/app/[locale]/(private)/module/dean/search-params';
 
 export const examResultSortColumns = [
   'part',
@@ -15,16 +17,8 @@ export const examResultSortColumns = [
 
 export type ExamResultSortColumn = (typeof examResultSortColumns)[number];
 
-const parseAsPage = createParser({
-  parse(value) {
-    const page = Number(value);
-    return /^[1-9]\d*$/.test(value) && page <= 2147483647 ? page : null;
-  },
-  serialize: String,
-});
-
 export const studentResultsSearchParams = {
-  page: parseAsPage.withDefault(1),
+  page: parseAsId.withDefault(1),
   sort: parseAsStringLiteral(examResultSortColumns),
   direction: parseAsStringLiteral(['asc', 'desc']).withDefault('desc'),
 };

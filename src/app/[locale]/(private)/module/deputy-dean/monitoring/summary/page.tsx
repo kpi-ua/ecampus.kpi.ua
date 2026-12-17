@@ -5,7 +5,9 @@ import { redirect } from '@/i18n/routing';
 
 import { DeputyDeanView } from '../../constants';
 import { getDeputyDeanReportPath } from '../../utils/report-path';
+
 const INTL_NAMESPACE = 'private.deputy-dean';
+
 export const dynamic = 'force-dynamic';
 
 interface Props {

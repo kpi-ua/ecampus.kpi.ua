@@ -12,9 +12,9 @@ import { Link } from '@/i18n/routing';
 interface Props {
   sheets: DeputyDeanMonitoringSheet[];
   departmentId: number;
-  employeeId: number;
+  employeeId?: number;
 }
-export const DeputyDeanEmployeeSheetsTable = async ({ sheets, departmentId, employeeId }: Props) => {
+export const DeputyDeanSheetsTable = async ({ sheets, departmentId, employeeId }: Props) => {
   const t = await getTranslations('private.deputy-dean');
 
   return (

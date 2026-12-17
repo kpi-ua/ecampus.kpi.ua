@@ -1,5 +1,6 @@
 'use client';
 
+import saveAs from 'file-saver';
 import { Download } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -24,12 +25,7 @@ export const DeputyDeanExport = ({ name, rows }: Props) => {
           .join(';'),
       )
       .join('\r\n');
-    const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = name + '.csv';
-    link.click();
-    URL.revokeObjectURL(url);
+    saveAs(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }), name + '.csv');
   };
   return (
     <Button variant="secondary" size="small" className="ml-auto" disabled={rows.length < 2} onClick={download}>

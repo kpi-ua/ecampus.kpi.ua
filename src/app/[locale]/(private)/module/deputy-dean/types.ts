@@ -1,4 +1,4 @@
-import { StudyForm } from '@/types/enums/study-form';
+import { type Department } from '@/types/models/dean';
 import { EntityIdName } from '@/types/models/entity-id-name';
 
 import { DeputyDeanExamStatus, DeputyDeanMarkStatus, DeputyDeanView } from './constants';
@@ -154,59 +154,4 @@ export interface DeputyDeanDepartmentSummary {
   departments: DeputyDeanDepartmentIndicators[];
 }
 
-export interface DeputyDeanDepartment {
-  id: number;
-  name: string;
-  faculty: string;
-}
-
-export interface StudentSurvey {
-  studyYear: string;
-  survey: string;
-  lecturer: string;
-  submittedAt: string | null;
-}
-
-export interface StudentAttestation {
-  studyYear: string;
-  semester: number;
-  discipline: string;
-  lecturer: string;
-  assessment: string;
-  result: 'attested' | 'notAttested' | 'notStudying' | null;
-}
-
-export interface StudentMonitoringSheet {
-  sheetId: number;
-  studyYear: string;
-  semester: number;
-  discipline: string;
-  lecturers: string[];
-}
-
-interface StudentMonitoringMark {
-  lecturer: string;
-  assessment: string;
-  assessmentDate: string | null;
-  mark: number | null;
-}
-
-export interface StudentGradeJournal {
-  studentName: string;
-  sheetId: number;
-  discipline: string;
-  marks: StudentMonitoringMark[];
-}
-
-export interface StudentRecord {
-  fullName: string;
-  studyForm?: StudyForm;
-  speciality?: string | null;
-  specialityCode?: string | null;
-  course?: number | null;
-  department?: string | null;
-  groupName?: string | null;
-  surveys: StudentSurvey[];
-  attestations: StudentAttestation[];
-  monitoringSheets: StudentMonitoringSheet[];
-}
+export type DeputyDeanDepartment = Pick<Department, 'id' | 'name' | 'faculty'>;

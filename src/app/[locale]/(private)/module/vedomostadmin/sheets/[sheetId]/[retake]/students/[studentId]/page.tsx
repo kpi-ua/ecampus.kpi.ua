@@ -8,7 +8,8 @@ import { Heading2 } from '@/components/typography';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { EMPTY_VALUE } from '@/lib/constants/common';
 
-import { loadSheetSearchParams } from '../../../../../search-params';
+import { AssessmentName } from '../../../../../components/assessment-name';
+import { withQuery, lecturerHref, listHref, loadSheetSearchParams, sheetPath } from '../../../../../search-params';
 
 export default async function Page({
   params,
@@ -19,9 +20,10 @@ export default async function Page({
 }) {
   const { sheetId, retake, studentId } = await params;
 
-  const { course } = await loadSheetSearchParams(searchParams);
+  const query = await loadSheetSearchParams(searchParams);
+  const { course, employeeId } = query;
   const [result, t] = await Promise.all([
-    getSessionAdministrationMarks(course, sheetId, Number(retake), studentId),
+    getSessionAdministrationMarks(employeeId ? 0 : course, sheetId, Number(retake), studentId),
     getTranslations('private.session-administration'),
   ]);
 
@@ -29,8 +31,20 @@ export default async function Page({
     notFound();
   }
 
+  const listQuery = { ...query, course: course || 1 };
+  const sheetHref = withQuery(sheetPath(sheetId, retake), query);
+  const breadcrumbs = [
+    ...(employeeId ? [[lecturerHref(listQuery, employeeId), t('lecturer')]] : []),
+    [sheetHref, t('sheet')],
+  ];
+
   return (
-    <SessionAdministrationContent studentName={result.name || t('studentMarks')}>
+    <SessionAdministrationContent
+      pageTitle={result.name || t('studentMarks')}
+      listHref={listHref(listQuery)}
+      breadcrumbs={breadcrumbs}
+      back={{ href: sheetHref, label: 'backToStudents' }}
+    >
       <Heading2 className="text-xl leading-tight lg:text-xl lg:leading-tight">
         {result.name || t('studentMarks')}
       </Heading2>
@@ -55,7 +69,9 @@ export default async function Page({
             <TableRow key={index}>
               <TableCell>{index + 1}</TableCell>
               <TableCell>{row.discipline}</TableCell>
-              <TableCell>{row.assessment}</TableCell>
+              <TableCell>
+                <AssessmentName type={row.assessmentType} name={row.assessment} />
+              </TableCell>
               <TableCell>{row.mark ?? EMPTY_VALUE}</TableCell>
             </TableRow>
           ))}

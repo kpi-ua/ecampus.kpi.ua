@@ -15,15 +15,22 @@ import {
   DeputyDeanEmployeeDiscipline,
   DeputyDeanEmployeeActivity,
   DeputyDeanDepartmentStatistics,
-  StudentRecord,
-  StudentGradeJournal,
   DeputyDeanDepartmentSummary,
   DeputyDeanDepartment,
 } from '@/app/[locale]/(private)/module/deputy-dean/types';
 import { campusFetch } from '@/lib/client';
+import { type StudentRecord, type StudentGradeJournal } from '@/types/models/dean';
 
-export const getDeputyDeanGroups = async (): Promise<DeputyDeanGroup[] | null> => {
-  const response = await campusFetch<DeputyDeanGroup[]>('/deputy-dean/groups');
+const getReport = async <T>(url: string): Promise<T> => {
+  const response = await campusFetch<T>(url);
+  if (!response.ok) {
+    throw new Error(`${response.status} Error`);
+  }
+  return response.json();
+};
+
+const getAccessibleReport = async <T>(url: string): Promise<T | null> => {
+  const response = await campusFetch<T>(url);
   if (response.status === 403) {
     return null;
   }
@@ -33,17 +40,10 @@ export const getDeputyDeanGroups = async (): Promise<DeputyDeanGroup[] | null> =
   return response.json();
 };
 
-export const getDeputyDeanAgreements = async (groupId: number): Promise<DeputyDeanAgreement[] | null> => {
-  const url = qs.stringifyUrl({ url: '/deputy-dean/agreements', query: { groupId } });
-  const response = await campusFetch<DeputyDeanAgreement[]>(url);
-  if (response.status === 403) {
-    return null;
-  }
-  if (!response.ok) {
-    throw new Error(`${response.status} Error`);
-  }
-  return response.json();
-};
+export const getDeputyDeanGroups = async () => getAccessibleReport<DeputyDeanGroup[]>('/deputy-dean/groups');
+
+export const getDeputyDeanAgreements = async (groupId: number) =>
+  getAccessibleReport<DeputyDeanAgreement[]>(qs.stringifyUrl({ url: '/deputy-dean/agreements', query: { groupId } }));
 
 const getStudentData = async <T>(url: string) => {
   const response = await campusFetch<T>(url);
@@ -70,130 +70,61 @@ export const getDeputyDeanStudentResults = async ({
   sort: ExamResultSortColumn | null;
   descending: boolean;
 }) => {
-  const url = qs.stringifyUrl({ url: `/deputy-dean/students/${studentId}/results/page`, query }, { skipNull: true });
-  return getStudentData<DeputyDeanExamResultPage>(url);
-};
-
-export const getDeputyDeanMonitoringGroups = async (
-  departmentId: number,
-): Promise<DeputyDeanMonitoringGroup[] | null> => {
-  const url = qs.stringifyUrl({ url: '/deputy-dean/monitoring/groups', query: { departmentId } });
-  const response = await campusFetch<DeputyDeanMonitoringGroup[]>(url);
-  if (response.status === 403) {
-    return null;
-  }
-  if (!response.ok) {
-    throw new Error(`${response.status} Error`);
-  }
-  return response.json();
-};
-
-export const getDeputyDeanGroupDisciplines = async (groupId: number): Promise<DeputyDeanGroupDiscipline[]> => {
-  const response = await campusFetch<DeputyDeanGroupDiscipline[]>(
-    `/deputy-dean/monitoring/groups/${groupId}/disciplines`,
+  return getStudentData<DeputyDeanExamResultPage>(
+    qs.stringifyUrl({ url: `/deputy-dean/students/${studentId}/results/page`, query }, { skipNull: true }),
   );
-  if (!response.ok) {
-    throw new Error(`${response.status} Error`);
-  }
-  return response.json();
 };
 
-export const getDeputyDeanSheets = async (
-  groupId: number,
-  disciplineId: number,
-  employeeId?: number,
-): Promise<DeputyDeanMonitoringSheet[]> => {
-  const url = qs.stringifyUrl({
-    url: '/deputy-dean/monitoring/sheets',
-    query: { groupId, disciplineId, employeeId },
-  });
-  const response = await campusFetch<DeputyDeanMonitoringSheet[]>(url);
-  if (!response.ok) {
-    throw new Error(`${response.status} Error`);
-  }
-  return response.json();
-};
-
-export const getDeputyDeanSheetMarks = async (monitoringId: number): Promise<DeputyDeanSheetMark[]> => {
-  const response = await campusFetch<DeputyDeanSheetMark[]>(`/deputy-dean/monitoring/sheets/${monitoringId}/marks`);
-  if (!response.ok) {
-    throw new Error(`${response.status} Error`);
-  }
-  return response.json();
-};
-
-export const getDeputyDeanEmployees = async (departmentId: number): Promise<DeputyDeanEmployee[]> => {
-  const url = qs.stringifyUrl({ url: '/deputy-dean/monitoring/employees', query: { departmentId } });
-  const response = await campusFetch<DeputyDeanEmployee[]>(url);
-  if (!response.ok) {
-    throw new Error(`${response.status} Error`);
-  }
-  return response.json();
-};
-
-export const getDeputyDeanEmployeeDisciplines = async (employeeId: number): Promise<DeputyDeanEmployeeDiscipline[]> => {
-  const response = await campusFetch<DeputyDeanEmployeeDiscipline[]>(
-    `/deputy-dean/monitoring/employees/${employeeId}/disciplines`,
+export const getDeputyDeanMonitoringGroups = async (departmentId: number) =>
+  getAccessibleReport<DeputyDeanMonitoringGroup[]>(
+    qs.stringifyUrl({ url: '/deputy-dean/monitoring/groups', query: { departmentId } }),
   );
-  if (!response.ok) {
-    throw new Error(`${response.status} Error`);
-  }
-  return response.json();
-};
 
-export const getDeputyDeanEmployeeActivity = async (employeeId: number): Promise<DeputyDeanEmployeeActivity[]> => {
-  const response = await campusFetch<DeputyDeanEmployeeActivity[]>(
-    `/deputy-dean/monitoring/employees/${employeeId}/activity`,
+export const getDeputyDeanGroupDisciplines = async (groupId: number) =>
+  getReport<DeputyDeanGroupDiscipline[]>(`/deputy-dean/monitoring/groups/${groupId}/disciplines`);
+
+export const getDeputyDeanSheets = async (groupId: number, disciplineId: number, employeeId?: number) =>
+  getReport<DeputyDeanMonitoringSheet[]>(
+    qs.stringifyUrl({
+      url: '/deputy-dean/monitoring/sheets',
+      query: { groupId, disciplineId, employeeId },
+    }),
   );
-  if (!response.ok) {
-    throw new Error(`${response.status} Error`);
-  }
-  return response.json();
-};
 
-export const getDeputyDeanDepartmentStatistics = async (
-  departmentId: number,
-): Promise<DeputyDeanDepartmentStatistics[]> => {
-  const url = qs.stringifyUrl({ url: '/deputy-dean/department-statistics', query: { departmentId } });
-  const response = await campusFetch<DeputyDeanDepartmentStatistics[]>(url);
-  if (!response.ok) {
-    throw new Error(`${response.status} Error`);
-  }
-  return response.json();
-};
+export const getDeputyDeanSheetMarks = async (monitoringId: number) =>
+  getReport<DeputyDeanSheetMark[]>(`/deputy-dean/monitoring/sheets/${monitoringId}/marks`);
 
-export const getDeputyDeanDepartmentSummary = async (departmentId?: number): Promise<DeputyDeanDepartmentSummary> => {
-  const url = qs.stringifyUrl({ url: '/deputy-dean/department-summary', query: { departmentId } });
-  const response = await campusFetch<DeputyDeanDepartmentSummary>(url);
-  if (!response.ok) {
-    throw new Error(`${response.status} Error`);
-  }
-  return response.json();
-};
+export const getDeputyDeanEmployees = async (departmentId: number) =>
+  getReport<DeputyDeanEmployee[]>(
+    qs.stringifyUrl({ url: '/deputy-dean/monitoring/employees', query: { departmentId } }),
+  );
 
-export const getDeputyDeanDepartments = async (): Promise<DeputyDeanDepartment[]> => {
-  const response = await campusFetch<DeputyDeanDepartment[]>('/deputy-dean/monitoring/departments');
-  if (!response.ok) {
-    throw new Error(`${response.status} Error`);
-  }
-  return response.json();
-};
+export const getDeputyDeanEmployeeDisciplines = async (employeeId: number) =>
+  getReport<DeputyDeanEmployeeDiscipline[]>(`/deputy-dean/monitoring/employees/${employeeId}/disciplines`);
 
-export const getDeputyDeanOtherDepartmentStatistics = async (
-  departmentId: number,
-): Promise<DeputyDeanDepartmentStatistics[]> => {
-  const url = qs.stringifyUrl({ url: '/deputy-dean/department-statistics/other', query: { departmentId } });
-  const response = await campusFetch<DeputyDeanDepartmentStatistics[]>(url);
-  if (!response.ok) {
-    throw new Error(`${response.status} Error`);
-  }
-  return response.json();
-};
+export const getDeputyDeanEmployeeActivity = async (employeeId: number) =>
+  getReport<DeputyDeanEmployeeActivity[]>(`/deputy-dean/monitoring/employees/${employeeId}/activity`);
 
-export const getDeputyDeanStudentRecord = async (studentId: number) => {
-  return getStudentData<StudentRecord>(`/dean/students/${studentId}`);
-};
+export const getDeputyDeanDepartmentStatistics = async (departmentId: number) =>
+  getReport<DeputyDeanDepartmentStatistics[]>(
+    qs.stringifyUrl({ url: '/deputy-dean/department-statistics', query: { departmentId } }),
+  );
 
-export const getDeputyDeanGradeJournal = async (studentId: number, sheetId: number) => {
-  return getStudentData<StudentGradeJournal>(`/dean/students/${studentId}/monitoring/${sheetId}`);
-};
+export const getDeputyDeanDepartmentSummary = async (departmentId?: number) =>
+  getReport<DeputyDeanDepartmentSummary>(
+    qs.stringifyUrl({ url: '/deputy-dean/department-summary', query: { departmentId } }),
+  );
+
+export const getDeputyDeanDepartments = async () =>
+  getReport<DeputyDeanDepartment[]>('/deputy-dean/monitoring/departments');
+
+export const getDeputyDeanOtherDepartmentStatistics = async (departmentId: number) =>
+  getReport<DeputyDeanDepartmentStatistics[]>(
+    qs.stringifyUrl({ url: '/deputy-dean/department-statistics/other', query: { departmentId } }),
+  );
+
+export const getDeputyDeanStudentRecord = async (studentId: number) =>
+  getStudentData<StudentRecord>(`/dean/students/${studentId}`);
+
+export const getDeputyDeanGradeJournal = async (studentId: number, sheetId: number) =>
+  getStudentData<StudentGradeJournal>(`/dean/students/${studentId}/monitoring/${sheetId}`);

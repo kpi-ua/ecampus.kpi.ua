@@ -7,12 +7,11 @@ import { DeputyDeanMonitoringTabs } from '@/app/[locale]/(private)/module/deputy
 import { DeputyDeanTabs } from '@/app/[locale]/(private)/module/deputy-dean/components/deputy-dean-tabs';
 import { DeputyDeanView } from '@/app/[locale]/(private)/module/deputy-dean/constants';
 import { DeputyDeanCourseIndicators } from '@/app/[locale]/(private)/module/deputy-dean/types';
-import { getDeputyDeanReportPath } from '@/app/[locale]/(private)/module/deputy-dean/utils/report-path';
-import { SubLayout } from '@/app/[locale]/(private)/sub-layout';
-import { Heading2, Heading3, Paragraph } from '@/components/typography';
+import { Heading3, Paragraph } from '@/components/typography';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 const INTL_NAMESPACE = 'private.deputy-dean';
+
 export const dynamic = 'force-dynamic';
 
 const metrics = ['groupCount', 'moduleCount', 'sheetCount', 'filledSheetCount'] as const;
@@ -33,8 +32,7 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function MonitoringPage({ params }: Props) {
-  const route = await params;
-  const departmentId = Number(route.departmentId);
+  const departmentId = Number((await params).departmentId);
   const t = await getTranslations(INTL_NAMESPACE);
   const [report, options] = await Promise.all([
     getDeputyDeanDepartmentSummary(departmentId),
@@ -93,25 +91,17 @@ export default async function MonitoringPage({ params }: Props) {
   );
 
   return (
-    <SubLayout
-      pageTitle={t('views.summary')}
-      breadcrumbs={[[getDeputyDeanReportPath({ view: DeputyDeanView.Groups }), t('title')]]}
-    >
-      <div className="col-span-full flex w-full min-w-0 flex-col gap-4 pb-8">
-        <Heading2>{t('title')}</Heading2>
-        <DeputyDeanTabs section="monitoring">
-          <DeputyDeanMonitoringTabs view={DeputyDeanView.Summary} />
-          <DeputyDeanDepartmentFilter departments={options} departmentId={departmentId} view={DeputyDeanView.Summary} />
-          {department ? (
-            <>
-              {renderIndicators(department.curriculum, t('summary.curriculum'))}
-              {renderIndicators(department.outwardTeaching, t('summary.outwardTeaching'))}
-            </>
-          ) : (
-            <Paragraph className="my-0 py-12 text-center text-sm text-muted-foreground">{t('empty')}</Paragraph>
-          )}
-        </DeputyDeanTabs>
-      </div>
-    </SubLayout>
+    <DeputyDeanTabs pageTitle={t('views.summary')}>
+      <DeputyDeanMonitoringTabs view={DeputyDeanView.Summary} />
+      <DeputyDeanDepartmentFilter departments={options} departmentId={departmentId} view={DeputyDeanView.Summary} />
+      {department ? (
+        <>
+          {renderIndicators(department.curriculum, t('summary.curriculum'))}
+          {renderIndicators(department.outwardTeaching, t('summary.outwardTeaching'))}
+        </>
+      ) : (
+        <Paragraph className="my-0 py-12 text-center text-sm text-muted-foreground">{t('empty')}</Paragraph>
+      )}
+    </DeputyDeanTabs>
   );
 }

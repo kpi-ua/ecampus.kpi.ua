@@ -10,7 +10,7 @@ import {
 } from '@/app/[locale]/(private)/module/deputy-dean/student-results-search-params';
 import { DeputyDeanExamResult } from '@/app/[locale]/(private)/module/deputy-dean/types';
 import { Paragraph } from '@/components/typography';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableEmptyRow, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Show } from '@/components/utils/show';
 import { EMPTY_VALUE } from '@/lib/constants/common';
 import { formatDate } from '@/lib/utils';
@@ -100,11 +100,9 @@ export const DeputyDeanResultsTable = ({ results }: Props) => {
           </TableRow>
         ))}
         <Show when={!results.length}>
-          <TableRow>
-            <TableCell colSpan={5}>
-              <Paragraph className="my-0 py-10 text-center text-sm text-muted-foreground">{t('noResults')}</Paragraph>
-            </TableCell>
-          </TableRow>
+          <TableEmptyRow colSpan={5}>
+            <Paragraph className="my-0 py-10 text-center text-sm text-muted-foreground">{t('noResults')}</Paragraph>
+          </TableEmptyRow>
         </Show>
       </TableBody>
     </Table>
