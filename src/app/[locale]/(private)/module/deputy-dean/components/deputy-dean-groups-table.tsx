@@ -41,7 +41,7 @@ export const DeputyDeanGroupsTable = ({ groups }: Props) => {
     (row) => (department === null || row.department === department) && (course === null || row.course === course),
   );
 
-  const toggleGroup = async (groupId: number) => {
+  const handleGroupToggle = (groupId: number) => async () => {
     if (expandedGroupId === groupId) {
       setExpandedGroupId(null);
       return;
@@ -65,13 +65,7 @@ export const DeputyDeanGroupsTable = ({ groups }: Props) => {
     <>
       <div className="flex flex-wrap items-center gap-3">
         <Heading3 className="text-xl lg:text-2xl lg:leading-xl">{t('sections.groups')}</Heading3>
-        <DeputyDeanExport
-          name="groups"
-          rows={[
-            [t('columns.course'), t('columns.group'), t('columns.department'), t('columns.curator')],
-            ...filtered.map((row) => [row.course, row.group.name, row.department, row.curator]),
-          ]}
-        />
+        <DeputyDeanExport query={{ report: 'groups', department, course }} disabled={!filtered.length} />
       </div>
       <div className="flex flex-wrap gap-6">
         <FilterSelect
@@ -120,7 +114,7 @@ export const DeputyDeanGroupsTable = ({ groups }: Props) => {
                     <TableCell>
                       <TableExpandButton
                         expanded={expandedGroupId === row.group.id}
-                        onToggle={() => void toggleGroup(row.group.id)}
+                        onToggle={handleGroupToggle(row.group.id)}
                       />
                     </TableCell>
                   </TableRow>

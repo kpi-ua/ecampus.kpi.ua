@@ -155,3 +155,8 @@ export interface DeputyDeanDepartmentSummary {
 }
 
 export type DeputyDeanDepartment = Pick<Department, 'id' | 'name' | 'faculty'>;
+
+export type DeputyDeanExportQuery =
+  | { report: 'groups'; department: string | null; course: number | null }
+  | { report: 'statistics'; departmentId: number; semester?: number; outward?: boolean }
+  | { report: 'marks'; monitoringId: number };

@@ -22,5 +22,5 @@ export default async function MonitoringPage({ params, searchParams }: Props) {
   const departmentId = Number((await params).departmentId);
 
   const [allItems, { semester }] = await Promise.all([getDeputyDeanDepartmentStatistics(departmentId), searchParams]);
-  return <DeputyDeanStatistics allItems={allItems} semester={semester} />;
+  return <DeputyDeanStatistics departmentId={departmentId} allItems={allItems} semester={semester} />;
 }

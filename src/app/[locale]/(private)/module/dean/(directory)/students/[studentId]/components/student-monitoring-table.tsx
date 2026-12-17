@@ -14,6 +14,7 @@ interface Props {
 
 export function StudentMonitoringTable({ sheets, studentId, onSelect }: Props) {
   const t = useTranslations('private.dean');
+  const handleSheetSelect = (sheet: StudentMonitoringSheet) => () => onSelect?.(sheet);
   return (
     <Table>
       <TableHeader>
@@ -37,7 +38,7 @@ export function StudentMonitoringTable({ sheets, studentId, onSelect }: Props) {
                   <button
                     type="button"
                     className="cursor-pointer text-left text-basic-blue underline underline-offset-2"
-                    onClick={() => onSelect(row)}
+                    onClick={handleSheetSelect(row)}
                   >
                     {row.discipline || t('gradeJournal')}
                   </button>

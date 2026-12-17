@@ -25,5 +25,5 @@ export default async function MonitoringPage({ params, searchParams }: Props) {
     getDeputyDeanOtherDepartmentStatistics(departmentId),
     searchParams,
   ]);
-  return <DeputyDeanStatistics allItems={allItems} semester={semester} outward />;
+  return <DeputyDeanStatistics departmentId={departmentId} allItems={allItems} semester={semester} outward />;
 }

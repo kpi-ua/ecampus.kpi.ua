@@ -32,6 +32,7 @@ export default async function MonitoringPage({ params }: Props) {
   const items = await getDeputyDeanSheetMarks(monitoringId);
   return (
     <DeputyDeanSheetMarksTable
+      monitoringId={monitoringId}
       marks={items}
       departmentId={departmentId}
       groupId={groupId}

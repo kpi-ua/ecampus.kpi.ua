@@ -10,6 +10,7 @@ interface Props {
 export const DeputyDeanSemesterFilter = ({ semesters }: Props) => {
   const t = useTranslations('private.deputy-dean');
   const [semester, setSemester] = useQueryState('semester', { shallow: false });
+  const handleSemesterChange = (value: string | null) => void setSemester(value);
   return (
     <FilterSelect
       className="max-w-sm"
@@ -17,7 +18,7 @@ export const DeputyDeanSemesterFilter = ({ semesters }: Props) => {
       allLabel={t('allSemesters')}
       value={semesters.some((value) => String(value) === semester) ? semester : null}
       options={semesters.map(String).map((value) => ({ value, label: value }))}
-      onChange={(value) => void setSemester(value)}
+      onChange={handleSemesterChange}
     />
   );
 };

@@ -13,11 +13,12 @@ import { Show } from '@/components/utils/show';
 import { type DeputyDeanDepartmentStatistics } from '../types';
 
 interface Props {
+  departmentId: number;
   allItems: DeputyDeanDepartmentStatistics[];
   semester?: string;
   outward?: boolean;
 }
-export const DeputyDeanStatistics = async ({ allItems, semester, outward }: Props) => {
+export const DeputyDeanStatistics = async ({ departmentId, allItems, semester, outward }: Props) => {
   const t = await getTranslations('private.deputy-dean');
   const title = t(outward ? 'navigation.outwardStatistics' : 'views.statistics');
   const semesters = [...new Set(allItems.map((row) => row.semester))].sort((a, b) => a - b);
@@ -27,25 +28,8 @@ export const DeputyDeanStatistics = async ({ allItems, semester, outward }: Prop
     <DeputyDeanTabs pageTitle={title}>
       <DeputyDeanReportHeader parent={{ view: DeputyDeanView.MonitoringGroups }} title={title}>
         <DeputyDeanExport
-          name="statistics"
-          rows={[
-            [
-              t('columns.discipline'),
-              t('columns.semester'),
-              t('columns.group'),
-              t(outward ? 'columns.recipientDepartment' : 'columns.teachingDepartment'),
-              t('columns.employee'),
-              t('columns.markCount'),
-            ],
-            ...items.map((row) => [
-              row.discipline.name,
-              row.semester,
-              row.group.name,
-              outward ? row.recipientDepartment : row.teachingDepartment.name,
-              row.lecturers,
-              row.markCount,
-            ]),
-          ]}
+          query={{ report: 'statistics', departmentId, semester: selectedSemester, outward }}
+          disabled={!items.length}
         />
       </DeputyDeanReportHeader>
       <DeputyDeanSemesterFilter semesters={semesters} />

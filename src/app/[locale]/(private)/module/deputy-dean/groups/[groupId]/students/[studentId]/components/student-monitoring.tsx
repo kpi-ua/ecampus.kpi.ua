@@ -24,11 +24,12 @@ export const StudentMonitoring = ({ studentId, sheets }: Props) => {
     retry: false,
   });
   const marks = journal.data?.data?.marks;
+  const handleBack = () => setSheet(null);
   if (sheet) {
     return (
       <div className="space-y-4 rounded-xl border p-4">
         <div className="flex flex-wrap items-center gap-3">
-          <Button size="small" variant="secondary" onClick={() => setSheet(null)}>
+          <Button size="small" variant="secondary" onClick={handleBack}>
             <ChevronLeft />
             {t('back')}
           </Button>

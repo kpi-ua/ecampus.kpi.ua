@@ -16,17 +16,18 @@ interface Props {
 export const DeputyDeanDepartmentFilter = ({ departments, departmentId, view }: Props) => {
   const router = useRouter();
   const t = useTranslations('private.deputy-dean');
+  const handleDepartmentChange = (value: number | null) => {
+    if (value !== null) {
+      router.push(getDeputyDeanReportPath({ view, departmentId: value }));
+    }
+  };
   return (
     <FilterSelect
       className="max-w-md"
       label={t('columns.department')}
       value={departmentId}
       options={departments.map(({ id, name }) => ({ value: id, label: name.trim() }))}
-      onChange={(value) => {
-        if (value !== null) {
-          router.push(getDeputyDeanReportPath({ view, departmentId: value }));
-        }
-      }}
+      onChange={handleDepartmentChange}
     />
   );
 };
