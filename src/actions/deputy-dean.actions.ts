@@ -2,7 +2,6 @@
 
 import qs from 'query-string';
 
-import { type ExamResultSortColumn } from '@/app/[locale]/(private)/module/deputy-dean/student-results-search-params';
 import {
   DeputyDeanGroup,
   DeputyDeanAgreement,
@@ -19,6 +18,7 @@ import {
   DeputyDeanDepartment,
 } from '@/app/[locale]/(private)/module/deputy-dean/types';
 import { campusFetch } from '@/lib/client';
+import { PAGE_SIZE_DEFAULT } from '@/lib/constants/common';
 import { type StudentRecord, type StudentGradeJournal } from '@/types/models/dean';
 
 const getReport = async <T>(url: string): Promise<T> => {
@@ -59,21 +59,13 @@ const getStudentData = async <T>(url: string) => {
   return { data: await response.json(), error: null } as const;
 };
 
-export const getDeputyDeanStudentResults = async ({
-  studentId,
-  ...query
-}: {
-  studentId: number;
-  groupId: number;
-  page: number;
-  pageSize: number;
-  sort: ExamResultSortColumn | null;
-  descending: boolean;
-}) => {
-  return getStudentData<DeputyDeanExamResultPage>(
-    qs.stringifyUrl({ url: `/deputy-dean/students/${studentId}/results/page`, query }, { skipNull: true }),
+export const getDeputyDeanStudentResults = async (studentId: number, groupId: number, page: number) =>
+  getStudentData<DeputyDeanExamResultPage>(
+    qs.stringifyUrl({
+      url: `/deputy-dean/students/${studentId}/results/page`,
+      query: { groupId, page, pageSize: PAGE_SIZE_DEFAULT },
+    }),
   );
-};
 
 export const getDeputyDeanMonitoringGroups = async (departmentId: number) =>
   getAccessibleReport<DeputyDeanMonitoringGroup[]>(

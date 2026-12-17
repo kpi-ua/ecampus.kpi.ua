@@ -1,20 +1,14 @@
 import 'server-only';
 import { stringify } from 'csv-stringify/sync';
 
+import { CSV_OPTIONS } from '@/lib/constants/csv';
+
 type CsvCell = string | number | boolean | null | undefined;
 
 export const createCsvResponse = (rows: readonly (readonly CsvCell[])[], filename: string): Response => {
   const csv = stringify(
     rows.map((row) => [...row]),
-    {
-      bom: true,
-      delimiter: ';',
-      record_delimiter: 'windows',
-      quoted: true,
-      quoted_empty: true,
-      escape_formulas: true,
-      eof: false,
-    },
+    CSV_OPTIONS,
   );
   return new Response(csv, {
     headers: {

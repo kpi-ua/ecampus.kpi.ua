@@ -1,13 +1,6 @@
-'use client';
-
-import { useTranslations } from 'next-intl';
-import { useQueryStates } from 'nuqs';
+import { getTranslations } from 'next-intl/server';
 
 import { DeputyDeanExamStatus, DeputyDeanMarkStatus } from '@/app/[locale]/(private)/module/deputy-dean/constants';
-import {
-  examResultSortColumns,
-  studentResultsSearchParams,
-} from '@/app/[locale]/(private)/module/deputy-dean/student-results-search-params';
 import { DeputyDeanExamResult } from '@/app/[locale]/(private)/module/deputy-dean/types';
 import { Paragraph } from '@/components/typography';
 import { Table, TableBody, TableCell, TableEmptyRow, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -19,29 +12,8 @@ interface Props {
   results: DeputyDeanExamResult[];
 }
 
-export const DeputyDeanResultsTable = ({ results }: Props) => {
-  const t = useTranslations('private.deputy-dean');
-  const [{ sort, direction }, setQuery] = useQueryStates(studentResultsSearchParams, {
-    shallow: false,
-    history: 'push',
-  });
-  const sortHandlers = Object.fromEntries(
-    examResultSortColumns.map((column) => [
-      column,
-      {
-        dir: sort === column ? direction : null,
-        onClick: () => {
-          if (sort !== column) {
-            void setQuery({ sort: column, direction: null, page: null });
-          } else if (direction === 'desc') {
-            void setQuery({ direction: 'asc', page: null });
-          } else {
-            void setQuery({ sort: null, direction: null, page: null });
-          }
-        },
-      },
-    ]),
-  );
+export const DeputyDeanResultsTable = async ({ results }: Props) => {
+  const t = await getTranslations('private.deputy-dean');
   const markLabels = {
     [DeputyDeanMarkStatus.Missing]: '',
     [DeputyDeanMarkStatus.NotAdmitted]: t('values.not-admitted'),
@@ -58,9 +30,7 @@ export const DeputyDeanResultsTable = ({ results }: Props) => {
       <TableHeader>
         <TableRow>
           {(['discipline', 'controlForm', 'examiner', 'eventDate', 'mark'] as const).map((column) => (
-            <TableHead key={column} sortHandlers={sortHandlers} sortHeader={column}>
-              {t(`columns.${column}`)}
-            </TableHead>
+            <TableHead key={column}>{t(`columns.${column}`)}</TableHead>
           ))}
         </TableRow>
       </TableHeader>
