@@ -10,8 +10,7 @@ This repository follows the kpi-ua organisation rules in [`.ai/`](.ai/). Read th
 the rules from there:
 
 - [`.ai/AGENTS.md`](.ai/AGENTS.md) — working rules: Jira, branches, commits, pull requests, code, language,
-  validation, secrets, live systems.
-- [`.ai/REVIEW.md`](.ai/REVIEW.md) — how to review pull requests.
+  validation, secrets, live systems, review.
 - [`.ai/GIT_MESSAGES.md`](.ai/GIT_MESSAGES.md) — commit messages, pull request titles and descriptions.
 
 The files in `.ai/` are copies from kpi-ua/.ai: change them there, not here. The rest of this file is this
