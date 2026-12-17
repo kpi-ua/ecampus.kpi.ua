@@ -10,11 +10,8 @@ import { Link } from '@/i18n/routing';
 
 interface Props {
   children: ReactNode;
-  /** The last breadcrumb; the module's title when omitted. */
   pageTitle?: string;
-  /** Crumbs between the module and the current page, as [href, title]; the module's crumb is added here. */
   breadcrumbs?: string[][];
-  /** Where the module's crumb leads, with the list's filters; the module's crumb is shown only with it. */
   listHref?: string;
   back?: { href: string; label: 'backToSheets' | 'backToStudents' };
 }
