@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import MultipleSelector from '@/components/ui/multi-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useTableSort } from '@/hooks/use-table-sort';
 import { Link } from '@/i18n/routing';
 import { EMPTY_VALUE, SEARCH_DEBOUNCE_MS } from '@/lib/constants/common';
 import { cn, formatDateOrPlaceholder } from '@/lib/utils';
@@ -30,6 +31,20 @@ const statusVariants: Record<SessionSheetStatus, BadgeProps['variant']> = {
   [SessionSheetStatus.Upcoming]: 'blue',
   [SessionSheetStatus.Unscheduled]: 'yellow',
 };
+
+type SortableColumn = 'course' | 'status' | 'group' | 'opensAt' | 'examAt' | 'closesAt' | 'discipline' | 'lecturer';
+const sortableColumns: SortableColumn[] = [
+  'course',
+  'status',
+  'group',
+  'opensAt',
+  'examAt',
+  'closesAt',
+  'discipline',
+  'lecturer',
+];
+const sortValue = (sheet: SessionSheet, column: SortableColumn) =>
+  column === 'status' ? statuses.indexOf(sheet.status) : (sheet[column] ?? '');
 
 const includes = (value: string | null | undefined, search: string) =>
   !search.trim() || (value ?? '').toLocaleLowerCase('uk').includes(search.trim().toLocaleLowerCase('uk'));
@@ -63,6 +78,8 @@ export function SessionSheetsTable({ sheets }: Props) {
       includes(sheet.group, query.group) &&
       (lecturerView || includes(sheet.lecturer, query.lecturer)),
   );
+
+  const { sortedRows, sortHandlers } = useTableSort(rows, sortValue, sortableColumns);
 
   const setSearch = (key: 'group' | 'lecturer') => (value: string) =>
     void setQuery({ [key]: value }, { limitUrlUpdates: value ? debounce(SEARCH_DEBOUNCE_MS) : undefined });
@@ -155,14 +172,30 @@ export function SessionSheetsTable({ sheets }: Props) {
         <TableHeader>
           <TableRow>
             <TableHead>{t('rowNumber')}</TableHead>
-            <TableHead>{t('course')}</TableHead>
-            <TableHead>{t('status')}</TableHead>
-            <TableHead>{t('group')}</TableHead>
-            <TableHead>{t('opensAt')}</TableHead>
-            <TableHead>{t('examAt')}</TableHead>
-            <TableHead>{t('closesAt')}</TableHead>
-            <TableHead>{t('discipline')}</TableHead>
-            <TableHead>{t('lecturer')}</TableHead>
+            <TableHead sortHandlers={sortHandlers} sortHeader="course">
+              {t('course')}
+            </TableHead>
+            <TableHead sortHandlers={sortHandlers} sortHeader="status">
+              {t('status')}
+            </TableHead>
+            <TableHead sortHandlers={sortHandlers} sortHeader="group">
+              {t('group')}
+            </TableHead>
+            <TableHead sortHandlers={sortHandlers} sortHeader="opensAt">
+              {t('opensAt')}
+            </TableHead>
+            <TableHead sortHandlers={sortHandlers} sortHeader="examAt">
+              {t('examAt')}
+            </TableHead>
+            <TableHead sortHandlers={sortHandlers} sortHeader="closesAt">
+              {t('closesAt')}
+            </TableHead>
+            <TableHead sortHandlers={sortHandlers} sortHeader="discipline">
+              {t('discipline')}
+            </TableHead>
+            <TableHead sortHandlers={sortHandlers} sortHeader="lecturer">
+              {t('lecturer')}
+            </TableHead>
             <TableHead>{t('actions')}</TableHead>
           </TableRow>
         </TableHeader>
@@ -174,7 +207,7 @@ export function SessionSheetsTable({ sheets }: Props) {
               </TableCell>
             </TableRow>
           )}
-          {rows.map((sheet) => {
+          {sortedRows.map((sheet) => {
             const { sheetHref, lecturerCellHref, lecturerLabel } = getSessionSheetRowLinks(sheet, query, t);
 
             return (
