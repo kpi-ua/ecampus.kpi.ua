@@ -2,11 +2,18 @@
 
 import { useTranslations } from 'next-intl';
 
+import { Paragraph } from '@/components/typography';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { LmsJournalStudent, LmsPreviewStudent, LmsStudentLink, LmsStudentMatch } from '@/types/models/lms-sync';
+import {
+  LmsJournalStudent,
+  LmsPreviewStudent,
+  LmsProvider,
+  LmsStudentLink,
+  LmsStudentMatch,
+} from '@/types/models/lms-sync';
 
 const AUTO = 'auto';
 const EXCLUDE = 'exclude';
@@ -21,6 +28,7 @@ const MATCH_VARIANT: Record<LmsStudentMatch, 'success' | 'blue' | 'orange' | 'er
 };
 
 interface Props {
+  provider: LmsProvider;
   students: LmsPreviewStudent[];
   journalStudents: LmsJournalStudent[];
   links: LmsStudentLink[];
@@ -28,7 +36,7 @@ interface Props {
 }
 
 /** `undefined` in onChange drops the teacher's link, so the student is matched by email again. */
-export const LmsStudentsTable = ({ students, journalStudents, links, onChange }: Props) => {
+export const LmsStudentsTable = ({ provider, students, journalStudents, links, onChange }: Props) => {
   const t = useTranslations('private.lms-sync.students');
   const linkById = new Map(links.map((l) => [l.lmsStudentId, l]));
   const nameById = new Map(journalStudents.map((js) => [js.personalityId, js.fullName]));
@@ -43,6 +51,12 @@ export const LmsStudentsTable = ({ students, journalStudents, links, onChange }:
 
   const select = (lmsStudentId: string, value: string) =>
     onChange(lmsStudentId, value === AUTO ? undefined : value === EXCLUDE ? null : Number(value));
+
+  if (students.length === 0) {
+    return (
+      <Paragraph className="my-0 py-6 text-center text-sm text-muted-foreground">{t(`empty.${provider}`)}</Paragraph>
+    );
+  }
 
   return (
     <Table>

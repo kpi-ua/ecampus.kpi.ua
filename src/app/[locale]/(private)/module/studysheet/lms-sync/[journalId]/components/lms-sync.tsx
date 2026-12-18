@@ -178,8 +178,8 @@ export const LmsSync = ({ state: initialState }: { state: LmsJournalState }) => 
         }}
       />
 
-      <Show when={!!preview}>
-        {/* A preview that comes back replaces the settings: no edits while one is on its way. */}
+      {/* A preview that comes back replaces the settings: no edits while one is on its way. */}
+      {preview && (
         <fieldset disabled={loading} className="m-0 flex min-w-0 flex-col gap-6 border-0 p-0">
           <Card className="flex flex-col gap-4 rounded-3xl p-4 sm:p-6">
             <Heading4 className="my-0">{t('settings.title')}</Heading4>
@@ -200,7 +200,8 @@ export const LmsSync = ({ state: initialState }: { state: LmsJournalState }) => 
               <Paragraph className="my-0 text-sm text-muted-foreground">{t('settings.max-score-hint')}</Paragraph>
             </div>
             <LmsAssignmentsTable
-              assignments={preview?.assignments ?? []}
+              provider={preview.course.provider}
+              assignments={preview.assignments}
               settings={settings.assignments}
               onChange={editAssignment}
             />
@@ -209,15 +210,16 @@ export const LmsSync = ({ state: initialState }: { state: LmsJournalState }) => 
           <Card className="flex flex-col gap-4 rounded-3xl p-4 sm:p-6">
             <Heading4 className="my-0">{t('students.title')}</Heading4>
             <LmsStudentsTable
-              students={preview?.students ?? []}
+              provider={preview.course.provider}
+              students={preview.students}
               journalStudents={journalStudents}
               links={settings.studentLinks}
               onChange={editLink}
             />
-            <Show when={!!preview?.unmatchedJournalStudents.length}>
+            <Show when={preview.students.length > 0 && preview.unmatchedJournalStudents.length > 0}>
               <Paragraph className="my-0 text-sm text-muted-foreground">
                 {t('students.unmatched', {
-                  names: preview?.unmatchedJournalStudents.map((s) => s.fullName).join(', ') ?? '',
+                  names: preview.unmatchedJournalStudents.map((s) => s.fullName).join(', '),
                 })}
               </Paragraph>
             </Show>
@@ -225,7 +227,7 @@ export const LmsSync = ({ state: initialState }: { state: LmsJournalState }) => 
 
           <Card className="flex flex-col gap-4 rounded-3xl p-4 sm:p-6">
             <Heading4 className="my-0">{t('grades.title')}</Heading4>
-            <LmsGradesTable grades={preview?.grades ?? []} />
+            <LmsGradesTable grades={preview.grades} />
             <Show when={dirty}>
               <Paragraph className="my-0 text-sm text-other-orange">{t('settings.dirty')}</Paragraph>
             </Show>
@@ -242,7 +244,7 @@ export const LmsSync = ({ state: initialState }: { state: LmsJournalState }) => 
             </div>
           </Card>
         </fieldset>
-      </Show>
+      )}
     </div>
   );
 };

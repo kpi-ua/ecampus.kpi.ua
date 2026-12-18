@@ -7,17 +7,24 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { formatDate } from '@/lib/utils';
-import { LmsAssignmentSetting, LmsPreviewAssignment } from '@/types/models/lms-sync';
+import { LmsAssignmentSetting, LmsPreviewAssignment, LmsProvider } from '@/types/models/lms-sync';
 
 interface Props {
+  provider: LmsProvider;
   assignments: LmsPreviewAssignment[];
   settings: LmsAssignmentSetting[];
   onChange: (setting: LmsAssignmentSetting) => void;
 }
 
-export const LmsAssignmentsTable = ({ assignments, settings, onChange }: Props) => {
+export const LmsAssignmentsTable = ({ provider, assignments, settings, onChange }: Props) => {
   const t = useTranslations('private.lms-sync.settings');
   const byId = new Map(settings.map((s) => [s.assignmentId, s]));
+
+  if (assignments.length === 0) {
+    return (
+      <Paragraph className="my-0 py-6 text-center text-sm text-muted-foreground">{t(`empty.${provider}`)}</Paragraph>
+    );
+  }
 
   return (
     <Table>
