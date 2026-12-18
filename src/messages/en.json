@@ -1745,7 +1745,12 @@
         "no-courses": "No courses you teach were found.",
         "bind": "Link",
         "open": "Open the course",
-        "change-warning": "Changing the course resets the sync settings, and grades go into a new column."
+        "confirm-change": {
+          "title": "Change the course?",
+          "description": "The journal is now linked to the course “{current}”. Changing it to “{next}” resets the sync settings (assignments, weights, student links). Grades already written stay in the journal but are no longer updated, and the new course's grades go into a new column.",
+          "cancel": "Cancel",
+          "confirm": "Change course"
+        }
       },
       "settings": {
         "title": "Calculation",
