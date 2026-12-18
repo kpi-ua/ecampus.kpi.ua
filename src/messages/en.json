@@ -1715,6 +1715,107 @@
     "attestation-results": {
       "title": "Calendar control results",
       "subtitle": "This presents the results of calendar controls by semester, indicating disciplines, teachers, and grades according to the educational process schedule."
+    },
+    "lms-sync": {
+      "title": "LMS sync",
+      "description": "Bring grades from a Google Classroom or Moodle course into one journal column. Review the calculation first: nothing is written to the journal until you confirm.",
+      "back-to-journal": "Back to the journal",
+      "journal": "Journal",
+      "group": "Group",
+      "last-synced": "Last synced: {date}",
+      "provider": {
+        "GoogleClassroom": "Google Classroom",
+        "Moodle": "Moodle"
+      },
+      "connection": {
+        "title": "Connection",
+        "connected": "Connected",
+        "required": "Not connected",
+        "connect": "Connect",
+        "disconnect": "Disconnect",
+        "hint": "Google will ask you to allow reading your courses, students and grades. Campus changes nothing in Classroom."
+      },
+      "course": {
+        "title": "Course",
+        "none": "The journal is not linked to a course yet.",
+        "choose": "Choose a course",
+        "change": "Change course",
+        "select-provider": "Platform",
+        "select-course": "Course",
+        "no-courses": "No courses you teach were found.",
+        "bind": "Link",
+        "open": "Open the course",
+        "change-warning": "Changing the course resets the sync settings, and grades go into a new column."
+      },
+      "settings": {
+        "title": "Calculation",
+        "max-score": "Column maximum",
+        "max-score-hint": "The sum of points is scaled to this maximum. Leave it empty to write the sum as it is.",
+        "assignment": "Assignment",
+        "max-points": "Max points",
+        "due": "Due",
+        "weight": "Weight",
+        "included": "Count",
+        "ungraded": "Ungraded",
+        "recalculate": "Recalculate",
+        "dirty": "Settings changed. Recalculate to see the result before writing."
+      },
+      "students": {
+        "title": "Course students",
+        "lms-student": "LMS student",
+        "email": "Email",
+        "journal-student": "Journal student",
+        "match": {
+          "Email": "By email",
+          "Manual": "Manually",
+          "Ambiguous": "Choose a student",
+          "NotFound": "Not found",
+          "Excluded": "Not counted"
+        },
+        "exclude": "Do not count",
+        "auto": "Automatic",
+        "unmatched": "Journal students with no match in the course: {names}"
+      },
+      "grades": {
+        "title": "Grades",
+        "student": "Student",
+        "current": "Now in the journal",
+        "proposed": "Will be written",
+        "change": {
+          "Unchanged": "No change",
+          "New": "New",
+          "Changed": "Will change",
+          "KeptManualEdit": "Edited by hand, kept",
+          "NoGrade": "No grades"
+        },
+        "empty": "No course student is matched to the journal.",
+        "apply": "Write to the journal ({count})",
+        "nothing-to-write": "Nothing to write: all grades are up to date."
+      },
+      "applied": {
+        "title": "Grades written",
+        "description": "Written: {written}. Kept as edited by hand: {kept}."
+      },
+      "callback": {
+        "title": "LMS connection",
+        "progress": "Finishing the connection…",
+        "denied": "Access was not granted. To sync grades, allow Campus to read your courses.",
+        "back": "To current control"
+      },
+      "error": {
+        "JournalNotFound": "The journal was not found.",
+        "NotJournalTeacher": "Only the teacher the journal belongs to can sync it.",
+        "ProviderNotConfigured": "Sync with this platform is not set up yet.",
+        "ConnectionRequired": "Connect the platform again: access expired or was revoked.",
+        "InvalidState": "The connection link has expired. Try connecting again.",
+        "CourseNotFound": "This course is not among the courses you teach.",
+        "CourseUnavailable": "The course is unavailable: it was deleted or you no longer teach it. Choose another course.",
+        "NotBound": "Choose a course first.",
+        "InvalidSettings": "Check the settings: weights from 0 to 100, maximum from 0 to 1000.",
+        "Stale": "The course or the journal changed. Review the new calculation and confirm again.",
+        "SyncInProgress": "This journal is already being synced. Try again in a minute.",
+        "LmsUnavailable": "The platform is not responding. Try again later."
+      }
     }
   }
 }
