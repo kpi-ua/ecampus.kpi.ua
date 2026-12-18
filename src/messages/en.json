@@ -1770,8 +1770,10 @@
           "Manual": "Manually",
           "Ambiguous": "Choose a student",
           "NotFound": "Not found",
-          "Excluded": "Not counted"
+          "Excluded": "Not counted",
+          "Name": "By name — confirm"
         },
+        "confirm-name": "Confirm: {name}",
         "exclude": "Do not count",
         "auto": "Automatic",
         "unmatched": "Journal students with no match in the course: {names}"

@@ -46,7 +46,7 @@ export interface LmsJournalState {
   settings: LmsSyncSettings;
 }
 
-export type LmsStudentMatch = 'Email' | 'Manual' | 'Ambiguous' | 'NotFound' | 'Excluded';
+export type LmsStudentMatch = 'Email' | 'Manual' | 'Ambiguous' | 'NotFound' | 'Excluded' | 'Name';
 
 export interface LmsPreviewStudent {
   lmsStudentId: string;
