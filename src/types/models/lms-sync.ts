@@ -71,7 +71,7 @@ export interface LmsPreviewAssignment {
   weight: number;
 }
 
-export type LmsGradeChange = 'Unchanged' | 'New' | 'Changed' | 'KeptManualEdit' | 'NoGrade';
+export type LmsGradeChange = 'Unchanged' | 'New' | 'Changed' | 'KeptManualEdit' | 'NoGrade' | 'Cleared';
 
 export interface LmsPreviewGrade {
   personalityId: number;
@@ -94,6 +94,7 @@ export interface LmsSyncPreview {
 export interface LmsSyncResult {
   written: number;
   kept: number;
+  cleared: number;
   syncedAt: string;
 }
 
