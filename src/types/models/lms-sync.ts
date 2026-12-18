@@ -1,0 +1,113 @@
+export type LmsProvider = 'GoogleClassroom' | 'Moodle';
+
+export interface LmsProviderState {
+  provider: LmsProvider;
+  /** The teacher grants access on the platform's own page (Google); otherwise nothing to connect. */
+  requiresConsent: boolean;
+  connectionRequired: boolean;
+}
+
+export interface LmsCourseInfo {
+  provider: LmsProvider;
+  id: string;
+  name: string;
+  url: string | null;
+}
+
+export interface LmsAssignmentSetting {
+  assignmentId: string;
+  included: boolean;
+  weight: number;
+}
+
+export interface LmsStudentLink {
+  lmsStudentId: string;
+  personalityId: number | null;
+}
+
+export interface LmsSyncSettings {
+  assignments: LmsAssignmentSetting[];
+  maxScore: number | null;
+  studentLinks: LmsStudentLink[];
+}
+
+export interface LmsJournalState {
+  journalId: number;
+  /** The credit module the journal belongs to: the old Campus opens the journal by it. */
+  monitoringId: number;
+  name: string;
+  discipline: string;
+  group: string | null;
+  providers: LmsProviderState[];
+  course: LmsCourseInfo | null;
+  lastSyncedAt: string | null;
+  settings: LmsSyncSettings;
+}
+
+export type LmsStudentMatch = 'Email' | 'Manual' | 'Ambiguous' | 'NotFound' | 'Excluded';
+
+export interface LmsPreviewStudent {
+  lmsStudentId: string;
+  fullName: string;
+  email: string | null;
+  match: LmsStudentMatch;
+  personalityId: number | null;
+  candidates: number[];
+}
+
+export interface LmsJournalStudent {
+  personalityId: number;
+  fullName: string;
+}
+
+export interface LmsPreviewAssignment {
+  id: string;
+  title: string;
+  maxPoints: number | null;
+  dueDate: string | null;
+  included: boolean;
+  weight: number;
+}
+
+export type LmsGradeChange = 'Unchanged' | 'New' | 'Changed' | 'KeptManualEdit' | 'NoGrade';
+
+export interface LmsPreviewGrade {
+  personalityId: number;
+  fullName: string;
+  current: number | null;
+  proposed: number | null;
+  change: LmsGradeChange;
+}
+
+export interface LmsSyncPreview {
+  course: LmsCourseInfo;
+  students: LmsPreviewStudent[];
+  unmatchedJournalStudents: LmsJournalStudent[];
+  assignments: LmsPreviewAssignment[];
+  grades: LmsPreviewGrade[];
+  maxScore: number | null;
+  fingerprint: string;
+}
+
+export interface LmsSyncResult {
+  written: number;
+  kept: number;
+  syncedAt: string;
+}
+
+/** Stable codes of the API; each has a text under `private.lms-sync.error`. */
+export type LmsSyncError =
+  | 'JournalNotFound'
+  | 'NotJournalTeacher'
+  | 'ProviderNotConfigured'
+  | 'ConnectionRequired'
+  | 'InvalidState'
+  | 'CourseNotFound'
+  | 'CourseUnavailable'
+  | 'NotBound'
+  | 'InvalidSettings'
+  | 'Stale'
+  | 'SyncInProgress'
+  | 'LmsUnavailable';
+
+export type LmsSyncActionResult<T> = { ok: true; data: T } | { ok: false; error: LmsSyncError };
