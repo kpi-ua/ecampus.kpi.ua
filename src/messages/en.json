@@ -1814,7 +1814,8 @@
         "InvalidSettings": "Check the settings: weights from 0 to 100, maximum from 0 to 1000.",
         "Stale": "The course or the journal changed. Review the new calculation and confirm again.",
         "SyncInProgress": "This journal is already being synced. Try again in a minute.",
-        "LmsUnavailable": "The platform is not responding. Try again later."
+        "LmsUnavailable": "The platform is not responding. Try again later.",
+        "JournalClosed": "The journal of a past study year is closed for changes."
       }
     }
   }

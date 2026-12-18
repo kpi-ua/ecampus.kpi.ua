@@ -1,4 +1,6 @@
-export type LmsProvider = 'GoogleClassroom' | 'Moodle';
+export const LMS_PROVIDERS = ['GoogleClassroom', 'Moodle'] as const;
+
+export type LmsProvider = (typeof LMS_PROVIDERS)[number];
 
 export interface LmsProviderState {
   provider: LmsProvider;
@@ -108,6 +110,7 @@ export type LmsSyncError =
   | 'InvalidSettings'
   | 'Stale'
   | 'SyncInProgress'
-  | 'LmsUnavailable';
+  | 'LmsUnavailable'
+  | 'JournalClosed';
 
 export type LmsSyncActionResult<T> = { ok: true; data: T } | { ok: false; error: LmsSyncError };

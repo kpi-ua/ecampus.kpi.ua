@@ -43,6 +43,8 @@ export const LmsSync = ({ state: initialState }: { state: LmsJournalState }) => 
   const [preview, setPreview] = useState<LmsSyncPreview | null>(null);
   const [dirty, setDirty] = useState(false);
   const [loading, setLoading] = useState(false);
+  // Binding the same course again leaves its id as it was, but the preview has to be read again.
+  const [bindings, setBindings] = useState(0);
 
   // router.refresh() brings a new state from the server after a refused or revoked connection.
   useEffect(() => setState(initialState), [initialState]);
@@ -93,9 +95,11 @@ export const LmsSync = ({ state: initialState }: { state: LmsJournalState }) => 
   useEffect(() => {
     if (connected) {
       void runPreview();
+    } else {
+      setPreview(null);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.course?.id, connected]);
+  }, [state.course?.id, connected, bindings]);
 
   const edit = (change: Partial<LmsSyncSettings>) => {
     setSettings((current) => ({ ...current, ...change }));
@@ -166,70 +170,74 @@ export const LmsSync = ({ state: initialState }: { state: LmsJournalState }) => 
           setState(bound);
           setSettings(bound.settings);
           setPreview(null);
+          setBindings((count) => count + 1);
         }}
       />
 
       <Show when={!!preview}>
-        <Card className="flex flex-col gap-4 rounded-3xl p-4 sm:p-6">
-          <Heading4 className="my-0">{t('settings.title')}</Heading4>
-          <div className="flex flex-col gap-1">
-            <label htmlFor="lms-max-score" className="text-sm font-semibold">
-              {t('settings.max-score')}
-            </label>
-            <Input
-              id="lms-max-score"
-              size="small"
-              type="number"
-              min={0}
-              max={1000}
-              className="w-32"
-              value={settings.maxScore ?? ''}
-              onChange={(event) => edit({ maxScore: event.target.value === '' ? null : Number(event.target.value) })}
+        {/* A preview that comes back replaces the settings: no edits while one is on its way. */}
+        <fieldset disabled={loading} className="m-0 flex min-w-0 flex-col gap-6 border-0 p-0">
+          <Card className="flex flex-col gap-4 rounded-3xl p-4 sm:p-6">
+            <Heading4 className="my-0">{t('settings.title')}</Heading4>
+            <div className="flex flex-col gap-1">
+              <label htmlFor="lms-max-score" className="text-sm font-semibold">
+                {t('settings.max-score')}
+              </label>
+              <Input
+                id="lms-max-score"
+                size="small"
+                type="number"
+                min={0}
+                max={1000}
+                className="w-32"
+                value={settings.maxScore ?? ''}
+                onChange={(event) => edit({ maxScore: event.target.value === '' ? null : Number(event.target.value) })}
+              />
+              <Paragraph className="my-0 text-sm text-muted-foreground">{t('settings.max-score-hint')}</Paragraph>
+            </div>
+            <LmsAssignmentsTable
+              assignments={preview?.assignments ?? []}
+              settings={settings.assignments}
+              onChange={editAssignment}
             />
-            <Paragraph className="my-0 text-sm text-muted-foreground">{t('settings.max-score-hint')}</Paragraph>
-          </div>
-          <LmsAssignmentsTable
-            assignments={preview?.assignments ?? []}
-            settings={settings.assignments}
-            onChange={editAssignment}
-          />
-        </Card>
+          </Card>
 
-        <Card className="flex flex-col gap-4 rounded-3xl p-4 sm:p-6">
-          <Heading4 className="my-0">{t('students.title')}</Heading4>
-          <LmsStudentsTable
-            students={preview?.students ?? []}
-            journalStudents={journalStudents}
-            links={settings.studentLinks}
-            onChange={editLink}
-          />
-          <Show when={!!preview?.unmatchedJournalStudents.length}>
-            <Paragraph className="my-0 text-sm text-muted-foreground">
-              {t('students.unmatched', {
-                names: preview?.unmatchedJournalStudents.map((s) => s.fullName).join(', ') ?? '',
-              })}
-            </Paragraph>
-          </Show>
-        </Card>
+          <Card className="flex flex-col gap-4 rounded-3xl p-4 sm:p-6">
+            <Heading4 className="my-0">{t('students.title')}</Heading4>
+            <LmsStudentsTable
+              students={preview?.students ?? []}
+              journalStudents={journalStudents}
+              links={settings.studentLinks}
+              onChange={editLink}
+            />
+            <Show when={!!preview?.unmatchedJournalStudents.length}>
+              <Paragraph className="my-0 text-sm text-muted-foreground">
+                {t('students.unmatched', {
+                  names: preview?.unmatchedJournalStudents.map((s) => s.fullName).join(', ') ?? '',
+                })}
+              </Paragraph>
+            </Show>
+          </Card>
 
-        <Card className="flex flex-col gap-4 rounded-3xl p-4 sm:p-6">
-          <Heading4 className="my-0">{t('grades.title')}</Heading4>
-          <LmsGradesTable grades={preview?.grades ?? []} />
-          <Show when={dirty}>
-            <Paragraph className="my-0 text-sm text-other-orange">{t('settings.dirty')}</Paragraph>
-          </Show>
-          <Show when={!dirty && toWrite === 0}>
-            <Paragraph className="my-0 text-sm text-muted-foreground">{t('grades.nothing-to-write')}</Paragraph>
-          </Show>
-          <div className="flex flex-wrap gap-3">
-            <Button variant="secondary" loading={loading && dirty} onClick={() => runPreview(settings)}>
-              {t('settings.recalculate')}
-            </Button>
-            <Button loading={loading && !dirty} disabled={dirty || toWrite === 0} onClick={apply}>
-              {t('grades.apply', { count: toWrite })}
-            </Button>
-          </div>
-        </Card>
+          <Card className="flex flex-col gap-4 rounded-3xl p-4 sm:p-6">
+            <Heading4 className="my-0">{t('grades.title')}</Heading4>
+            <LmsGradesTable grades={preview?.grades ?? []} />
+            <Show when={dirty}>
+              <Paragraph className="my-0 text-sm text-other-orange">{t('settings.dirty')}</Paragraph>
+            </Show>
+            <Show when={!dirty && toWrite === 0}>
+              <Paragraph className="my-0 text-sm text-muted-foreground">{t('grades.nothing-to-write')}</Paragraph>
+            </Show>
+            <div className="flex flex-wrap gap-3">
+              <Button variant="secondary" loading={loading && dirty} onClick={() => runPreview(settings)}>
+                {t('settings.recalculate')}
+              </Button>
+              <Button loading={loading && !dirty} disabled={dirty || toWrite === 0} onClick={apply}>
+                {t('grades.apply', { count: toWrite })}
+              </Button>
+            </div>
+          </Card>
+        </fieldset>
       </Show>
     </div>
   );
