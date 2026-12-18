@@ -6,6 +6,15 @@ import { useEffect, useState } from 'react';
 
 import { bindLmsCourse, getLmsCourses } from '@/actions/lms-sync.actions';
 import { Heading4, Paragraph } from '@/components/typography';
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -31,6 +40,11 @@ export const LmsCoursePicker = ({ state, onBound }: Props) => {
   const [courses, setCourses] = useState<LmsCourseInfo[] | null>(null);
   const [courseId, setCourseId] = useState<string>();
   const [loading, setLoading] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+
+  const nextCourse = courses?.find((c) => c.id === courseId);
+  // Binding the course the journal already has keeps its settings and its column.
+  const replaces = !!state.course && (state.course.provider !== provider || state.course.id !== courseId);
 
   const loadCourses = async (value: LmsProvider) => {
     setProvider(value);
@@ -132,17 +146,45 @@ export const LmsCoursePicker = ({ state, onBound }: Props) => {
               </SelectGroup>
             </SelectContent>
           </Select>
-          <Button size="small" loading={loading} disabled={!courseId} onClick={bind}>
+          <Button
+            size="small"
+            loading={loading}
+            disabled={!courseId}
+            onClick={() => (replaces ? setConfirming(true) : bind())}
+          >
             {t('course.bind')}
           </Button>
         </div>
         <Show when={courses?.length === 0}>
           <Paragraph className="my-0 text-sm text-muted-foreground">{t('course.no-courses')}</Paragraph>
         </Show>
-        <Show when={!!state.course}>
-          <Paragraph className="my-0 text-sm text-muted-foreground">{t('course.change-warning')}</Paragraph>
-        </Show>
       </Show>
+
+      <AlertDialog open={confirming} onOpenChange={setConfirming}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('course.confirm-change.title')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('course.confirm-change.description', {
+                current: state.course?.name ?? '',
+                next: nextCourse?.name ?? '',
+              })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="justify-end gap-2 sm:space-x-0">
+            <AlertDialogCancel>{t('course.confirm-change.cancel')}</AlertDialogCancel>
+            <Button
+              type="button"
+              onClick={() => {
+                setConfirming(false);
+                void bind();
+              }}
+            >
+              {t('course.confirm-change.confirm')}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 };
