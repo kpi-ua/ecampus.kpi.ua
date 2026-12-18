@@ -1786,7 +1786,8 @@
           "New": "New",
           "Changed": "Will change",
           "KeptManualEdit": "Edited by hand, kept",
-          "NoGrade": "No grades"
+          "NoGrade": "No grades",
+          "Cleared": "Will be cleared"
         },
         "empty": "No course student is matched to the journal.",
         "apply": "Write to the journal ({count})",
@@ -1794,7 +1795,7 @@
       },
       "applied": {
         "title": "Grades written",
-        "description": "Written: {written}. Kept as edited by hand: {kept}."
+        "description": "Written: {written}. Cleared: {cleared}. Kept as edited by hand: {kept}."
       },
       "callback": {
         "title": "LMS connection",

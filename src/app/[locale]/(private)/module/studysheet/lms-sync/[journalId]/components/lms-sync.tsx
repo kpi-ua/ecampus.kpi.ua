@@ -129,7 +129,11 @@ export const LmsSync = ({ state: initialState }: { state: LmsJournalState }) => 
       if (result.ok) {
         toast({
           title: t('applied.title'),
-          description: t('applied.description', { written: result.data.written, kept: result.data.kept }),
+          description: t('applied.description', {
+            written: result.data.written,
+            kept: result.data.kept,
+            cleared: result.data.cleared,
+          }),
         });
         setState((current) => ({ ...current, lastSyncedAt: result.data.syncedAt }));
         await runPreview(settings);
@@ -145,7 +149,7 @@ export const LmsSync = ({ state: initialState }: { state: LmsJournalState }) => 
     setLoading(false);
   };
 
-  const toWrite = preview?.grades.filter((g) => g.change === 'New' || g.change === 'Changed').length ?? 0;
+  const toWrite = preview?.grades.filter((g) => ['New', 'Changed', 'Cleared'].includes(g.change)).length ?? 0;
   const journalStudents = preview
     ? [
         ...preview.grades.map((g) => ({ personalityId: g.personalityId, fullName: g.fullName })),

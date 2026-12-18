@@ -7,12 +7,13 @@ import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { LmsGradeChange, LmsPreviewGrade } from '@/types/models/lms-sync';
 
-const CHANGE_VARIANT: Record<LmsGradeChange, 'success' | 'blue' | 'orange' | 'neutral'> = {
+const CHANGE_VARIANT: Record<LmsGradeChange, 'success' | 'blue' | 'orange' | 'neutral' | 'red'> = {
   Unchanged: 'neutral',
   New: 'success',
   Changed: 'blue',
   KeptManualEdit: 'orange',
   NoGrade: 'neutral',
+  Cleared: 'red',
 };
 
 export const LmsGradesTable = ({ grades }: { grades: LmsPreviewGrade[] }) => {
