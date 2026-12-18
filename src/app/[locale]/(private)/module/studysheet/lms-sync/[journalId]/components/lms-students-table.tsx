@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { LmsJournalStudent, LmsPreviewStudent, LmsStudentLink, LmsStudentMatch } from '@/types/models/lms-sync';
@@ -10,12 +11,13 @@ import { LmsJournalStudent, LmsPreviewStudent, LmsStudentLink, LmsStudentMatch }
 const AUTO = 'auto';
 const EXCLUDE = 'exclude';
 
-const MATCH_VARIANT: Record<LmsStudentMatch, 'success' | 'blue' | 'orange' | 'error' | 'neutral'> = {
+const MATCH_VARIANT: Record<LmsStudentMatch, 'success' | 'blue' | 'orange' | 'error' | 'neutral' | 'yellow'> = {
   Email: 'success',
   Manual: 'blue',
   Ambiguous: 'orange',
   NotFound: 'error',
   Excluded: 'neutral',
+  Name: 'yellow',
 };
 
 interface Props {
@@ -29,6 +31,7 @@ interface Props {
 export const LmsStudentsTable = ({ students, journalStudents, links, onChange }: Props) => {
   const t = useTranslations('private.lms-sync.students');
   const linkById = new Map(links.map((l) => [l.lmsStudentId, l]));
+  const nameById = new Map(journalStudents.map((js) => [js.personalityId, js.fullName]));
 
   const valueOf = (student: LmsPreviewStudent) => {
     const link = linkById.get(student.lmsStudentId);
@@ -78,7 +81,18 @@ export const LmsStudentsTable = ({ students, journalStudents, links, onChange }:
               </Select>
             </TableCell>
             <TableCell>
-              <Badge variant={MATCH_VARIANT[student.match]}>{t(`match.${student.match}`)}</Badge>
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant={MATCH_VARIANT[student.match]}>{t(`match.${student.match}`)}</Badge>
+                {student.match === 'Name' && !linkById.has(student.lmsStudentId) && (
+                  <Button
+                    variant="secondary"
+                    size="small"
+                    onClick={() => onChange(student.lmsStudentId, student.candidates[0])}
+                  >
+                    {t('confirm-name', { name: nameById.get(student.candidates[0]) ?? '' })}
+                  </Button>
+                )}
+              </div>
             </TableCell>
           </TableRow>
         ))}
