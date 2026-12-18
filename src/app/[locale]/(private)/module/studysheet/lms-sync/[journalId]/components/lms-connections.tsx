@@ -58,11 +58,18 @@ export const LmsConnections = ({ journalId, providers }: Props) => {
   return (
     <Card className="flex flex-col gap-4 rounded-3xl p-4 sm:p-6">
       <Heading4 className="my-0">{t('connection.title')}</Heading4>
+      <Paragraph className="my-0 text-sm text-muted-foreground">{t('connection.about')}</Paragraph>
       {providers.map(({ provider, connectionRequired, requiresConsent }) => (
         <div key={provider} className="flex flex-wrap items-center gap-3">
           <Paragraph className="my-0 min-w-40 font-semibold">{t(`provider.${provider}`)}</Paragraph>
-          <Badge variant={connectionRequired ? 'neutral' : 'success'}>
-            {t(connectionRequired ? 'connection.required' : 'connection.connected')}
+          <Badge variant={connectionRequired || !requiresConsent ? 'neutral' : 'success'}>
+            {t(
+              connectionRequired
+                ? 'connection.required'
+                : requiresConsent
+                  ? 'connection.connected'
+                  : 'connection.site-wide',
+            )}
           </Badge>
           {connectionRequired ? (
             <Button size="small" loading={pending === provider} onClick={() => connect(provider)}>

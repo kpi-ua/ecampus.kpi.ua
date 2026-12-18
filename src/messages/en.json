@@ -1728,9 +1728,11 @@
         "Moodle": "Moodle"
       },
       "connection": {
-        "title": "Connection",
-        "connected": "Connected",
-        "required": "Not connected",
+        "title": "Platform access",
+        "connected": "Access granted",
+        "site-wide": "Access through the university",
+        "about": "This is only your account's access to the platforms. The journal is linked to one course, shown below under “Course”.",
+        "required": "No access",
         "connect": "Connect",
         "disconnect": "Disconnect",
         "hint": "Google will ask you to allow reading your courses, students and grades. Campus changes nothing in Classroom."
@@ -1762,6 +1764,10 @@
         "weight": "Weight",
         "included": "Count",
         "ungraded": "Ungraded",
+        "empty": {
+          "GoogleClassroom": "The course has no published assignments. Campus sees only published Classroom assignments, not drafts or scheduled ones.",
+          "Moodle": "The course has no assignments. Campus takes grades only from Moodle assignments (the “Assignment” activity)."
+        },
         "recalculate": "Recalculate",
         "dirty": "Settings changed. Recalculate to see the result before writing."
       },
@@ -1781,7 +1787,11 @@
         "confirm-name": "Confirm: {name}",
         "exclude": "Do not count",
         "auto": "Automatic",
-        "unmatched": "Journal students with no match in the course: {names}"
+        "unmatched": "Journal students with no match in the course: {names}",
+        "empty": {
+          "GoogleClassroom": "The course has no students yet. Classroom lists only those who accepted the invitation to the course. Once students join, press “Recalculate”. A journal student can be chosen by hand only for a course student, because grades come from the course.",
+          "Moodle": "The course has no students yet. Moodle lists only students enrolled in the course. Once they are enrolled, press “Recalculate”. A journal student can be chosen by hand only for a course student, because grades come from the course."
+        }
       },
       "grades": {
         "title": "Grades",
