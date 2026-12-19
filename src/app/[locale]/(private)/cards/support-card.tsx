@@ -26,7 +26,7 @@ export const SupportCard: FC<Props> = async ({ className }) => {
           <TextButton size="huge" href={process.env.NEXT_PUBLIC_SUGGESTIONS_FORM!} icon={<ChatsTeardrop />}>
             {t('button.suggestions-form')}
           </TextButton>
-          <TextButton size="huge" href="mailto:kbis@edu.kpi.ua" icon={<EnvelopeSimple />}>
+          <TextButton size="huge" href="mailto:ecampus@kpi.ua" icon={<EnvelopeSimple />}>
             {t('button.email')}
           </TextButton>
           <TextButton

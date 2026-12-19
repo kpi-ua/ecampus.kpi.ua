@@ -119,13 +119,7 @@ Required in `.env.development` / `.env.production`:
 - `MAIN_COOKIE_DOMAIN`, `ROOT_COOKIE_DOMAIN` - Cookie domains
 - `OLD_CAMPUS_URL` - Legacy campus URL
 - `NEXT_PUBLIC_RECAPTCHA_KEY` - reCAPTCHA v3 key
-- `APP_ENV` - `development` or `production`; in development, legacy modules open inside eCampus
-- `KPI_ID_URL` - KPI ID server URL
-- `KPI_ID_APP_ID` - KPI ID OAuth app ID
-
-All of them are read at runtime: one Docker image serves every environment, configured with `-e` variables.
-New per-environment values must stay server-only (no `NEXT_PUBLIC_` prefix), since Next.js inlines
-`NEXT_PUBLIC_*` values at build time.
+- `NEXT_PUBLIC_KPI_ID_APP_ID` - OAuth app ID
 
 ## Authentication
 
