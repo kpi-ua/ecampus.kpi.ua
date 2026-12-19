@@ -46,6 +46,7 @@
       "vote": "Survey Teacher through students eyes",
       "adminvote": "Survey administration",
       "studysheet": "Current control",
+      "lms-sync": "LMS sync",
       "rectorialcontrol": "Rectorial control",
       "vedomoststud": "Semester control",
       "plans_individual": "Individual plans",
@@ -1715,6 +1716,136 @@
     "attestation-results": {
       "title": "Calendar control results",
       "subtitle": "This presents the results of calendar controls by semester, indicating disciplines, teachers, and grades according to the educational process schedule."
+    },
+    "lms-sync": {
+      "title": "LMS sync",
+      "description": "Bring grades from a Google Classroom or Moodle course into one journal column. Review the calculation first: nothing is written to the journal until you confirm.",
+      "back-to-journal": "Back to the journal",
+      "journal": "Journal",
+      "group": "Group",
+      "last-synced": "Last synced: {date}",
+      "journals": {
+        "description": "Your journals of the current study year. Choose a journal to link it to a Google Classroom or Moodle course and transfer the grades.",
+        "discipline": "Discipline",
+        "last-synced": "Last sync",
+        "no-course": "No course chosen",
+        "open": "Open",
+        "set-up": "Set up",
+        "all": "All journals",
+        "empty": "You have no journals in the current study year."
+      },
+      "provider": {
+        "GoogleClassroom": "Google Classroom",
+        "Moodle": "Moodle"
+      },
+      "connection": {
+        "title": "Platform access",
+        "connected": "Access granted",
+        "site-wide": "Access through the university",
+        "about": "This is only your account's access to the platforms. The journal is linked to one course, shown below under “Course”.",
+        "required": "No access",
+        "connect": "Connect",
+        "disconnect": "Disconnect",
+        "hint": "Google will ask you to allow reading your courses, students and grades. Campus changes nothing in Classroom."
+      },
+      "course": {
+        "title": "Course",
+        "none": "The journal is not linked to a course yet.",
+        "choose": "Choose a course",
+        "change": "Change course",
+        "select-provider": "Platform",
+        "select-course": "Course",
+        "no-courses": "No courses you teach were found.",
+        "bind": "Link",
+        "open": "Open the course",
+        "confirm-change": {
+          "title": "Change the course?",
+          "description": "The journal is now linked to the course “{current}”. Changing it to “{next}” resets the sync settings (assignments, weights, student links). Grades already written stay in the journal but are no longer updated, and the new course's grades go into a new column.",
+          "cancel": "Cancel",
+          "confirm": "Change course"
+        }
+      },
+      "settings": {
+        "title": "Calculation",
+        "max-score": "Column maximum",
+        "max-score-hint": "The sum of points is scaled to this maximum. Leave it empty to write the sum as it is.",
+        "assignment": "Assignment",
+        "max-points": "Max points",
+        "due": "Due",
+        "weight": "Weight",
+        "included": "Count",
+        "ungraded": "Ungraded",
+        "empty": {
+          "GoogleClassroom": "The course has no published assignments. Campus sees only published Classroom assignments, not drafts or scheduled ones.",
+          "Moodle": "The course has no assignments. Campus takes grades only from Moodle assignments (the “Assignment” activity)."
+        },
+        "recalculate": "Recalculate",
+        "dirty": "Settings changed. Recalculate to see the result before writing."
+      },
+      "students": {
+        "title": "Course students",
+        "lms-student": "LMS student",
+        "email": "Email",
+        "journal-student": "Journal student",
+        "match": {
+          "Email": "By email",
+          "Manual": "Manually",
+          "Ambiguous": "Choose a student",
+          "NotFound": "Not found",
+          "Excluded": "Not counted",
+          "Name": "By name — confirm"
+        },
+        "confirm-name": "Confirm: {name}",
+        "exclude": "Do not count",
+        "auto": "Automatic",
+        "unmatched": "Journal students with no match in the course: {names}",
+        "empty": {
+          "GoogleClassroom": "The course has no students yet. Classroom lists only those who accepted the invitation to the course. Once students join, press “Recalculate”. A journal student can be chosen by hand only for a course student, because grades come from the course.",
+          "Moodle": "The course has no students yet. Moodle lists only students enrolled in the course. Once they are enrolled, press “Recalculate”. A journal student can be chosen by hand only for a course student, because grades come from the course."
+        }
+      },
+      "grades": {
+        "title": "Grades",
+        "student": "Student",
+        "current": "Now in the journal",
+        "proposed": "Will be written",
+        "change": {
+          "Unchanged": "No change",
+          "New": "New",
+          "Changed": "Will change",
+          "KeptManualEdit": "Edited by hand, kept",
+          "NoGrade": "No grades",
+          "Cleared": "Will be cleared"
+        },
+        "empty": "No course student is matched to the journal.",
+        "apply": "Write to the journal ({count})",
+        "nothing-to-write": "Nothing to write: all grades are up to date."
+      },
+      "applied": {
+        "title": "Grades written",
+        "description": "Written: {written}. Cleared: {cleared}. Kept as edited by hand: {kept}."
+      },
+      "callback": {
+        "title": "LMS connection",
+        "progress": "Finishing the connection…",
+        "denied": "Access was not granted. To sync grades, allow Campus to read your courses.",
+        "back": "To current control"
+      },
+      "error": {
+        "JournalNotFound": "The journal was not found.",
+        "NotJournalTeacher": "Only the teacher the journal belongs to can sync it.",
+        "ProviderNotConfigured": "Sync with this platform is not set up yet.",
+        "ConnectionRequired": "Connect the platform again: access expired or was revoked.",
+        "InvalidState": "The connection link has expired. Try connecting again.",
+        "CourseNotFound": "This course is not among the courses you teach.",
+        "CourseUnavailable": "The course is unavailable: it was deleted or you no longer teach it. Choose another course.",
+        "NotBound": "Choose a course first.",
+        "InvalidSettings": "Check the settings: weights from 0 to 100, maximum from 0 to 1000.",
+        "Stale": "The course or the journal changed. Review the new calculation and confirm again.",
+        "SyncInProgress": "This journal is already being synced. Try again in a minute.",
+        "LmsUnavailable": "The platform is not responding. Try again later.",
+        "JournalClosed": "The journal of a past study year is closed for changes."
+      }
     }
   }
 }

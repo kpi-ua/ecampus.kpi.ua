@@ -120,6 +120,7 @@ Required in `.env.development` / `.env.production`:
 - `OLD_CAMPUS_URL` - Legacy campus URL
 - `NEXT_PUBLIC_RECAPTCHA_KEY` - reCAPTCHA v3 key
 - `NEXT_PUBLIC_KPI_ID_APP_ID` - OAuth app ID
+- `LMS_SYNC_ENABLED` - `true` shows teachers the menu item of the LMS grade sync (`/module/studysheet/lms-sync`); read at run time, so it is set on the container, not in `.env.*`
 
 ## Authentication
 
