@@ -17,7 +17,7 @@ The information system "Electronic Campus of Igor Sikorsky Kyiv Polytechnic Inst
 - KPI_ID_URL - KPI ID server URL. Dev value: `https://auth.cloud.kpi.ua`
 - KPI_ID_APP_ID - KPI ID OAuth app ID. Dev value: `db7424d3-518d-4676-8df8-e6c5d77b67a6`
 
-The same Docker image is used for every environment: set these variables when the container starts, not as build arguments.
+The same Docker image is used for every environment: set the variables without the `NEXT_PUBLIC_` prefix when the container starts, not as build arguments. `NEXT_PUBLIC_*` values are embedded at build time.
 
 ## Run project locally
 
