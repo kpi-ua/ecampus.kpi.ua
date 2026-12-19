@@ -82,7 +82,9 @@
       "studbonuspointsrights": "Bonus points administration",
       "k7-form": "K-7 Report",
       "biblioteka": "Library",
-      "votelecturer": "Lecturer survey results"
+      "votelecturer": "Lecturer survey results",
+      "thesis": "Thesis",
+      "thesislecturer": "Theses"
     },
     "menu": {
       "main": "Home",
@@ -1715,6 +1717,558 @@
     "attestation-results": {
       "title": "Calendar control results",
       "subtitle": "This presents the results of calendar controls by semester, indicating disciplines, teachers, and grades according to the educational process schedule."
+    },
+    "thesislecturer": {
+      "title": "Theses",
+      "subtitle": "The department's thesis campaigns. The list of thesis students comes from the department's groups in Electronic Campus when the page opens.",
+      "level": {
+        "Bachelor": "Bachelor",
+        "Master": "Master"
+      },
+      "state": {
+        "Active": "Active",
+        "Archived": "Closed"
+      },
+      "errors": {
+        "R3": "This department already has a campaign for this academic year and level.",
+        "E4": "A closed campaign cannot be changed.",
+        "E3": "A campaign that already has students' records cannot be deleted, only closed.",
+        "R4": "{count, plural, one {# student is} other {# students are}} already assigned to the supervisor.",
+        "NO_PLACE": "The supervisor has no free places. A place frees up when the department raises the plan or takes an assignment away.",
+        "NOT_SUPERVISOR": "This employee has no plan of places in the campaign.",
+        "COMMENT_REQUIRED": "Add a comment.",
+        "NOT_IN_PLAN": "The student is not among the campaign's thesis students: the students of the department's groups in their final year.",
+        "NOT_STAFF": "This person does not work at the department.",
+        "HAS_STUDENTS": "Students are assigned to this supervisor, so they cannot be removed.",
+        "NOT_ASSIGNED": "The student has no supervisor.",
+        "ORDERED": "The topic is already approved by an order. Only a new order can change it.",
+        "TOPIC_REQUIRED": "Enter the topic in Ukrainian and in English.",
+        "TOPIC_LENGTH": "The topic is too long.",
+        "ORDER_REQUIRED": "Enter the order number and the students.",
+        "NO_TOPIC": "{count, plural, =0 {No student has an agreed topic.} one {# student has no agreed topic.} other {# students have no agreed topic.}}",
+        "QUOTA_RANGE": "The plan must be a whole number from 0 to 65535.",
+        "UNKNOWN": "The action failed.",
+        "NOT_NEEDED": "The department marked the item «Not needed». Only the coordinator can change it.",
+        "COMMENT_LENGTH": "The comment is too long.",
+        "NOTE_REQUIRED": "The note is empty.",
+        "NOTE_LENGTH": "The note is too long.",
+        "BOARD_NUMBER": "Enter the board number (up to 32 characters).",
+        "MEMBERS_LENGTH": "The list of board members is too long.",
+        "BOARD_DATES": "Add at least one session day.",
+        "R5": "The date is outside the campaign's academic year.",
+        "BOARD_EXISTS": "The campaign already has a board with this number.",
+        "DATE_IN_USE": "Students are already queued for this day, so it cannot be removed.",
+        "BOARD_HAS_STUDENTS": "Students are queued for this board, so it cannot be deleted.",
+        "DATE_NOT_IN_BOARD": "The board does not sit on this day.",
+        "NOT_ADMITTED": "The student is not admitted to the defence: {count, plural, one {# required item is not done} other {# required items are not done}}.",
+        "NOT_QUEUED": "The student is not in a defence queue.",
+        "CHOICE_DATES": "Enter both the start and the end of the choice of supervisor.",
+        "R1": "The choice cannot end before it starts.",
+        "R2": "The topics cannot end before the choice of supervisor.",
+        "E1": "A date that has come cannot change; an end can only be extended.",
+        "PAST_DATE": "The end date has already passed.",
+        "CHOICE_CLOSED": "Choosing a supervisor is closed now.",
+        "HAS_SUPERVISOR": "The supervisor is already assigned.",
+        "HAS_APPLICATION": "You already have a request awaiting a decision. Cancel it to send a new one.",
+        "NO_APPLICATION": "No request awaits a decision: it was cancelled or already decided.",
+        "MESSAGE_LENGTH": "The message is too long.",
+        "TOPIC_CLOSED": "The time for proposing topics is over. The department will enter the topic.",
+        "NO_SUPERVISOR": "You can propose a topic once your supervisor is assigned.",
+        "TOPIC_AGREED": "The topic is already agreed.",
+        "NOT_PROPOSED": "No topic awaits agreement.",
+        "ORDER_NUMBER_TOO_LONG": "The order number is too long: at most 64 characters."
+      },
+      "form": {
+        "title": "New campaign",
+        "department": "Department",
+        "department-placeholder": "Choose a department",
+        "year": "Academic year",
+        "level": "Level",
+        "submit": "Create",
+        "created": "The campaign is created",
+        "validation": {
+          "department-required": "Choose a department"
+        }
+      },
+      "table": {
+        "empty": "No campaigns yet",
+        "year": "Academic year",
+        "department": "Department",
+        "level": "Level",
+        "state": "State",
+        "students": "Thesis students",
+        "delete": "Delete",
+        "deleted": "The campaign is deleted",
+        "delete-title": "Delete the campaign {year}, {level}?",
+        "delete-description": "The campaign leaves the list. Students and groups do not change.",
+        "confirm-delete": "Delete",
+        "actions": "Actions"
+      },
+      "works": {
+        "title": "Theses",
+        "subtitle": "{department}, {year}, {level}",
+        "tab": "Theses ({count})",
+        "empty": "The department's groups have no thesis students of this year and level.",
+        "student": "Student",
+        "supervisor": "Supervisor",
+        "actions": "Actions",
+        "not-in-plan": "No longer a thesis student",
+        "assign": "Assign",
+        "change": "Change",
+        "unassign": "Remove",
+        "assignment": {
+          "None": "No supervisor",
+          "Pending": "Application pending",
+          "Assigned": "Assigned"
+        },
+        "defence": "Admission and defence",
+        "topic": "Topic",
+        "items": "Items",
+        "items-done": "{done} of {total}",
+        "filter": {
+          "group": "Group",
+          "supervisor": "Supervisor",
+          "status": "Assignment",
+          "topic": "Topic state",
+          "admission": "Admission",
+          "all-groups": "All groups",
+          "all-supervisors": "All supervisors",
+          "all-statuses": "All assignment states",
+          "all-topics": "All topic states",
+          "all-admission": "Admission: all",
+          "admitted": "Admitted",
+          "not-admitted": "Not admitted",
+          "reset": "Reset filters",
+          "empty": "No works match the filters."
+        }
+      },
+      "assign": {
+        "title": "Assign a supervisor",
+        "title-change": "Change the supervisor",
+        "description": "{student}, {group}",
+        "supervisor": "Supervisor",
+        "supervisor-placeholder": "Choose a supervisor",
+        "option": "{name}: {free} of {quota} free",
+        "no-supervisors": "No supervisor has a plan of places. Add them on the Distribution tab.",
+        "comment": "Comment (optional)",
+        "comment-required": "Comment (required)",
+        "submit": "Save",
+        "done": "Supervisor assigned",
+        "validation": {
+          "supervisor-required": "Choose a supervisor",
+          "comment-required": "Changing the supervisor needs a comment"
+        }
+      },
+      "unassign": {
+        "title": "Remove the assignment",
+        "description": "{student}, supervisor {supervisor}. The supervisor's place becomes free.",
+        "submit": "Remove",
+        "done": "Assignment removed"
+      },
+      "distribution": {
+        "tab": "Distribution (no supervisor: {count})",
+        "default-plan": "Default plan of places",
+        "default-plan-hint": "Given to a new supervisor. Does not change the plans of supervisors already added.",
+        "save": "Save",
+        "default-saved": "Default plan saved",
+        "add-title": "Add a supervisor",
+        "employee": "Department employee",
+        "employee-placeholder": "Choose an employee",
+        "add": "Add",
+        "added": "Supervisor added",
+        "invalid-plan": "The plan of places is a whole number of 0 or more",
+        "empty": "No supervisor has a plan of places yet.",
+        "supervisor": "Supervisor",
+        "plan": "Plan",
+        "assigned": "Assigned",
+        "free": "Free",
+        "actions": "Actions",
+        "saved": "Plan saved",
+        "remove": "Remove",
+        "removed": "Supervisor removed",
+        "total": "Total"
+      },
+      "topics": {
+        "tab": "Topics and submission (without a topic: {count})",
+        "empty": "The campaign has no thesis students.",
+        "hint": "Select students with an agreed topic to enter an order or to make the submission for them only. With none selected, the submission covers every student with an agreed topic.",
+        "order": "Enter an order ({count})",
+        "export-all": "Make the submission (DOCX)",
+        "export-selected": "Submission for the selected ({count})",
+        "not-ordered": "Only those not yet in an order",
+        "select-all": "Select everyone with an agreed topic",
+        "student": "Student",
+        "supervisor": "Supervisor",
+        "topic": "Topic",
+        "state": "Topic status",
+        "actions": "Actions",
+        "enter": "Enter",
+        "edit": "Change",
+        "new-order": "New order",
+        "order-ref": "Order No. {number} of {date}",
+        "state-name": {
+          "None": "No topic",
+          "Proposed": "Awaiting approval",
+          "Returned": "Returned",
+          "Agreed": "Agreed",
+          "Ordered": "Approved by order"
+        }
+      },
+      "topic": {
+        "title": "Thesis topic",
+        "description": "{student}, {group}",
+        "returned": "The supervisor returned the topic: {comment}",
+        "uk": "Topic in Ukrainian",
+        "en": "Topic in English",
+        "submit": "Save",
+        "done": "Topic saved",
+        "validation": {
+          "required": "Enter the topic",
+          "too-long": "At most {max} characters"
+        },
+        "proposed": "Topic sent to the supervisor",
+        "propose-title": "Thesis topic",
+        "propose-description": "The supervisor agrees the topic in Ukrainian and English.",
+        "propose-submit": "Send to the supervisor"
+      },
+      "order": {
+        "title": "Order: {count, plural, one {# student} other {# students}}",
+        "description": "The wording of the order becomes the current topic; the previous one stays in the topic's history.",
+        "number": "Order number",
+        "date": "Order date",
+        "uk": "Wording in Ukrainian",
+        "en": "Wording in English",
+        "submit": "Enter the order",
+        "done": "Order entered: {count, plural, one {# student} other {# students}}",
+        "validation": {
+          "number-required": "Enter the order number",
+          "number-too-long": "At most {max} characters",
+          "date-required": "Enter the order date",
+          "topic-required": "Enter the wording",
+          "topic-too-long": "At most {max} characters"
+        }
+      },
+      "card": {
+        "title": "Thesis card",
+        "subtitle": "{group}, {department}, {year}, {level}",
+        "not-in-plan": "The student is no longer among the department's thesis students: expelled, or moved to another group or year. Contact the dean's office.",
+        "supervisor": "Supervisor",
+        "no-supervisor": "No supervisor assigned yet",
+        "topic": "Topic",
+        "no-topic": "No topic entered yet",
+        "topic-returned": "The topic was returned: {comment}",
+        "nearest-deadline": "Nearest deadline: {date}, item «{item}»",
+        "no-deadline": "No unfinished item has a deadline.",
+        "section": {
+          "Progress": "Progress",
+          "Admission": "Admission"
+        },
+        "done-of": "{done} of {total}",
+        "item": "Item",
+        "deadline": "Deadline",
+        "state": "State",
+        "last-mark": "Last mark",
+        "actions": "Actions",
+        "marked-by": {
+          "Supervisor": "marked by the supervisor",
+          "Coordinator": "marked by the coordinator"
+        },
+        "required": "required for admission",
+        "hint-coordinator": "The coordinator marks their own items and can mark any item «Not needed». The supervisor's items are read-only here.",
+        "hint-supervisor": "The supervisor marks their own items and can change or take a mark back. The coordinator's items are read-only here.",
+        "hint-viewer": "Items are marked by the supervisor and the department's coordinator. An item's deadline is a guide.",
+        "defence": "Defence",
+        "pending-supervisor": "Request to supervisor {name} awaits the decision"
+      },
+      "mark": {
+        "open": "Mark",
+        "done": "Mark saved",
+        "state": {
+          "NotDone": "Not done",
+          "Done": "Done",
+          "Returned": "Returned for rework",
+          "NotNeeded": "Not needed"
+        },
+        "action": {
+          "NotDone": "Take the mark back",
+          "Done": "Done",
+          "Returned": "Return for rework",
+          "NotNeeded": "Not needed"
+        },
+        "short": {
+          "NotDone": "—",
+          "Done": "✓",
+          "Returned": "!",
+          "NotNeeded": "n/a"
+        },
+        "return-title": "Return for rework",
+        "return-description": "Item «{item}», {student}",
+        "comment": "What to rework (required)",
+        "submit": "Return"
+      },
+      "notes": {
+        "title": "Supervisor's notes",
+        "private": "Only you can see them.",
+        "placeholder": "New note",
+        "too-long": "At most {max} characters",
+        "add": "Save the note",
+        "added": "Note saved",
+        "empty": "No notes yet.",
+        "edited": "edited {date}",
+        "save": "Save",
+        "saved": "Note changed",
+        "cancel": "Cancel",
+        "edit": "Edit",
+        "delete": "Delete",
+        "deleted": "Note deleted"
+      },
+      "history": {
+        "topic-title": "Topic history",
+        "assignment-title": "Assignment history",
+        "empty": "No changes yet.",
+        "imported": "moved from the spreadsheet",
+        "comment": "Comment: {comment}",
+        "ordered": "Approved by order No. {number} of {date}",
+        "wording-kept": "wording unchanged",
+        "topic": "Topic: «{topic}». {state}",
+        "assigned": "Assigned to supervisor {name}",
+        "by-department": "by the department",
+        "pending": "Request to supervisor {name}",
+        "unassigned": "Assignment to supervisor {name} taken away",
+        "cancelled": "Request to supervisor {name} cancelled",
+        "declined": "Request to supervisor {name} declined"
+      },
+      "supervision": {
+        "title": "My thesis students",
+        "subtitle": "{department}, {year}, {level}. Plan: {quota}, assigned: {assigned}, free: {free}",
+        "empty": "No students are assigned to you yet."
+      },
+      "admission": {
+        "tab": "Admission",
+        "empty": "The campaign has no thesis students or admission items.",
+        "item": "Item",
+        "state": "State",
+        "apply": "Apply to the selected ({count})",
+        "applied": "Marked: {count}{skipped, plural, =0 {} other {, skipped: #}}",
+        "select-all": "Select all",
+        "student": "Student",
+        "legend": "✓ done, «—» not done, ! returned for rework, n/a not needed. * An item required for admission. The coordinator can only mark the supervisor's items «Not needed»; a return for rework needs a comment. Who marked an item and when is on the thesis card.",
+        "admitted": "Admission"
+      },
+      "items": {
+        "tab": "Campaign",
+        "hint": "The items' deadlines and the flag «required for admission». The list of items does not change.",
+        "item": "Item",
+        "section": "Section",
+        "marked-by": "Marked by",
+        "deadline": "Deadline",
+        "required": "Required for admission",
+        "save": "Save changes ({count})",
+        "saved": "Campaign items saved"
+      },
+      "defence": {
+        "admitted": "Admitted to the defence",
+        "not-admitted": "Not admitted",
+        "missing": "Not done: {items}",
+        "placed-at": "Board {board}, {date}, No. {position}",
+        "not-placed": "Not assigned to a board",
+        "move-title": "Move the defence",
+        "place-title": "Add to the defence queue",
+        "dialog-description": "{student}, {group}",
+        "board": "Examination board",
+        "board-placeholder": "Choose a board",
+        "board-name": "Board {number}",
+        "day": "Session day",
+        "day-placeholder": "Choose a day",
+        "at-end": "The student goes to the end of that day's queue; use the arrows to change the order.",
+        "submit": "Save",
+        "placed": "Queue updated"
+      },
+      "boards": {
+        "tab": "Boards and defence",
+        "title": "Examination boards",
+        "empty": "No boards yet.",
+        "edit": "Edit",
+        "delete": "Delete",
+        "deleted": "Board deleted",
+        "members-value": "Members: {members}",
+        "day-chip": "{date} · {count}",
+        "dates-hint": "Session days must fall within the campaign's academic year. A day that already has a queue cannot be removed.",
+        "queue-title": "Board {board} queue for {date}: {count}",
+        "queue-empty": "Nobody is queued for this day.",
+        "student": "Student",
+        "topic": "Topic",
+        "supervisor": "Supervisor",
+        "actions": "Actions",
+        "up": "Move up",
+        "down": "Move down",
+        "moved": "Order changed",
+        "move": "Move",
+        "remove": "Remove from queue",
+        "removed": "Student removed from the queue",
+        "move-hint": "The number in the queue sets the order of defences that day. Moving or removing a student shifts the numbers of the rest.",
+        "waiting-title": "Not queued yet: {count}",
+        "waiting-empty": "Every student has been assigned to a board.",
+        "admission": "Admission",
+        "place": "Add to queue",
+        "waiting-hint": "Only an admitted student can be queued: every required item must be done or marked «Not needed».",
+        "edit-title": "Board {number}",
+        "add-title": "New board",
+        "number": "Number",
+        "members": "Members",
+        "members-placeholder": "Chair, members, secretary",
+        "dates": "Session days",
+        "remove-date": "Remove {date}",
+        "add-date": "Add day",
+        "save": "Save",
+        "add": "Add board",
+        "cancel": "Cancel",
+        "saved": "Board saved"
+      },
+      "counters": {
+        "students": "Thesis students",
+        "without-supervisor": "Without a supervisor",
+        "with-topic": "With an agreed topic",
+        "ordered": "Topic in an order",
+        "admitted": "Admitted",
+        "queued": "In a defence queue",
+        "not-in-plan": "No longer a thesis student"
+      },
+      "attention": {
+        "title": "Needs attention: {count}",
+        "description": "Students who are no longer thesis students, requests awaiting a supervisor's decision, items past their deadline and items returned for rework. A deadline blocks nothing.",
+        "empty": "All clear: no overdue or returned items.",
+        "student": "Student",
+        "supervisor": "Supervisor",
+        "reason": "What happened",
+        "reasons": {
+          "not-in-plan": "No longer a thesis student",
+          "overdue": "Past the deadline",
+          "returned": "Returned for rework",
+          "pending": "Request awaiting decision"
+        },
+        "show-all": "Show all ({count})",
+        "show-less": "Show less",
+        "waiting": "{days, plural, =0 {sent today} one {waiting # day} other {waiting # days}}"
+      },
+      "campaign": {
+        "export": "Export XLSX",
+        "close": "Close the campaign",
+        "closed": "Campaign closed",
+        "close-title": "Close the campaign?",
+        "close-description": "Close the campaign after the defences. A closed campaign becomes an archive: it can be viewed and exported, but nothing can be changed any more. No data is deleted.",
+        "confirm-close": "Close",
+        "closed-at": "The campaign was closed on {date}. It can only be viewed and exported."
+      },
+      "curator": {
+        "title": "My groups",
+        "subtitle": "{department}, {year}, {level}. Students of your groups: {count}",
+        "empty": "None of the students of your groups is a thesis student of an active campaign."
+      },
+      "views": {
+        "supervision": "My students",
+        "groups": "My groups",
+        "department": "Department"
+      },
+      "comment-dialog": {
+        "comment": "Comment",
+        "validation": {
+          "required": "Add a comment",
+          "too-long": "At most {max} characters"
+        }
+      },
+      "applications": {
+        "title": "Students' requests: {count}",
+        "hint": "{free, plural, one {# free place.} other {# free places.}} Declining needs a comment.",
+        "no-place": "No free places: you can accept a request once the department raises your plan. Declining needs a comment.",
+        "student": "Student",
+        "message": "Message",
+        "applied": "Sent",
+        "waiting": "{days, plural, =0 {today} one {# day ago} other {# days ago}}",
+        "actions": "Actions",
+        "accept": "Accept",
+        "decline": "Decline",
+        "accepted": "{student} is now assigned to you",
+        "declined": "Request declined",
+        "decline-title": "Decline the request",
+        "decline-description": "{student} will see your comment and can apply to another supervisor."
+      },
+      "topic-review": {
+        "propose": "Propose a topic",
+        "correct": "Change the topic",
+        "until": "until {date} inclusive",
+        "agree": "Agree the topic",
+        "return": "Return",
+        "agreed": "Topic agreed",
+        "returned": "Topic returned to the student",
+        "return-title": "Return the topic",
+        "return-description": "{student} will see your comment and can correct the topic."
+      },
+      "dates": {
+        "title": "Students' choice of supervisor and topics",
+        "hint": "Without dates students neither send requests nor propose topics: the coordinator enters everything.",
+        "choice": {
+          "none": "No window for choosing a supervisor is set.",
+          "not-started": "Choosing a supervisor opens on {start} and lasts until {end} inclusive.",
+          "open": "Choosing a supervisor is open until {end} inclusive.",
+          "ended": "Choosing a supervisor ended on {end}."
+        },
+        "closed-early": "It was closed early.",
+        "choiceDateStart": "Choice of supervisor starts",
+        "choiceDateEnd": "Choice of supervisor ends",
+        "topicDateEnd": "Topics end",
+        "rules": "A date that has come cannot change; the ends of the choice and of the topics can be extended. An extension reopens the choice only for students without a supervisor.",
+        "save": "Save the dates",
+        "saved": "Dates saved",
+        "close-choice": "Close the choice now",
+        "close-title": "Close the choice of supervisor now?",
+        "close-description": "No new requests will be accepted. Requests awaiting a decision stay with the supervisors; assignments do not change. The choice can be extended again.",
+        "choice-closed": "Choice of supervisor closed"
+      },
+      "dialog": {
+        "cancel": "Cancel"
+      }
+    },
+    "thesis": {
+      "title": "Thesis",
+      "subtitle": "{department}, {year}, {level}",
+      "level": {
+        "Bachelor": "bachelor",
+        "Master": "master"
+      },
+      "not-a-thesis-student": "This academic year you are not writing a thesis in a department's campaign.",
+      "supervisor-pending": "The department will assign your supervisor and topic. They will appear here once assigned.",
+      "choice": {
+        "title": "Choosing a supervisor",
+        "state": {
+          "Open": "You can choose until {end} inclusive. Apply to one supervisor with free places; you can cancel the request until the supervisor decides.",
+          "NotStarted": "Choosing a supervisor opens on {start} and lasts until {end} inclusive.",
+          "Ended": "Choosing a supervisor is over. The department will assign your supervisor.",
+          "HasApplication": "Your request is sent. You cannot send another one until the supervisor decides.",
+          "HasSupervisor": "Your supervisor is assigned.",
+          "NoWindow": "The department will assign your supervisor."
+        },
+        "declined": "Supervisor {name} declined your request on {date}: {comment}",
+        "application": "Your request to supervisor {name} of {date} awaits the decision.",
+        "your-message": "Your message: {message}",
+        "cancel": "Cancel the request",
+        "cancelled": "Request cancelled",
+        "no-supervisors": "The department has not added supervisors to the campaign yet.",
+        "supervisor": "Supervisor",
+        "position": "Position, degree, title",
+        "free": "Free places",
+        "actions": "Actions",
+        "apply": "Send a request",
+        "no-place": "No free places"
+      },
+      "apply": {
+        "title": "Request to a supervisor",
+        "description": "{name}. The supervisor will see the request and accept or decline it.",
+        "message": "Message (optional)",
+        "placeholder": "For example, a topic you are interested in",
+        "submit": "Send the request",
+        "done": "Request sent"
+      }
     }
   }
 }
