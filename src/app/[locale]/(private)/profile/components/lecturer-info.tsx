@@ -19,8 +19,14 @@ export async function LecturerInfo({ employeeProfile }: Props) {
   const t = await getTranslations('private.profile');
 
   const employeeInfo: InfoItem[] = [
-    { label: t('info.academic-degree'), value: tEnums(`academic-degree.${dash(employeeProfile.academicDegree)}`) },
-    { label: t('info.academic-status'), value: tEnums(`academic-status.${dash(employeeProfile.academicStatus)}`) },
+    {
+      label: t('info.academic-degree'),
+      value: tEnums(`academic-degree.${dash(employeeProfile.academicDegree ?? 'None')}`),
+    },
+    {
+      label: t('info.academic-status'),
+      value: tEnums(`academic-title.${dash(employeeProfile.academicTitle ?? 'None')}`),
+    },
   ];
 
   const formatPositions = (position: EmployeePosition) => {

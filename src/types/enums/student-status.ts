@@ -1,5 +1,5 @@
 export enum StudentStatus {
-  Dismissed = 'Dismissed',
+  Discontinued = 'Discontinued',
   Studying = 'Studying',
   OnAcademicLeave = 'OnAcademicLeave',
 }
