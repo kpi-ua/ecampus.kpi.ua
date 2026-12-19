@@ -1,4 +1,5 @@
 import {
+  ArrowClockwise,
   Gear,
   House,
   UserCircle,
@@ -52,6 +53,7 @@ export const menuIcon: Map<string, React.ReactNode> = new Map([
   ['biblioteka', Books],
   ['rnp', List],
   ['studysheet', CircleWavyCheck],
+  ['lms-sync', ArrowClockwise],
   ['rectorialcontrol', CircleWavyCheck],
   ['plans_individual', TextAlignCenter],
   ['journals', BookOpen],

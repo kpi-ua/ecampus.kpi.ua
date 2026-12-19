@@ -6,6 +6,7 @@ import { campusFetch } from '@/lib/client';
 import {
   LMS_PROVIDERS,
   LmsCourseInfo,
+  LmsJournalSummary,
   LmsJournalState,
   LmsProvider,
   LmsSyncActionResult,
@@ -43,6 +44,11 @@ const toResult = async <T>(response: Response, failure: string): Promise<LmsSync
   }
 
   throw new Error(`${failure}: ${response.status} ${response.statusText}`);
+};
+
+export const getLmsJournals = async () => {
+  const response = await campusFetch('lms/journals');
+  return toResult<LmsJournalSummary[]>(response, 'Failed to fetch the journals');
 };
 
 export const getLmsJournalState = async (journalId: number) => {

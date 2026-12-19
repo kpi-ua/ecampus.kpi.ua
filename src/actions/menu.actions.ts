@@ -15,6 +15,7 @@ import { Module } from '@/types/module';
 import { getUserDetails } from './auth.actions';
 
 const OLD_CAMPUS_URL = process.env.OLD_CAMPUS_URL;
+const LMS_SYNC_ENABLED = process.env.LMS_SYNC_ENABLED === 'true';
 const OLD_CAMPUS_PROFILE_AREA = {
   [ProfileArea.Employee]: 'tutor',
   [ProfileArea.Student]: 'student',
@@ -109,6 +110,10 @@ export const getModuleMenuSection = async (): Promise<MenuGroup[]> => {
         } satisfies MenuGroup,
       ];
     }, []);
+
+    if (isEmployee && LMS_SYNC_ENABLED && jwtPayload.modules.includes('studysheet')) {
+      menuItems.push({ name: 'lms-sync', title: t('lms-sync'), url: '/module/studysheet/lms-sync' });
+    }
 
     return isEmployee ? menuItems.sort(byTitle) : menuItems;
   } catch (error) {
