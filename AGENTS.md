@@ -123,7 +123,8 @@ Required in `.env.development` / `.env.production`:
 - `KPI_ID_URL` - KPI ID server URL
 - `KPI_ID_APP_ID` - KPI ID OAuth app ID
 
-All of them are read at runtime: one Docker image serves every environment, configured with `-e` variables.
+The server-only variables above are read at runtime and can be configured with Docker `-e` variables.
+`NEXT_PUBLIC_RECAPTCHA_KEY` remains a build-time value and cannot be overridden when the container starts.
 New per-environment values must stay server-only (no `NEXT_PUBLIC_` prefix), since Next.js inlines
 `NEXT_PUBLIC_*` values at build time.
 
