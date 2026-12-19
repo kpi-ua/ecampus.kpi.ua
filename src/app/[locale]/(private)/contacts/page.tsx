@@ -68,7 +68,7 @@ export default async function ContactsPage({ params }: LocaleProps) {
                 </TextButton>
               ),
               emaillink: (chunks) => (
-                <TextButton size="huge" href="mailto:kbis@edu.kpi.ua" icon={<EnvelopeSimple />}>
+                <TextButton size="huge" href="mailto:ecampus@kpi.ua" icon={<EnvelopeSimple />}>
                   {chunks}
                 </TextButton>
               ),

@@ -13,11 +13,6 @@ The information system "Electronic Campus of Igor Sikorsky Kyiv Polytechnic Inst
 - MAIN_COOKIE_DOMAIN - Main site cookie domain name (for ecampus-token). Dev value: `localhost`
 - ROOT_COOKIE_DOMAIN - Root site cookie domain name (for SID). Dev value: `localhost`
 - NEXT_PUBLIC_RECAPTCHA_KEY - Google ReCaptcha v3 public key. Dev value: `6LeMy30qAAAAAIC6KUhNfReP-Us5wkrkp3FLfOgl`
-- APP_ENV - `development` or `production`; in development, legacy modules open inside eCampus. Dev value: `development`
-- KPI_ID_URL - KPI ID server URL. Dev value: `https://auth.cloud.kpi.ua`
-- KPI_ID_APP_ID - KPI ID OAuth app ID. Dev value: `db7424d3-518d-4676-8df8-e6c5d77b67a6`
-
-The same Docker image is used for every environment: set the variables without the `NEXT_PUBLIC_` prefix when the container starts, not as build arguments. `NEXT_PUBLIC_*` values are embedded at build time.
 
 ## Run project locally
 
