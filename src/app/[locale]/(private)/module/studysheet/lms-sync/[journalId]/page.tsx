@@ -6,8 +6,9 @@ import { getLmsJournalState } from '@/actions/lms-sync.actions';
 import { SubLayout } from '@/app/[locale]/(private)/sub-layout';
 import { Heading1, Paragraph } from '@/components/typography';
 import { Button } from '@/components/ui/button';
+import { Link } from '@/i18n/routing';
 
-import { INTL_NAMESPACE } from '../constants';
+import { INTL_NAMESPACE, LMS_SYNC_PATH } from '../constants';
 import { LmsSync } from './components/lms-sync';
 import { oldJournalUrl } from './utils/old-journal-url';
 
@@ -43,9 +44,14 @@ export default async function LmsSyncPage({ params }: Props) {
 
   return (
     <SubLayout pageTitle={t('title')} className="block">
-      <Button asChild variant="tertiary" size="small" icon={<ArrowLeft />} className="mb-4">
-        <a href={oldJournalUrl(state.data.monitoringId)}>{t('back-to-journal')}</a>
-      </Button>
+      <div className="mb-4 flex flex-wrap gap-2">
+        <Button asChild variant="tertiary" size="small" icon={<ArrowLeft />}>
+          <Link href={LMS_SYNC_PATH}>{t('journals.all')}</Link>
+        </Button>
+        <Button asChild variant="tertiary" size="small">
+          <a href={oldJournalUrl(state.data.monitoringId)}>{t('back-to-journal')}</a>
+        </Button>
+      </div>
       <Heading1 className="text-3xl leading-tight lg:text-4xl lg:leading-tight">{t('title')}</Heading1>
       <Paragraph className="mt-3 mb-6 max-w-2xl text-sm text-muted-foreground">{t('description')}</Paragraph>
       <LmsSync state={state.data} />

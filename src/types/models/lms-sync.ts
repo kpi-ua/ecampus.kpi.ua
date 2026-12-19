@@ -46,6 +46,16 @@ export interface LmsJournalState {
   settings: LmsSyncSettings;
 }
 
+/** A journal of the teacher's in the current study year, where a sync can be started. */
+export interface LmsJournalSummary {
+  journalId: number;
+  name: string;
+  discipline: string;
+  group: string | null;
+  course: LmsCourseInfo | null;
+  lastSyncedAt: string | null;
+}
+
 export type LmsStudentMatch = 'Email' | 'Manual' | 'Ambiguous' | 'NotFound' | 'Excluded' | 'Name';
 
 export interface LmsPreviewStudent {

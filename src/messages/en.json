@@ -46,6 +46,7 @@
       "vote": "Survey Teacher through students eyes",
       "adminvote": "Survey administration",
       "studysheet": "Current control",
+      "lms-sync": "LMS sync",
       "rectorialcontrol": "Rectorial control",
       "vedomoststud": "Semester control",
       "plans_individual": "Individual plans",
@@ -1723,6 +1724,16 @@
       "journal": "Journal",
       "group": "Group",
       "last-synced": "Last synced: {date}",
+      "journals": {
+        "description": "Your journals of the current study year. Choose a journal to link it to a Google Classroom or Moodle course and transfer the grades.",
+        "discipline": "Discipline",
+        "last-synced": "Last sync",
+        "no-course": "No course chosen",
+        "open": "Open",
+        "set-up": "Set up",
+        "all": "All journals",
+        "empty": "You have no journals in the current study year."
+      },
       "provider": {
         "GoogleClassroom": "Google Classroom",
         "Moodle": "Moodle"
