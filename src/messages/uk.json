@@ -119,9 +119,9 @@
         "none": "Не вказано",
         "candidate-of-sciences": "Кандидат наук",
         "doctor-of-sciences": "Доктор наук",
-        "ph-d": "Доктор філософії"
+        "doctor-of-philosophy": "Доктор філософії"
       },
-      "academic-status": {
+      "academic-title": {
         "none": "Не вказано",
         "professor": "Професор",
         "senior-research-associate": "Старший науковий співробітник",
@@ -129,7 +129,7 @@
         "senior-researcher": "Старший дослідник"
       },
       "student-status": {
-        "dismissed": "Відрахований",
+        "expelled": "Відрахований",
         "studying": "Навчається",
         "on-academic-leave": "В академічній відпустці"
       },

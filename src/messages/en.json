@@ -119,9 +119,9 @@
         "none": "Not specified",
         "candidate-of-sciences": "Candidate of Sciences",
         "doctor-of-sciences": "Doctor of Sciences",
-        "ph-d": "Doctor of Philosophy (Ph.D.)"
+        "doctor-of-philosophy": "Doctor of Philosophy (Ph.D.)"
       },
-      "academic-status": {
+      "academic-title": {
         "none": "Not specified",
         "professor": "Professor",
         "senior-research-associate": "Senior Research Associate",
@@ -129,7 +129,7 @@
         "senior-researcher": "Senior Researcher"
       },
       "student-status": {
-        "dismissed": "Dismissed",
+        "expelled": "Expelled",
         "studying": "Studying",
         "on-academic-leave": "On Academic Leave"
       },
