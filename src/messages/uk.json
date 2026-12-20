@@ -110,10 +110,8 @@
       },
       "education-level": {
         "Bachelor": "Бакалавр",
-        "MasterProfessional": "Магістр ОПП",
-        "MasterScientific": "Магістр ОНП",
-        "PhD": "Доктор філософії",
-        "Other": "Інше"
+        "Master": "Магістр",
+        "DoctorOfPhilosophy": "Доктор філософії"
       },
       "academic-degree": {
         "none": "Не вказано",

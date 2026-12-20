@@ -110,10 +110,8 @@
       },
       "education-level": {
         "Bachelor": "Bachelor",
-        "MasterProfessional": "Professional master",
-        "MasterScientific": "Research master",
-        "PhD": "Doctor of Philosophy",
-        "Other": "Other"
+        "Master": "Master",
+        "DoctorOfPhilosophy": "Doctor of Philosophy"
       },
       "academic-degree": {
         "none": "Not specified",
