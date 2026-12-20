@@ -2,7 +2,7 @@
 
 import { campusFetch } from '@/lib/client';
 import { ColleagueContact } from '@/types/models/colleague-contact';
-import { ContactType } from '@/types/models/contact';
+import { ContactTypeItem } from '@/types/models/contact';
 
 export async function getColleagueContacts() {
   try {
@@ -22,7 +22,7 @@ export async function getColleagueContacts() {
 
 export async function getColleagueContactTypes() {
   try {
-    const response = await campusFetch<ContactType[]>('contacts/types');
+    const response = await campusFetch<ContactTypeItem[]>('contacts/types');
 
     if (!response.ok) {
       console.error('Failed to fetch contact types:', response.status, response.statusText);

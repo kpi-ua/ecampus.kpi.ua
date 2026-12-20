@@ -1,3 +1,5 @@
+import { ContactTypeCode } from '@/types/enums/contact-type-code';
+
 export interface Subdivision {
   id: number;
   name: string;
@@ -10,7 +12,7 @@ export interface Position {
 }
 
 export interface Contact {
-  contactTypeId: number;
+  type: ContactTypeCode;
   value: string;
 }
 

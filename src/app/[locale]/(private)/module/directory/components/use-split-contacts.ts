@@ -3,16 +3,16 @@
 import { sift } from 'radash';
 import { useMemo } from 'react';
 
-import { ACADEMIC_IDENTIFIER_IDS } from '@/lib/constants/common';
+import { ACADEMIC_IDENTIFIER_TYPES } from '@/lib/constants/common';
 import { Contact } from '@/types/models/colleague-contact';
-import { ContactType } from '@/types/models/contact';
+import { ContactTypeItem } from '@/types/models/contact';
 
-export const useSplitContacts = (contacts: Contact[], contactTypes: ContactType[]) => {
+export const useSplitContacts = (contacts: Contact[], contactTypes: ContactTypeItem[]) => {
   return useMemo(() => {
     // Process all contacts without grouping
     const processedContacts = sift(
       contacts.map((contact) => {
-        const contactType = contactTypes.find((type) => type.id === contact.contactTypeId);
+        const contactType = contactTypes.find((type) => type.type === contact.type);
         if (!contactType) {
           return null;
         }
@@ -23,7 +23,7 @@ export const useSplitContacts = (contacts: Contact[], contactTypes: ContactType[
         }
 
         return {
-          typeId: contact.contactTypeId,
+          type: contact.type,
           typeName: contactType.name,
           value: contact.value,
         };
@@ -31,15 +31,15 @@ export const useSplitContacts = (contacts: Contact[], contactTypes: ContactType[
     );
 
     // Add academic identifiers with undefined value if they don't exist
-    const existingAcademicIds = new Set(processedContacts.map((c) => c.typeId));
+    const existingAcademicTypes = new Set(processedContacts.map((c) => c.type));
     const missingAcademicContacts = sift(
-      ACADEMIC_IDENTIFIER_IDS.filter((id) => !existingAcademicIds.has(id)).map((id) => {
-        const contactType = contactTypes.find((type) => type.id === id);
+      ACADEMIC_IDENTIFIER_TYPES.filter((type) => !existingAcademicTypes.has(type)).map((academicType) => {
+        const contactType = contactTypes.find((type) => type.type === academicType);
         if (!contactType) {
           return null;
         }
         return {
-          typeId: id,
+          type: academicType,
           typeName: contactType.name,
         };
       }),
@@ -49,11 +49,11 @@ export const useSplitContacts = (contacts: Contact[], contactTypes: ContactType[
 
     // Separate academic identifiers and other contacts
     const academicContacts = allContacts.filter((contact) =>
-      ACADEMIC_IDENTIFIER_IDS.includes(contact.typeId as (typeof ACADEMIC_IDENTIFIER_IDS)[number]),
+      ACADEMIC_IDENTIFIER_TYPES.includes(contact.type as (typeof ACADEMIC_IDENTIFIER_TYPES)[number]),
     );
 
     const otherContacts = allContacts.filter(
-      (contact) => !ACADEMIC_IDENTIFIER_IDS.includes(contact.typeId as (typeof ACADEMIC_IDENTIFIER_IDS)[number]),
+      (contact) => !ACADEMIC_IDENTIFIER_TYPES.includes(contact.type as (typeof ACADEMIC_IDENTIFIER_TYPES)[number]),
     );
 
     return { academicContacts, otherContacts };

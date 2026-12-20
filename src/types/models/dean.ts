@@ -2,6 +2,7 @@ import { type AttestationResult } from '@/types/enums/attestation-result';
 import { type DeanEmployeeStatus } from '@/types/enums/dean-employee-status';
 import { type EmploymentType } from '@/types/enums/employment-type';
 import { type StudyForm } from '@/types/enums/study-form';
+import { type Contact } from '@/types/models/colleague-contact';
 
 export interface Department {
   id: number;
@@ -132,7 +133,7 @@ export interface EmployeeContacts {
   position: string;
   status: DeanEmployeeStatus | null;
   contractEnd: string | null;
-  contacts: { contactTypeId: number; value: string }[];
+  contacts: Contact[];
 }
 
 export interface DeanContactDirectory {

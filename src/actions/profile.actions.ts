@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 
 import { campusFetch } from '@/lib/client';
 import { USER_PROFILE_CACHE_TAG } from '@/lib/constants/common';
-import { Contact, ContactType } from '@/types/models/contact';
+import { Contact, ContactTypeItem } from '@/types/models/contact';
 
 export async function getContacts() {
   try {
@@ -19,7 +19,7 @@ export async function getContacts() {
 
 export async function getContactTypes() {
   try {
-    const response = await campusFetch<ContactType[]>('profile/contacts/types');
+    const response = await campusFetch<ContactTypeItem[]>('profile/contacts/types');
 
     return response.json();
   } catch (error) {

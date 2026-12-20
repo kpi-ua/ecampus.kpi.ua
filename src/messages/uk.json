@@ -378,7 +378,12 @@
       "criterion": "Критерій",
       "responses": "Відповіді",
       "average": "Середня оцінка",
-      "contactTypes": { "3": "Мобільний", "4": "Робочий телефон", "17": "Електронна пошта", "22": "Telegram" },
+      "contactTypes": {
+        "MobilePhone": "Мобільний",
+        "WorkPhone": "Робочий телефон",
+        "Email": "Електронна пошта",
+        "Telegram": "Telegram"
+      },
       "studentRecord": "Дані студента",
       "surveys": "Участь в опитуваннях",
       "attestations": "Календарний контроль",

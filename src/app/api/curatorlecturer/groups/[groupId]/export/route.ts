@@ -39,8 +39,7 @@ export async function GET(_request: Request, { params }: Props) {
     ],
     ...students.map((student) => {
       const contacts = student.curatorContacts.map(
-        ({ contactTypeId, value }) =>
-          `${contactTypes.find((type) => type.id === contactTypeId)?.name ?? contactTypeId}: ${value}`,
+        ({ type, value }) => `${contactTypes.find((contactType) => contactType.type === type)?.name ?? type}: ${value}`,
       );
 
       return [

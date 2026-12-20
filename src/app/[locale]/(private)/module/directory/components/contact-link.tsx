@@ -1,12 +1,12 @@
-import { PHONE_TYPE_IDS, WEB_TYPE_IDS } from '@/lib/constants/common';
-import { ContactTypeId } from '@/types/enums/contact-type';
+import { PHONE_TYPES, WEB_TYPES } from '@/lib/constants/common';
+import { ContactTypeCode } from '@/types/enums/contact-type-code';
 
 interface ContactLinkProps {
-  typeId: number;
+  type: ContactTypeCode;
   value: string;
 }
 
-export function ContactLink({ typeId, value }: ContactLinkProps) {
+export function ContactLink({ type, value }: ContactLinkProps) {
   // Decode HTML entities using a manual approach that works on both server and client
   const decodeHtmlEntities = (text: string) => {
     const htmlEntities: Record<string, string> = {
@@ -43,7 +43,7 @@ export function ContactLink({ typeId, value }: ContactLinkProps) {
   };
 
   // E-mail
-  if (typeId === ContactTypeId.Email) {
+  if (type === ContactTypeCode.Email) {
     return (
       <a href={`mailto:${decodedValue}`} className="break-all">
         {decodedValue}
@@ -52,7 +52,7 @@ export function ContactLink({ typeId, value }: ContactLinkProps) {
   }
 
   // Phone types
-  if (PHONE_TYPE_IDS.includes(typeId as (typeof PHONE_TYPE_IDS)[number])) {
+  if (PHONE_TYPES.includes(type as (typeof PHONE_TYPES)[number])) {
     return (
       <a href={`tel:${decodedValue}`} className="break-all">
         {decodedValue}
@@ -62,7 +62,7 @@ export function ContactLink({ typeId, value }: ContactLinkProps) {
 
   // Web
   if (
-    WEB_TYPE_IDS.includes(typeId as (typeof WEB_TYPE_IDS)[number]) ||
+    WEB_TYPES.includes(type as (typeof WEB_TYPES)[number]) ||
     decodedValue.startsWith('http://') ||
     decodedValue.startsWith('https://')
   ) {
@@ -77,7 +77,7 @@ export function ContactLink({ typeId, value }: ContactLinkProps) {
   }
 
   // Telegram
-  if (typeId === ContactTypeId.Telegram) {
+  if (type === ContactTypeCode.Telegram) {
     const telegramUrl = decodedValue.startsWith('http')
       ? decodedValue
       : `https://t.me/${decodedValue.replace('@', '')}`;
@@ -92,7 +92,7 @@ export function ContactLink({ typeId, value }: ContactLinkProps) {
   }
 
   // Orcid ID
-  if (typeId === ContactTypeId.OrcidId) {
+  if (type === ContactTypeCode.OrcidId) {
     const orcidUrl = decodedValue.startsWith('http') ? decodedValue : `https://orcid.org/${decodedValue}`;
     if (!isSafeUrl(orcidUrl)) {
       return <span className="break-all">{decodedValue}</span>;
@@ -105,7 +105,7 @@ export function ContactLink({ typeId, value }: ContactLinkProps) {
   }
 
   // Scopus ID
-  if (typeId === ContactTypeId.ScopusId) {
+  if (type === ContactTypeCode.ScopusId) {
     const scopusUrl = decodedValue.startsWith('http')
       ? decodedValue
       : `https://www.scopus.com/authid/detail.uri?authorId=${decodedValue}`;
@@ -120,7 +120,7 @@ export function ContactLink({ typeId, value }: ContactLinkProps) {
   }
 
   // Research ID
-  if (typeId === ContactTypeId.ResearchId) {
+  if (type === ContactTypeCode.ResearchId) {
     const researchIdUrl = decodedValue.startsWith('http')
       ? decodedValue
       : `https://www.webofscience.com/wos/author/record/${decodedValue}`;
@@ -135,7 +135,7 @@ export function ContactLink({ typeId, value }: ContactLinkProps) {
   }
 
   // Google Scholar
-  if (typeId === ContactTypeId.GoogleScholar) {
+  if (type === ContactTypeCode.GoogleScholar) {
     const scholarUrl = decodedValue.startsWith('http')
       ? decodedValue
       : `https://scholar.google.com/citations?user=${decodedValue}`;
@@ -150,7 +150,7 @@ export function ContactLink({ typeId, value }: ContactLinkProps) {
   }
 
   // Research Gate
-  if (typeId === ContactTypeId.ResearchGate) {
+  if (type === ContactTypeCode.ResearchGate) {
     const researchGateUrl = decodedValue.startsWith('http')
       ? decodedValue
       : `https://www.researchgate.net/profile/${decodedValue}`;

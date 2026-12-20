@@ -8,13 +8,13 @@ import { Paragraph } from '@/components/typography';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ColleagueContact } from '@/types/models/colleague-contact';
-import { ContactType } from '@/types/models/contact';
+import { ContactTypeItem } from '@/types/models/contact';
 
 import { ColleagueCard } from './colleague-card';
 
 interface ColleagueContactsListProps {
   colleagues: ColleagueContact[];
-  contactTypes: ContactType[];
+  contactTypes: ContactTypeItem[];
 }
 
 export function ColleagueContactsList({ colleagues, contactTypes }: ColleagueContactsListProps) {
