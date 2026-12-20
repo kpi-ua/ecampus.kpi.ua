@@ -119,8 +119,15 @@ Required in `.env.development` / `.env.production`:
 - `MAIN_COOKIE_DOMAIN`, `ROOT_COOKIE_DOMAIN` - Cookie domains
 - `OLD_CAMPUS_URL` - Legacy campus URL
 - `NEXT_PUBLIC_RECAPTCHA_KEY` - reCAPTCHA v3 key
-- `NEXT_PUBLIC_KPI_ID_APP_ID` - OAuth app ID
+- `APP_ENV` - `development` or `production`; in development, legacy modules open inside eCampus
+- `KPI_ID_URL` - KPI ID server URL
+- `KPI_ID_APP_ID` - KPI ID OAuth app ID
 - `LMS_SYNC_ENABLED` - `true` shows teachers the menu item of the LMS grade sync (`/module/studysheet/lms-sync`); read at run time, so it is set on the container, not in `.env.*`
+
+The server-only variables above are read at runtime and can be configured with Docker `-e` variables.
+`NEXT_PUBLIC_RECAPTCHA_KEY` remains a build-time value and cannot be overridden when the container starts.
+New per-environment values must stay server-only (no `NEXT_PUBLIC_` prefix), since Next.js inlines
+`NEXT_PUBLIC_*` values at build time.
 
 ## Authentication
 

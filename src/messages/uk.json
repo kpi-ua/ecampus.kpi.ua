@@ -111,10 +111,8 @@
       },
       "education-level": {
         "Bachelor": "Бакалавр",
-        "MasterProfessional": "Магістр ОПП",
-        "MasterScientific": "Магістр ОНП",
-        "PhD": "Доктор філософії",
-        "Other": "Інше"
+        "Master": "Магістр",
+        "DoctorOfPhilosophy": "Доктор філософії"
       },
       "academic-degree": {
         "none": "Не вказано",
@@ -197,6 +195,27 @@
         "in-queue": "У черзі",
         "error": "Помилка",
         "signed": "Підписано"
+      },
+      "contact-type": {
+        "HomePhone": "Телефон домашній",
+        "MobilePhone": "Телефон мобільний",
+        "WorkPhone": "Телефон робочий",
+        "Fax": "Факс",
+        "WebPageDeprecated": "Веб-сторінка",
+        "PhoneFax": "Телефон/Факс",
+        "SkypeDeprecated": "Skype",
+        "IcqDeprecated": "ICQ",
+        "Web": "Вебсайт",
+        "Email": "E-mail",
+        "SocialNetwork": "Сторінка в соціальній мережі",
+        "ReceptionAddress": "Адреса за місцем прийому",
+        "Telegram": "Telegram",
+        "Viber": "Viber",
+        "OrcidId": "Orcid ID",
+        "ScopusId": "Scopus ID",
+        "ResearchId": "Research ID",
+        "GoogleScholar": "Google Scholar",
+        "ResearchGate": "Research Gate"
       }
     },
     "footer": "<paragraph>Розробник: <kbislink>КБІС</kbislink></paragraph><paragraph>© {year} КПІ ім. Ігоря Сікорського</paragraph>"
@@ -379,7 +398,6 @@
       "criterion": "Критерій",
       "responses": "Відповіді",
       "average": "Середня оцінка",
-      "contactTypes": { "3": "Мобільний", "4": "Робочий телефон", "17": "Електронна пошта", "22": "Telegram" },
       "studentRecord": "Дані студента",
       "surveys": "Участь в опитуваннях",
       "attestations": "Календарний контроль",

@@ -25,7 +25,7 @@ type Translation = Awaited<ReturnType<typeof getTranslations>>;
 const byTitle = (a: MenuGroup, b: MenuGroup) => a.title.localeCompare(b.title);
 
 const getIsExternal = (module: Module, profileArea: ProfileArea) => {
-  if (module.legacyPath && process.env.NEXT_PUBLIC_ENV === 'development') {
+  if (module.legacyPath && process.env.APP_ENV === 'development') {
     return false;
   }
 

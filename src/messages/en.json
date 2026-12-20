@@ -111,10 +111,8 @@
       },
       "education-level": {
         "Bachelor": "Bachelor",
-        "MasterProfessional": "Professional master",
-        "MasterScientific": "Research master",
-        "PhD": "Doctor of Philosophy",
-        "Other": "Other"
+        "Master": "Master",
+        "DoctorOfPhilosophy": "Doctor of Philosophy"
       },
       "academic-degree": {
         "none": "Not specified",
@@ -197,6 +195,27 @@
         "error": "Error",
         "in-queue": "In Queue",
         "signed": "Signed"
+      },
+      "contact-type": {
+        "HomePhone": "Home phone",
+        "MobilePhone": "Mobile phone",
+        "WorkPhone": "Work phone",
+        "Fax": "Fax",
+        "WebPageDeprecated": "Web page",
+        "PhoneFax": "Phone/Fax",
+        "SkypeDeprecated": "Skype",
+        "IcqDeprecated": "ICQ",
+        "Web": "Website",
+        "Email": "E-mail",
+        "SocialNetwork": "Social network",
+        "ReceptionAddress": "Reception address",
+        "Telegram": "Telegram",
+        "Viber": "Viber",
+        "OrcidId": "Orcid ID",
+        "ScopusId": "Scopus ID",
+        "ResearchId": "Research ID",
+        "GoogleScholar": "Google Scholar",
+        "ResearchGate": "Research Gate"
       }
     },
     "footer": "<paragraph>Developer: <kbislink>KBIS</kbislink></paragraph><paragraph>© {year} Igor Sikorsky Kyiv Polytechnic Institute</paragraph>"
@@ -379,7 +398,6 @@
       "criterion": "Criterion",
       "responses": "Responses",
       "average": "Average",
-      "contactTypes": { "3": "Mobile", "4": "Work phone", "17": "Email", "22": "Telegram" },
       "studentRecord": "Student record",
       "surveys": "Survey participation",
       "attestations": "Calendar control",

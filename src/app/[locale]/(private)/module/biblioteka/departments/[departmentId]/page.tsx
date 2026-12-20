@@ -44,7 +44,7 @@ export default async function DepartmentPage({ params }: Props) {
         <LibraryTabs active={LIBRARY_TAB.DEPARTMENTS} />
         <EntityHeading
           title={department.name}
-          badge={department.facultyAbbreviation}
+          badge={department.faculty.abbreviation}
           description={t('department.description')}
         />
         <EmployeesTable employees={employees} departmentId={id} />

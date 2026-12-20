@@ -7,11 +7,11 @@ import { useEffect, useMemo } from 'react';
 import { getLibraryEmployees } from '@/actions/library.actions';
 import { useServerErrorToast } from '@/hooks/use-server-error-toast';
 import { LOCALE } from '@/i18n/routing';
-import { type LibraryDepartment } from '@/types/models/library';
+import { type Department } from '@/types/models/department';
 
 import { LIBRARY_STALE_TIME, libraryQueryKeys } from '../query-keys';
 
-export const useDepartmentFilters = (departments: LibraryDepartment[]) => {
+export const useDepartmentFilters = (departments: Department[]) => {
   const { errorToast } = useServerErrorToast();
   const [{ facultyId: requestedFacultyId, departmentId: requestedDepartmentId }, setSelection] = useQueryStates({
     facultyId: parseAsInteger,
@@ -19,8 +19,8 @@ export const useDepartmentFilters = (departments: LibraryDepartment[]) => {
     page: parseAsInteger,
   });
   const requestedDepartment = departments.find((department) => department.id === requestedDepartmentId);
-  const facultyId = requestedFacultyId ?? requestedDepartment?.facultyId;
-  const selectedDepartment = requestedDepartment?.facultyId === facultyId ? requestedDepartment : undefined;
+  const facultyId = requestedFacultyId ?? requestedDepartment?.faculty.id;
+  const selectedDepartment = requestedDepartment?.faculty.id === facultyId ? requestedDepartment : undefined;
   const departmentId = selectedDepartment?.id;
   const {
     data: employees = [],
@@ -34,13 +34,13 @@ export const useDepartmentFilters = (departments: LibraryDepartment[]) => {
   });
   const faculties = useMemo(
     () =>
-      [...new Map(departments.map((department) => [department.facultyId, department])).values()].sort((a, b) =>
-        a.facultyName.localeCompare(b.facultyName, LOCALE.UK),
+      [...new Map(departments.map(({ faculty }) => [faculty.id, faculty])).values()].sort((a, b) =>
+        a.name.localeCompare(b.name, LOCALE.UK),
       ),
     [departments],
   );
   const facultyDepartments = useMemo(
-    () => departments.filter((department) => department.facultyId === facultyId),
+    () => departments.filter((department) => department.faculty.id === facultyId),
     [departments, facultyId],
   );
 

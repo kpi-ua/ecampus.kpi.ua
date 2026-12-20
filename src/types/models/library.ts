@@ -1,14 +1,5 @@
 import { EmployeePosition } from './employee-profile';
 
-export interface LibraryDepartment {
-  id: number;
-  name: string;
-  abbreviation: string;
-  facultyId: number;
-  facultyName: string;
-  facultyAbbreviation: string;
-}
-
 export interface LibraryEmployee {
   userAccountId: number | null;
   employeeId: number;
