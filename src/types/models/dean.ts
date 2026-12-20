@@ -4,13 +4,6 @@ import { type EmploymentType } from '@/types/enums/employment-type';
 import { type StudyForm } from '@/types/enums/study-form';
 import { type Contact } from '@/types/models/colleague-contact';
 
-export interface Department {
-  id: number;
-  name: string;
-  faculty: string;
-  abbreviation: string;
-}
-
 export interface Employee {
   id: number;
   fullName: string;
