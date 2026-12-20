@@ -4,10 +4,11 @@ import { revalidatePath } from 'next/cache';
 import qs from 'query-string';
 
 import { campusFetch } from '@/lib/client';
-import { LibraryDepartment, LibraryEmployee, LibraryEmployeeDetails } from '@/types/models/library';
+import { Department } from '@/types/models/department';
+import { LibraryEmployee, LibraryEmployeeDetails } from '@/types/models/library';
 
-export const getLibraryDepartments = async (): Promise<LibraryDepartment[]> => {
-  const response = await campusFetch<LibraryDepartment[]>('/library/departments');
+export const getLibraryDepartments = async (): Promise<Department[]> => {
+  const response = await campusFetch<Department[]>('/library/departments');
 
   if (!response.ok) {
     throw new Error(`Failed to fetch Library departments: ${response.status} ${response.statusText}`);

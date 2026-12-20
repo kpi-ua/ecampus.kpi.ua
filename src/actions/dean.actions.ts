@@ -5,7 +5,6 @@ import queryString from 'query-string';
 import { campusFetch } from '@/lib/client';
 import {
   type DeanContactDirectory,
-  type Department,
   type Employee,
   type LecturerSurveySummary,
   type PersonnelEmployment,
@@ -15,6 +14,7 @@ import {
   type StudentGradeJournal,
   type StudentRecord,
 } from '@/types/models/dean';
+import { type Department } from '@/types/models/department';
 
 export async function getDeanDepartments() {
   const response = await campusFetch<Department[]>('/dean/departments');
