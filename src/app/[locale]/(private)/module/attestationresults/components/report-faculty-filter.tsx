@@ -3,12 +3,12 @@
 import { useTranslations } from 'next-intl';
 
 import { useReportFilters } from '@/app/[locale]/(private)/module/attestationresults/hooks';
-import { AttestationDepartment } from '@/app/[locale]/(private)/module/attestationresults/types';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Department } from '@/types/models/department';
 
 interface Props {
-  departments: AttestationDepartment[];
+  departments: Department[];
   departmentId: number;
 }
 

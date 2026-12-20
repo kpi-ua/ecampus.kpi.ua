@@ -1,6 +1,5 @@
 export enum AcademicDegree {
-  None = 'None',
   CandidateOfSciences = 'CandidateOfSciences',
+  DoctorOfPhilosophy = 'DoctorOfPhilosophy',
   DoctorOfSciences = 'DoctorOfSciences',
-  PhD = 'PhD',
 }

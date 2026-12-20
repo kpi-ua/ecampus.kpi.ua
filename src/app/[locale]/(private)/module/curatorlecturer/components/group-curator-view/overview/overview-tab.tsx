@@ -7,7 +7,6 @@ import Link from 'next/link';
 import { useState } from 'react';
 
 import { getCuratorStudents } from '@/actions/curatorlecturer.actions';
-import { getContactTypes } from '@/actions/profile.actions';
 import { EmptyRow } from '@/app/[locale]/(private)/module/curatorlecturer/components/EmptyRow';
 import { LoadingRow } from '@/app/[locale]/(private)/module/curatorlecturer/components/group-curator-view/shared/loading-row';
 import {
@@ -47,11 +46,6 @@ export const OverviewTab = ({ group }: Props) => {
   const { data: students = [], isFetching } = useQuery({
     queryKey: curatorGroupQueryKeys.students(groupId),
     queryFn: () => getCuratorStudents(groupId),
-    staleTime: CURATOR_GROUP_STALE_TIME,
-  });
-  const { data: contactTypes = [] } = useQuery({
-    queryKey: ['contact-types'],
-    queryFn: getContactTypes,
     staleTime: CURATOR_GROUP_STALE_TIME,
   });
   const query = search.trim().toLocaleLowerCase();
@@ -133,7 +127,7 @@ export const OverviewTab = ({ group }: Props) => {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <StudentContacts contacts={student.curatorContacts} contactTypes={contactTypes} />
+                      <StudentContacts contacts={student.curatorContacts} />
                     </TableCell>
                     <TableCell>
                       <Show

@@ -6,8 +6,7 @@ these texts without reading it. Write everything in **English**.
 
 ## The Jira key
 
-- Every commit and pull request carries the Jira key of its ticket: `KBX-<n>` (project `KBX` at
-  https://kpiua.atlassian.net).
+- Every commit and pull request carries the Jira key of its ticket: `KBX-<n>` (Jira project `KBX`).
 - Take it from the branch name (`KBX-1312-university-dapper` → `KBX-1312`), else from the commit subjects.
 - **Never invent a key.** When none is found, write `KBX-0000` so the author replaces it.
 - Exception: a repository whose `.github/kpi-rules.json` says `{ "jira": "optional" }` may leave the key out
@@ -21,6 +20,8 @@ these texts without reading it. Write everything in **English**.
 - One ticket per commit.
 - Body only when it helps: a blank line, then _why_ the change is made, wrapped at 72 characters. Not a list
   of the changed files.
+- No tool attribution: no `Co-Authored-By` trailer for an agent or tool, no link to an agent session, no
+  "Generated with/by …" line. A trailer for a person who co-wrote the change is fine.
 
 ## Pull request title
 
@@ -28,10 +29,13 @@ these texts without reading it. Write everything in **English**.
 
 ## Pull request description
 
-Follow the repository's pull request template when it has one. Without one, use exactly this shape:
+Follow the repository's pull request template when it has one. Without one, GitHub fills the form from the
+organisation's default template (`.github/pull_request_template.md` in `kpi-ua/.github`): this shape, with the
+optional sections commented out and hints in HTML comments to delete. A description written outside the form,
+by an agent for instance, uses this shape:
 
 ```markdown
-Jira: [KBX-<n>](https://kpiua.atlassian.net/browse/KBX-<n>)
+Issue: KBX-<n>
 
 ## Summary
 
@@ -52,7 +56,9 @@ Jira: [KBX-<n>](https://kpiua.atlassian.net/browse/KBX-<n>)
 - Screenshots of visible frontend changes.
 ```
 
-- The first line is always the Jira link, with the key from the branch.
+- The first line is `Issue:` and the key from the branch, bare: the repository's `KBX-` autolink makes it a link
+  to the ticket, and the description does not spell out the tracker's address. Only where the key is optional
+  (see above) and the branch has none, leave the line out.
 - `## Summary`: 1–5 short points about behaviour, not a walk through the diff or a list of files. Call out
   every change of behaviour, API contract or database schema explicitly.
 - `## Related pull requests`: add it when this pull request depends on another one or must ship together
@@ -68,3 +74,5 @@ Jira: [KBX-<n>](https://kpiua.atlassian.net/browse/KBX-<n>)
     ask its author to.
 - `## Related pull requests`, `## Notes` and `## UI` are optional: leave them out when there is nothing to say.
 - Plain and short: no "This PR…" preamble, no closing summary, no marketing tone.
+- No tool attribution: no "Generated with/by …" line, no link to an agent session, no tool badge or emoji
+  footer. The description ends with its last section.
