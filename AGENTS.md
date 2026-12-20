@@ -23,14 +23,14 @@ Electronic Campus (eCampus) for Igor Sikorsky Kyiv Polytechnic Institute - a ful
 
 ## Tech Stack
 
-- **Framework**: Next.js 15.4.7 (App Router with Turbopack)
+- **Framework**: Next.js 16.4.6 (App Router with Turbopack)
 - **React**: 19.1.0 with Server Components
 - **Language**: TypeScript 5+ (strict mode)
 - **Styling**: Tailwind CSS 4.1.10
 - **UI Components**: shadcn/ui (Radix UI primitives)
 - **Forms**: React Hook Form + Zod validation
 - **i18n**: next-intl (Ukrainian default, English)
-- **Backend**: External Campus API (REST with JWT auth)
+- **Backend**: External Campus API (REST; ecampus signs a short-lived ES256 token per request)
 
 ## Quick Commands
 
@@ -96,7 +96,7 @@ Strict mode enabled with:
 
 ```typescript
 import { campusFetch } from '@/lib/client';
-// Automatically injects JWT from cookies
+// Sends the session's ES256 user token (src/lib/session/) to the Campus API
 ```
 
 ### Translations
@@ -122,6 +122,18 @@ Required in `.env.development` / `.env.production`:
 - `APP_ENV` - `development` or `production`; in development, legacy modules open inside eCampus
 - `KPI_ID_URL` - KPI ID server URL
 - `KPI_ID_APP_ID` - KPI ID OAuth app ID
+- `KPI_ID_APP_SECRET` - secret of that KPI ID client; ecampus redeems the authorization code itself
+- `SESSION_TABLE` - DynamoDB table of the sessions (`ecampus-sessions`, `ecampus-dev-sessions`)
+- `AWS_REGION` - region of that table (`eu-west-1`); credentials come from the default provider chain (the ECS
+  task role in the cluster, an AWS profile locally)
+- `BFF_SIGNING_KEY` - ECDSA P-256 private key, PKCS#8 PEM, that signs the tokens for the Campus API and mobile-api;
+  optional `BFF_PREVIOUS_PUBLIC_KEY` (SPKI PEM) keeps the key before a rotation in the JWKS
+- `MOBILE_API_INTERNAL_URL` - mobile-api inside the cluster, for ending its sessions
+  (`http://mobile-api.kpi-cluster-production:8080`)
+- `MOBILE_API_JWKS_URL` - mobile-api's JWKS, to check its calls to `/api/internal/sessions/revoke`
+
+`KPI_ID_APP_SECRET` and `BFF_SIGNING_KEY` are secrets: in the cluster they come from Secrets Manager (`ecs/ecampus`,
+`ecs/ecampus-dev`), locally from a `.env.local` that is never committed.
 
 The server-only variables above are read at runtime and can be configured with Docker `-e` variables.
 `NEXT_PUBLIC_RECAPTCHA_KEY` remains a build-time value and cannot be overridden when the container starts.
@@ -130,9 +142,32 @@ New per-environment values must stay server-only (no `NEXT_PUBLIC_` prefix), sin
 
 ## Authentication
 
-- JWT stored in cookies
-- Middleware handles auth checks (`src/middleware/`)
-- Multiple account types: student, lecturer, curator, admin
+ecampus is a backend-for-frontend with server-side sessions, aligned with mobile-api (KBX-1789):
+
+- **Session**: the browser holds only a random secret in the httpOnly cookie `__Host-ecampus-session` (`Secure`,
+  `SameSite=Lax`, no expiry; plain `ecampus-session` without `Secure` outside production, where development runs on
+  http). The DynamoDB table `SESSION_TABLE` keeps the session under the SHA-256 of the secret, never the secret: idle
+  lifetime 1 h, absolute 24 h, no "remember me". Items `SESSION#<hash>` and one `ACCOUNT#<id>` index item per account
+  (`src/lib/session/store.ts`); a process trusts a session it has read for 30 s.
+- **One session per person**: a KPI ID sign-in holds all of the person's Campus accounts; the header switches the
+  active account (`switchAccount`) without a new sign-in. A password sign-in holds one account; `admin:user` signs an
+  administrator in on behalf of the user and keeps the administrator as `actor` (no switching, no "end all").
+- **Campus API calls**: `campusFetch` and `fileUpload` sign an ES256 user token for the active account (5 min, reused
+  until 30 s before expiry; claims `iss=ecampus`, `aud=core-api`, `token_use=user`, `id`, `sub`, `sid`, `act`). The
+  public keys are at `GET /.well-known/jwks.json`. A 401 with `{"code":"account_disabled"}` ends the session.
+  `internal/auth/*` (password check, accounts of a KPI ID person, one account) take a service token
+  (`src/lib/session/core-auth.ts`).
+- **Sign-in**: KPI ID through `/api/kpi-id` and `/api/kpi-id/callback`, where ecampus redeems the code with
+  `KPI_ID_APP_SECRET` and reads `student_ids` / `employee_ids` from the identity token; passwords through
+  `internal/auth/password`, with the Campus API's lockout.
+- **Rights**: the proxy (`src/proxy/`, Node.js runtime) requires a live session and opens `/module/<name>` only when
+  the active account's cached `modules` hold it; the Campus API checks the rights again on every call.
+- **Ending sessions**: logout ends this browser's session only. "End all sessions" in the settings ends every session
+  of the session's accounts here and in mobile-api; a password change ends the account's other sessions; mobile-api
+  ends ours through `POST /api/internal/sessions/revoke` with its service token. A failed call to mobile-api is
+  logged and does not stop the user.
+- **Old campus**: the `SID` cookie on `ROOT_COOKIE_DOMAIN` still carries the Campus API's legacy session id of the
+  active account for campus.kpi.ua; the old `ecampus-token` cookie is only deleted.
 - Code of honor acceptance required for new users
 
 ## Locales
@@ -247,7 +282,7 @@ export const ThingsTable = memo(function ThingsTable({ items, totalCount }: Prop
 
 - File location: `src/actions/<domain>.actions.ts`. The `.actions.ts` suffix is required.
 - First line: `'use server';`.
-- HTTP via `campusFetch<T>(url, init?)` from `@/lib/client` — it injects JWT and base path. Do not write `fetch()` directly.
+- HTTP via `campusFetch<T>(url, init?)` from `@/lib/client` — it adds the session's user token and base path. Do not write `fetch()` directly.
 - After mutations, call `revalidatePath('/module/<name>')` (or `'layout'` granularity when shared layout data changes). See `certificates.actions.ts` and `announcement.actions.ts`.
 - Error handling has two flavors in the codebase:
   - **Throw** on non-OK (`certificates.actions.ts`) — caller wraps in try/catch with `useServerErrorToast`.
@@ -281,8 +316,8 @@ The codebase has two coexisting styles:
 // Older modules (rating, studysheet, msg, certificates) — function declaration
 export function ThingsTable({ items }: Props) { ... }
 
-// Newer / Izvarin-authored components (auth, validate-certificate, account-selector,
-// announcements-card, announcementseditor) — arrow + const
+// Newer / Izvarin-authored components (auth, validate-certificate, announcements-card,
+// announcementseditor) — arrow + const
 export const ThingsTable = ({ items }: Props) => { ... };
 ```
 

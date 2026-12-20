@@ -10,12 +10,18 @@ The information system "Electronic Campus of Igor Sikorsky Kyiv Polytechnic Inst
 ## Environment variables
 
 - CAMPUS_API_BASE_PATH - Campus API URL. Dev value: `https://dev-api.campus.cloud.kpi.ua`
-- MAIN_COOKIE_DOMAIN - Main site cookie domain name (for ecampus-token). Dev value: `localhost`
+- MAIN_COOKIE_DOMAIN - Main site cookie domain name (only to delete the old ecampus-token cookie). Dev value: `localhost`
 - ROOT_COOKIE_DOMAIN - Root site cookie domain name (for SID). Dev value: `localhost`
 - NEXT_PUBLIC_RECAPTCHA_KEY - Google ReCaptcha v3 public key. Dev value: `6LeMy30qAAAAAIC6KUhNfReP-Us5wkrkp3FLfOgl`
 - APP_ENV - `development` or `production`; in development, legacy modules open inside eCampus. Dev value: `development`
 - KPI_ID_URL - KPI ID server URL. Dev value: `https://auth.cloud.kpi.ua`
 - KPI_ID_APP_ID - KPI ID OAuth app ID. Dev value: `db7424d3-518d-4676-8df8-e6c5d77b67a6`
+- KPI_ID_APP_SECRET - secret of the KPI ID client (secret; put it in `.env.local`)
+- SESSION_TABLE - DynamoDB table of the sessions. Dev value: `ecampus-dev-sessions`
+- AWS_REGION - region of the table. Dev value: `eu-west-1`; credentials from the default AWS provider chain
+- BFF_SIGNING_KEY - ECDSA P-256 private key (PKCS#8 PEM) that signs the tokens for the Campus API (secret; put it in
+  `.env.local`, e.g. from `openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256`)
+- MOBILE_API_INTERNAL_URL, MOBILE_API_JWKS_URL - mobile-api inside the cluster, for ending sessions in both directions
 
 The same Docker image is used for every environment: set the variables without the `NEXT_PUBLIC_` prefix when the container starts, not as build arguments. `NEXT_PUBLIC_*` values are embedded at build time.
 
