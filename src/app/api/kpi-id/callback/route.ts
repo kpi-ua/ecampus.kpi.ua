@@ -1,19 +1,20 @@
 import { getLocale } from 'next-intl/server';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { type NextRequest } from 'next/server';
 import * as oauth from 'oauth4webapi';
+import * as client from 'openid-client';
 
-import { exchangeKPIIDCode, setLoginCookies } from '@/actions/auth.actions';
 import { redirect } from '@/i18n/routing';
 import {
-  KPIID_ACCOUNTS_COOKIE_NAME,
-  KPIID_COOKIE_MAX_AGE_SECONDS,
   KPIID_TRANSACTION_COOKIE_NAME,
   parseKPIIDTransaction,
+  redeemKPIIDCode,
   validateKPIIDCallback,
 } from '@/lib/kpi-id';
+import { CoreAuthError, getKPIIDAccounts } from '@/lib/session/core-auth';
+import { getClientAddress, getRequestClient, startSession, toSessionAccount } from '@/lib/session/session';
 import { KPIID_CALLBACK_PATH, KPIID_FAILED_PATH } from '@/proxy/contants';
-import { KPIIDAccountSlim, KPIIDFailure } from '@/types/models/kpi-id-account';
+import { KPIIDFailure } from '@/types/models/kpi-id-failure';
 
 // The browser lands here straight from KPI ID (the redirect URI), so every failure goes to a page, never a raw JSON
 // error. The code is a one-time credential: it is never logged nor put into a redirect URL.
@@ -39,10 +40,8 @@ export async function GET(request: NextRequest) {
     return;
   }
 
-  let parameters: URLSearchParams;
-
   try {
-    parameters = await validateKPIIDCallback(searchParams, transaction);
+    await validateKPIIDCallback(searchParams, transaction);
   } catch (error) {
     if (error instanceof oauth.AuthorizationResponseError) {
       deleteTransaction();
@@ -65,53 +64,75 @@ export async function GET(request: NextRequest) {
   // One transaction per sign-in.
   deleteTransaction();
 
-  const code = parameters.get('code');
-
-  if (!code) {
+  if (!searchParams.get('code')) {
     fail({ reason: 'missing-code' }, locale);
     return;
   }
 
-  const result = await exchangeKPIIDCode({
-    code,
-    codeVerifier: transaction.codeVerifier,
-    redirectUri: transaction.redirectUri,
-    nonce: transaction.nonce,
-  });
+  let identity: Awaited<ReturnType<typeof redeemKPIIDCode>>;
 
-  if (!result.ok) {
-    fail(result, locale);
+  try {
+    identity = await redeemKPIIDCode(searchParams, transaction);
+  } catch (error) {
+    // Only the OAuth error code and the message are logged: the response may carry the tokens.
+    if (error instanceof client.ResponseBodyError) {
+      fail({ reason: 'kpi-id-error' }, locale, error.error);
+      return;
+    }
+
+    if (error instanceof oauth.OperationProcessingError || error instanceof oauth.UnsupportedOperationError) {
+      fail({ reason: 'invalid-response' }, locale, error.message);
+      return;
+    }
+
+    fail({ reason: 'network' }, locale, error instanceof Error ? error.message : error);
     return;
   }
 
-  const { accounts } = result;
-  const { username } = transaction;
-  const account = accounts.length === 1 ? accounts[0] : accounts.find((acc) => username && acc.username === username);
+  let accounts: Awaited<ReturnType<typeof getKPIIDAccounts>>;
 
-  if (account) {
-    resolvedCookies.delete(KPIID_ACCOUNTS_COOKIE_NAME);
+  try {
+    accounts = (
+      await getKPIIDAccounts({
+        studentIds: identity.studentIds,
+        employeeIds: identity.employeeIds,
+        recordSession: true,
+        clientAddress: getClientAddress(await headers()),
+      })
+    ).filter((account) => account.active);
+  } catch (error) {
+    if (error instanceof CoreAuthError) {
+      fail({ reason: 'api', status: error.status }, locale);
+      return;
+    }
 
-    await setLoginCookies(account.access_token, account.sessionId, true);
-    redirect({ href: '/', locale });
+    fail({ reason: 'network' }, locale, error instanceof Error ? error.message : error);
     return;
   }
 
-  if (username) {
-    fail({ reason: 'username-mismatch' }, locale);
+  if (!accounts.length) {
+    fail({ reason: 'no-accounts' }, locale, { subject: identity.subject });
     return;
   }
 
-  // Several accounts: the picker lists them and starts a new sign-in for the chosen one, which KPI ID answers without
-  // asking the user again (SSO). Only the public part of the accounts is kept; the Campus tokens are dropped.
-  const slimAccounts: KPIIDAccountSlim[] = accounts.map(({ username }) => ({ username }));
+  // One session for the person with all their accounts; the header switches between them.
+  const active = accounts.find((account) => account.username === transaction.username) ?? accounts[0];
 
-  resolvedCookies.set(KPIID_ACCOUNTS_COOKIE_NAME, JSON.stringify(slimAccounts), {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    maxAge: KPIID_COOKIE_MAX_AGE_SECONDS,
-    path: '/',
-  });
+  try {
+    await startSession(
+      {
+        accounts: accounts.map(toSessionAccount),
+        activeAccountId: active.id,
+        method: 'kpi-id',
+        person: identity.subject,
+        client: await getRequestClient(),
+      },
+      active.sessionId,
+    );
+  } catch (error) {
+    fail({ reason: 'network' }, locale, error instanceof Error ? error.message : error);
+    return;
+  }
 
-  redirect({ href: '/login/kpi-id', locale });
+  redirect({ href: '/', locale });
 }
