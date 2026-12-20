@@ -8,8 +8,7 @@ import { KPIIDAccountSlim } from '@/types/models/kpi-id-account';
 // KPI ID OpenID Connect client: the site starts the sign-in (state, nonce and the PKCE verifier stay in an httpOnly
 // cookie), the Campus API redeems the code with the client secret. See https://auth.kpi.ua/uk/integration.
 
-export const KPIID_URL =
-  process.env.NEXT_PUBLIC_ENV === 'production' ? 'https://auth.kpi.ua' : 'https://auth.cloud.kpi.ua';
+export const KPIID_URL = process.env.KPI_ID_URL!;
 
 export const KPIID_TRANSACTION_COOKIE_NAME = 'kpi-id-transaction';
 export const KPIID_ACCOUNTS_COOKIE_NAME = 'kpi-id-accounts';
@@ -88,7 +87,7 @@ export const parseKPIIDAccounts = (value: string | undefined): KPIIDAccountSlim[
 let configuration: Promise<client.Configuration> | undefined;
 
 const getConfiguration = () => {
-  configuration ??= client.discovery(new URL(KPIID_URL), process.env.NEXT_PUBLIC_KPI_ID_APP_ID!).catch((error) => {
+  configuration ??= client.discovery(new URL(KPIID_URL), process.env.KPI_ID_APP_ID!).catch((error) => {
     configuration = undefined;
     throw error;
   });

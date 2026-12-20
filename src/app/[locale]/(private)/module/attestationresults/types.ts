@@ -1,14 +1,11 @@
 import { CuratorOption } from '@/app/[locale]/(private)/module/curatorlecturer/types';
-
-export interface AttestationDepartment extends CuratorOption {
-  faculty: { id: number; name: string };
-}
+import { Department } from '@/types/models/department';
 
 export interface AttestationReportOptions {
   currentYearId: number;
   years: CuratorOption[];
   attestations: CuratorOption[];
-  departments: AttestationDepartment[];
+  departments: Department[];
 }
 
 export interface AttestationReportQuery {

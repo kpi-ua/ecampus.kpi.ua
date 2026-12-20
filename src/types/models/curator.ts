@@ -1,9 +1,5 @@
+import { Contact } from './colleague-contact';
 import { Subdivision } from './subdivision';
-
-interface Contact {
-  name?: string;
-  value?: string;
-}
 
 interface UserInfo {
   id: number;

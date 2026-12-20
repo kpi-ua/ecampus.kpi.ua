@@ -8,16 +8,14 @@ import { Paragraph } from '@/components/typography';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ColleagueContact } from '@/types/models/colleague-contact';
-import { ContactType } from '@/types/models/contact';
 
 import { ColleagueCard } from './colleague-card';
 
 interface ColleagueContactsListProps {
   colleagues: ColleagueContact[];
-  contactTypes: ContactType[];
 }
 
-export function ColleagueContactsList({ colleagues, contactTypes }: ColleagueContactsListProps) {
+export function ColleagueContactsList({ colleagues }: ColleagueContactsListProps) {
   const t = useTranslations('private.directory');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSubdivision, setSelectedSubdivision] = useState<string>('all');
@@ -89,7 +87,7 @@ export function ColleagueContactsList({ colleagues, contactTypes }: ColleagueCon
           </Paragraph>
           <div className="flex flex-col gap-4">
             {sortedColleagues.map((colleague) => (
-              <ColleagueCard key={colleague.userAccountId} colleague={colleague} contactTypes={contactTypes} />
+              <ColleagueCard key={colleague.userAccountId} colleague={colleague} />
             ))}
           </div>
         </>

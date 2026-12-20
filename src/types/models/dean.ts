@@ -1,14 +1,9 @@
 import { type AttestationResult } from '@/types/enums/attestation-result';
 import { type DeanEmployeeStatus } from '@/types/enums/dean-employee-status';
+import { type EducationLevel } from '@/types/enums/education-level';
 import { type EmploymentType } from '@/types/enums/employment-type';
 import { type StudyForm } from '@/types/enums/study-form';
-
-export interface Department {
-  id: number;
-  name: string;
-  faculty: string;
-  abbreviation: string;
-}
+import { type Contact } from '@/types/models/colleague-contact';
 
 export interface Employee {
   id: number;
@@ -25,7 +20,7 @@ export interface StudentDirectoryEntry {
   fullName: string;
   groupName: string;
   course: number;
-  educationLevel: string;
+  educationLevel: EducationLevel | null;
 }
 
 export interface Responsibility {
@@ -132,7 +127,7 @@ export interface EmployeeContacts {
   position: string;
   status: DeanEmployeeStatus | null;
   contractEnd: string | null;
-  contacts: { contactTypeId: number; value: string }[];
+  contacts: Contact[];
 }
 
 export interface DeanContactDirectory {
