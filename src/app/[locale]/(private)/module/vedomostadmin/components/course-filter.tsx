@@ -34,6 +34,7 @@ export function CourseFilter() {
   return (
     <FilterSelect
       label={t('course')}
+      className="flex-col items-stretch gap-2"
       value={course}
       options={COURSES.map(({ label, year }, index) => ({ value: index + 1, label: t(label, { course: year }) }))}
       onChange={handleCourseChange}

@@ -5,13 +5,13 @@ import { useTranslations } from 'next-intl';
 import { Paragraph } from '@/components/typography';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { LibraryDepartment } from '@/types/models/library';
+import { Department } from '@/types/models/department';
 
 import { useDepartmentFilters } from '../hooks/use-department-filters';
 import { EmployeesTable } from './employees-table';
 
 interface Props {
-  departments: LibraryDepartment[];
+  departments: Department[];
 }
 
 export const DepartmentFilters = ({ departments }: Props) => {
@@ -52,8 +52,8 @@ export const DepartmentFilters = ({ departments }: Props) => {
               </SelectTrigger>
               <SelectContent>
                 {faculties.map((faculty) => (
-                  <SelectItem key={faculty.facultyId} value={String(faculty.facultyId)}>
-                    {faculty.facultyName} ({faculty.facultyAbbreviation})
+                  <SelectItem key={faculty.id} value={String(faculty.id)}>
+                    {faculty.abbreviation ? `${faculty.name} (${faculty.abbreviation})` : faculty.name}
                   </SelectItem>
                 ))}
               </SelectContent>

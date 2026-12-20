@@ -1,4 +1,4 @@
-import { EducationLevel } from '@/types/enums/education-level';
+import { K7EducationLevel } from '@/types/enums/k7-education-level';
 
 import { EntityIdName } from './entity-id-name';
 
@@ -122,7 +122,7 @@ export interface K7OtherEducationalActivity {
   position: string;
   salary: number;
   workType: string;
-  educationLevel: EducationLevel;
+  educationLevel: K7EducationLevel;
   course: number | null;
   groupCodesSem1: string | null;
   studentCountSem1: number;
