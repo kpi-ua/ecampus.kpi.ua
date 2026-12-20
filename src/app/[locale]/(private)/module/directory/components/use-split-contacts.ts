@@ -1,22 +1,19 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { sift } from 'radash';
 import { useMemo } from 'react';
 
 import { ACADEMIC_IDENTIFIER_TYPES } from '@/lib/constants/common';
 import { Contact } from '@/types/models/colleague-contact';
-import { ContactTypeItem } from '@/types/models/contact';
 
-export const useSplitContacts = (contacts: Contact[], contactTypes: ContactTypeItem[]) => {
+export const useSplitContacts = (contacts: Contact[]) => {
+  const t = useTranslations('global.enums.contact-type');
+
   return useMemo(() => {
     // Process all contacts without grouping
     const processedContacts = sift(
       contacts.map((contact) => {
-        const contactType = contactTypes.find((type) => type.type === contact.type);
-        if (!contactType) {
-          return null;
-        }
-
         // Skip empty values
         if (!contact.value || contact.value.trim() === '') {
           return null;
@@ -24,7 +21,7 @@ export const useSplitContacts = (contacts: Contact[], contactTypes: ContactTypeI
 
         return {
           type: contact.type,
-          typeName: contactType.name,
+          typeName: t(contact.type),
           value: contact.value,
         };
       }),
@@ -32,16 +29,10 @@ export const useSplitContacts = (contacts: Contact[], contactTypes: ContactTypeI
 
     // Add academic identifiers with undefined value if they don't exist
     const existingAcademicTypes = new Set(processedContacts.map((c) => c.type));
-    const missingAcademicContacts = sift(
-      ACADEMIC_IDENTIFIER_TYPES.filter((type) => !existingAcademicTypes.has(type)).map((academicType) => {
-        const contactType = contactTypes.find((type) => type.type === academicType);
-        if (!contactType) {
-          return null;
-        }
-        return {
-          type: academicType,
-          typeName: contactType.name,
-        };
+    const missingAcademicContacts = ACADEMIC_IDENTIFIER_TYPES.filter((type) => !existingAcademicTypes.has(type)).map(
+      (type) => ({
+        type,
+        typeName: t(type),
       }),
     );
 
@@ -57,5 +48,5 @@ export const useSplitContacts = (contacts: Contact[], contactTypes: ContactTypeI
     );
 
     return { academicContacts, otherContacts };
-  }, [contacts, contactTypes]);
+  }, [contacts, t]);
 };
