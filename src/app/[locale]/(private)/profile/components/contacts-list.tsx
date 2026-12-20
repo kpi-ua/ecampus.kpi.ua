@@ -3,13 +3,13 @@ import { useTranslations } from 'next-intl';
 import { EditableField } from '@/app/[locale]/(private)/profile/components/editable-field';
 import { Paragraph } from '@/components/typography';
 import { ACADEMIC_IDENTIFIER_TYPES } from '@/lib/constants/common';
-import { ContactTypeCode } from '@/types/enums/contact-type-code';
+import { ContactType } from '@/types/enums/contact-type';
 import { Contact } from '@/types/models/contact';
 
 interface Props {
   corporateEmail?: string | null;
   contacts: Contact[];
-  onUpdateContact: (id: number, type: ContactTypeCode, value: string) => void;
+  onUpdateContact: (id: number, type: ContactType, value: string) => void;
   onDeleteContact: (id: number) => void;
 }
 
@@ -28,7 +28,7 @@ export default function ContactsList({ corporateEmail, contacts, onUpdateContact
         </Paragraph>
       </div>
       {contacts.map((contact) => {
-        const isReadonly = (ACADEMIC_IDENTIFIER_TYPES as readonly ContactTypeCode[]).includes(contact.type);
+        const isReadonly = (ACADEMIC_IDENTIFIER_TYPES as readonly ContactType[]).includes(contact.type);
         return (
           <div className="group flex flex-col items-start gap-4 xl:flex-row xl:items-center" key={contact.id}>
             <Paragraph className="m-0 w-full max-w-[250px] min-w-[170px] font-semibold text-neutral-400 xl:max-w-[220px]">

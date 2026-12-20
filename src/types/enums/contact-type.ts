@@ -1,7 +1,7 @@
 /**
  * Contact types as the backend sends them in the `type` field of a contact
  */
-export enum ContactTypeCode {
+export enum ContactType {
   HomePhone = 'HomePhone',
   MobilePhone = 'MobilePhone',
   WorkPhone = 'WorkPhone',

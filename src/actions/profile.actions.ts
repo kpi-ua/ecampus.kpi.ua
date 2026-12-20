@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 
 import { campusFetch } from '@/lib/client';
 import { USER_PROFILE_CACHE_TAG } from '@/lib/constants/common';
-import { ContactTypeCode } from '@/types/enums/contact-type-code';
+import { ContactType } from '@/types/enums/contact-type';
 import { Contact } from '@/types/models/contact';
 
 export async function getContacts() {
@@ -18,7 +18,7 @@ export async function getContacts() {
   }
 }
 
-export async function createContact(type: ContactTypeCode, value: string) {
+export async function createContact(type: ContactType, value: string) {
   try {
     await campusFetch('profile/contacts', {
       method: 'POST',
@@ -31,7 +31,7 @@ export async function createContact(type: ContactTypeCode, value: string) {
   }
 }
 
-export async function updateContact(id: number, type: ContactTypeCode, value: string) {
+export async function updateContact(id: number, type: ContactType, value: string) {
   try {
     await campusFetch(`profile/contacts/${id}`, {
       method: 'PUT',

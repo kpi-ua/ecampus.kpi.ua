@@ -1,10 +1,10 @@
 import { Paragraph } from '@/components/typography';
-import { ContactTypeCode } from '@/types/enums/contact-type-code';
+import { ContactType } from '@/types/enums/contact-type';
 
 import { ContactLink } from './contact-link';
 
 interface ProcessedContact {
-  type: ContactTypeCode;
+  type: ContactType;
   typeName: string;
   value?: string;
 }
