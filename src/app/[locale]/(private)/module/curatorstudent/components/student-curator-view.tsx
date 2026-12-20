@@ -13,6 +13,7 @@ interface Props {
 
 export const StudentCuratorView = ({ curator }: Props) => {
   const t = useTranslations('private.curatorstudent');
+  const tContactType = useTranslations('global.enums.contact-type');
 
   return (
     <>
@@ -43,9 +44,9 @@ export const StudentCuratorView = ({ curator }: Props) => {
                 <div className="flex flex-col gap-2">
                   <Paragraph className="m-0 text-lg font-semibold text-neutral-400">{t('contacts')}</Paragraph>
                   {curator?.contacts.map((contact, index) => (
-                    <div className="flex flex-col gap-1 sm:flex-row sm:gap-6" key={`${contact.name}-${index}`}>
+                    <div className="flex flex-col gap-1 sm:flex-row sm:gap-6" key={`${contact.type}-${index}`}>
                       <Paragraph className="m-0 w-full text-lg font-semibold text-neutral-400 sm:w-[170px] sm:pl-4">
-                        {contact.name}
+                        {tContactType(contact.type)}
                       </Paragraph>
                       <Paragraph className="m-0 text-lg font-normal break-all text-basic-black">
                         {contact.value}

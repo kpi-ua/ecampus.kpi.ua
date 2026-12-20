@@ -1,4 +1,4 @@
-import { EducationLevel } from '@/types/enums/education-level';
+import { K7EducationLevel } from '@/types/enums/k7-education-level';
 
 import { EntityIdName } from './entity-id-name';
 
@@ -23,6 +23,7 @@ export interface K7FormCathedra extends EntityIdName {
 }
 
 export interface K7FormFilters {
+  generationEnabled: boolean;
   years: number[];
   profiles: K7FormLecturerProfile[];
   lecturers: K7FormLecturer[];
@@ -67,6 +68,7 @@ export interface K7ReportRequestFilter {
 
 export type CreateK7FormRequestResult =
   | { outcome: 'created'; request: K7ReportRequest }
+  | { outcome: 'paused' }
   | { outcome: 'throttled'; message: string | null; retryAfterSeconds: number | null };
 
 export interface CreateK7ReportRequestInput {
@@ -120,7 +122,7 @@ export interface K7OtherEducationalActivity {
   position: string;
   salary: number;
   workType: string;
-  educationLevel: EducationLevel;
+  educationLevel: K7EducationLevel;
   course: number | null;
   groupCodesSem1: string | null;
   studentCountSem1: number;

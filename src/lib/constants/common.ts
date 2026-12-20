@@ -1,4 +1,4 @@
-import { ContactTypeId } from '@/types/enums/contact-type';
+import { ContactType } from '@/types/enums/contact-type';
 import { EmploymentType } from '@/types/enums/employment-type';
 import { UserCategory } from '@/types/enums/user-category';
 
@@ -7,29 +7,46 @@ export const UKRAINIAN_ALPHABET = 'АБВГҐДЕЄЖЗИІЇЙКЛМНОПРС�
 export const USER_PROFILE_CACHE_TAG = 'user-profile';
 
 /**
- * All phone-related contact type IDs
+ * All phone-related contact types
  */
-export const PHONE_TYPE_IDS = [
-  ContactTypeId.PhoneHome,
-  ContactTypeId.PhoneMobile,
-  ContactTypeId.PhoneWork,
-  ContactTypeId.PhoneFax,
+export const PHONE_TYPES = [
+  ContactType.HomePhone,
+  ContactType.MobilePhone,
+  ContactType.WorkPhone,
+  ContactType.PhoneFax,
 ] as const;
 
 /**
- * All web-related contact type IDs
+ * All web-related contact types
  */
-export const WEB_TYPE_IDS = [ContactTypeId.WebDeprecated, ContactTypeId.Web] as const;
+export const WEB_TYPES = [ContactType.WebPageDeprecated, ContactType.Web] as const;
 
 /**
- * Academic identifier contact type IDs
+ * Academic identifier contact types
  */
-export const ACADEMIC_IDENTIFIER_IDS = [
-  ContactTypeId.OrcidId,
-  ContactTypeId.ScopusId,
-  ContactTypeId.ResearchId,
-  ContactTypeId.GoogleScholar,
-  ContactTypeId.ResearchGate,
+export const ACADEMIC_IDENTIFIER_TYPES = [
+  ContactType.OrcidId,
+  ContactType.ScopusId,
+  ContactType.ResearchId,
+  ContactType.GoogleScholar,
+  ContactType.ResearchGate,
+] as const;
+
+/**
+ * Contact types a user may add in their profile: the actual ones except the academic identifiers
+ */
+export const PROFILE_CONTACT_TYPES = [
+  ContactType.MobilePhone,
+  ContactType.WorkPhone,
+  ContactType.HomePhone,
+  ContactType.PhoneFax,
+  ContactType.Fax,
+  ContactType.Email,
+  ContactType.Telegram,
+  ContactType.Viber,
+  ContactType.Web,
+  ContactType.SocialNetwork,
+  ContactType.ReceptionAddress,
 ] as const;
 
 export const TOKEN_COOKIE_NAME = 'ecampus-token';
@@ -41,9 +58,14 @@ export const EMPLOYMENT_TYPE = {
   [EmploymentType.PartTime]: 'сумісник',
   [EmploymentType.PartTimeInternal]: 'внутрішній сумісник',
   [EmploymentType.PartTimeExternal]: 'зовнішній сумісник',
+  [EmploymentType.HourlyPay]: 'погодинна оплата праці',
 };
 
 export const EMPTY_VALUE = '—';
+
+/** Dates as people read them; `formatDate` defaults to the ISO form the inputs need. */
+export const DATE_FORMAT = 'DD.MM.YYYY';
+export const SHORT_DATE_FORMAT = 'DD.MM';
 
 export const PAGE_SIZE_DEFAULT = 20;
 export const PAGE_SIZE_SMALL = 5;
