@@ -1,5 +1,6 @@
 import { type AttestationResult } from '@/types/enums/attestation-result';
 import { type DeanEmployeeStatus } from '@/types/enums/dean-employee-status';
+import { type EducationLevel } from '@/types/enums/education-level';
 import { type EmploymentType } from '@/types/enums/employment-type';
 import { type StudyForm } from '@/types/enums/study-form';
 import { type Contact } from '@/types/models/colleague-contact';
@@ -19,7 +20,7 @@ export interface StudentDirectoryEntry {
   fullName: string;
   groupName: string;
   course: number;
-  educationLevel: string;
+  educationLevel: EducationLevel | null;
 }
 
 export interface Responsibility {

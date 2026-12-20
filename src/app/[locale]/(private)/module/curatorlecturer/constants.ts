@@ -10,10 +10,8 @@ export const GROUP_FILTER_LABELS: Record<string, Readonly<Record<string, string>
   course: {},
   educationLevel: {
     Bachelor: 'Бакалавр',
-    MasterProfessional: 'Магістр ОПП',
-    MasterScientific: 'Магістр ОНП',
-    PhD: 'Доктор філософії',
-    Other: 'Інше',
+    Master: 'Магістр',
+    DoctorOfPhilosophy: 'Доктор філософії',
   },
   studyForm: {
     None: 'Не вказано',
