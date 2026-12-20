@@ -106,8 +106,8 @@ export const getDeputyDeanDepartmentStatistics = async (departmentId: number) =>
 
 const educationLevels = {
   bachelor: EducationLevel.Bachelor,
-  master: EducationLevel.MasterProfessional,
-  phd: EducationLevel.PhD,
+  master: EducationLevel.Master,
+  phd: EducationLevel.DoctorOfPhilosophy,
 } as const;
 
 type CourseIndicatorsResponse = Omit<DeputyDeanCourseIndicators, 'educationLevel'> & {

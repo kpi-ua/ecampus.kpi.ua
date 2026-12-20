@@ -1,5 +1,5 @@
 import { type EducationLevel } from '@/types/enums/education-level';
-import { type Department } from '@/types/models/dean';
+import { type Department } from '@/types/models/department';
 import { EntityIdName } from '@/types/models/entity-id-name';
 
 import { DeputyDeanExamStatus, DeputyDeanMarkStatus, DeputyDeanView } from './constants';

@@ -17,8 +17,8 @@ import { EducationLevel } from '@/types/enums/education-level';
 const metrics = ['groupCount', 'moduleCount', 'sheetCount', 'filledSheetCount'] as const;
 const courses = [
   { educationLevel: EducationLevel.Bachelor, label: 'summary.bachelor', count: 4 },
-  { educationLevel: EducationLevel.MasterProfessional, label: 'summary.master', count: 2 },
-  { educationLevel: EducationLevel.PhD, label: 'summary.phd', count: 2 },
+  { educationLevel: EducationLevel.Master, label: 'summary.master', count: 2 },
+  { educationLevel: EducationLevel.DoctorOfPhilosophy, label: 'summary.phd', count: 2 },
 ] as const;
 
 interface Props {

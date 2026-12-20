@@ -46,7 +46,7 @@ export default async function MonitoringPage() {
           <TableBody>
             {departments.map((department) => (
               <TableRow key={department.id}>
-                <TableCell>{department.faculty}</TableCell>
+                <TableCell>{department.faculty.abbreviation}</TableCell>
                 <TableCell>
                   <Link
                     className="text-basic-blue underline"
