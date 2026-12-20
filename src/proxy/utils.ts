@@ -3,9 +3,8 @@ import { trim } from 'radash';
 import UrlPattern from 'url-pattern';
 
 import { LOCALES } from '@/i18n/routing';
-import { TOKEN_COOKIE_NAME } from '@/lib/constants/common';
-import { getJWTPayload } from '@/lib/jwt';
-import { CampusJwtPayload } from '@/types/campus-jwt-payload';
+import { LEGACY_TOKEN_COOKIE_NAME } from '@/lib/constants/common';
+import { SESSION_COOKIE_NAME } from '@/lib/session/constants';
 
 import { LOGIN_PATH, NOT_FOUND_PATH, ROOT_PATH } from './contants';
 
@@ -55,18 +54,18 @@ export const matchesUrl = (request: NextRequest, url: string, strict = true) => 
 export const matchesAnyUrl = (request: NextRequest, urls: string[], strict = true) =>
   urls.some((url) => matchesUrl(request, url, strict));
 
-export const getAuthInfo = (request: NextRequest) => {
-  const token = request.cookies.get(TOKEN_COOKIE_NAME)?.value;
+const MAIN_COOKIE_DOMAIN = process.env.MAIN_COOKIE_DOMAIN;
 
-  if (!token) {
-    return undefined;
+// Without a live session the cookies of a past one are dropped: a session cookie whose session ended, and the Campus
+// API token of the sign-in before server-side sessions, which nothing reads any more.
+export const dropStaleCookies = (request: NextRequest, response: NextResponse) => {
+  if (request.cookies.has(SESSION_COOKIE_NAME)) {
+    response.cookies.delete(SESSION_COOKIE_NAME);
   }
 
-  try {
-    const payload = getJWTPayload<CampusJwtPayload>(token);
-
-    return payload ?? undefined;
-  } catch (error) {
-    return undefined;
+  if (request.cookies.has(LEGACY_TOKEN_COOKIE_NAME)) {
+    response.cookies.delete({ name: LEGACY_TOKEN_COOKIE_NAME, domain: MAIN_COOKIE_DOMAIN });
   }
+
+  return response;
 };

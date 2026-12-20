@@ -39,9 +39,14 @@ export const CredentialsLogin = () => {
     form.clearErrors();
 
     try {
-      const response = await loginWithCredentials(data.username, data.password, true);
+      const result = await loginWithCredentials(data.username, data.password);
 
-      if (!response) {
+      if (result === 'locked-out') {
+        form.setError('root', { message: t('field.locked-out') });
+        return;
+      }
+
+      if (result !== 'success') {
         form.setError('root', { message: t('field.error') });
         return;
       }

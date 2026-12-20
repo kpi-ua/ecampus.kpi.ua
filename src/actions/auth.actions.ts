@@ -1,68 +1,136 @@
 'use server';
 
-import JWT from 'jsonwebtoken';
-import { cookies } from 'next/headers';
+import { revalidatePath } from 'next/cache';
+import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import qs from 'query-string';
 
 import { campusFetch } from '@/lib/client';
-import { SID_COOKIE_NAME, TOKEN_COOKIE_NAME, USER_PROFILE_CACHE_TAG } from '@/lib/constants/common';
-import { AuthResponse } from '@/types/models/auth-response';
-import { KPIIDAccount, KPIIDAuthorization, KPIIDCodeExchange } from '@/types/models/kpi-id-account';
+import { USER_PROFILE_CACHE_TAG } from '@/lib/constants/common';
+import { checkPassword, CoreAuthError, getAccount } from '@/lib/session/core-auth';
+import {
+  endCurrentSession,
+  getClientAddress,
+  getRequestClient,
+  getSession,
+  isOnBehalfSession,
+  revokeAccountSessions,
+  setLegacySessionCookie,
+  startSession,
+  toSessionAccount,
+} from '@/lib/session/session';
+import { updateSessionAccounts } from '@/lib/session/store';
 import { PasswordResetConfirmationResult } from '@/types/models/link-confirmation';
 import { User } from '@/types/models/user';
 
-const MAIN_COOKIE_DOMAIN = process.env.MAIN_COOKIE_DOMAIN;
-const ROOT_COOKIE_DOMAIN = process.env.ROOT_COOKIE_DOMAIN;
+export type LoginResult = 'success' | 'invalid-credentials' | 'locked-out';
 
-export async function setLoginCookies(token: string, sessionId: string, rememberMe: boolean) {
-  const tokenData = JWT.decode(token) as { exp: number };
-  // exp is in seconds, Date expects milliseconds
-  const tokenExpiresAt = new Date(tokenData.exp * 1000);
+export async function loginWithCredentials(username: string, password: string): Promise<LoginResult> {
+  const clientAddress = getClientAddress(await headers());
 
-  const expires = rememberMe ? tokenExpiresAt : undefined;
-  const resolvedCookies = await cookies();
+  try {
+    // `admin:user` signs an administrator in on behalf of the user; the Campus API decides who may.
+    const { account, actor } = await checkPassword(username, password, clientAddress);
 
-  resolvedCookies.set(SID_COOKIE_NAME, sessionId, { domain: ROOT_COOKIE_DOMAIN, httpOnly: true, expires });
-  resolvedCookies.set(TOKEN_COOKIE_NAME, token, { domain: MAIN_COOKIE_DOMAIN, httpOnly: true, expires });
+    if (!account.active) {
+      return 'invalid-credentials';
+    }
+
+    await startSession(
+      {
+        accounts: [toSessionAccount(account)],
+        activeAccountId: account.id,
+        actor: actor ? toSessionAccount(actor) : undefined,
+        method: actor ? 'behalf' : 'password',
+        client: await getRequestClient(),
+      },
+      account.sessionId,
+    );
+
+    return 'success';
+  } catch (error) {
+    if (error instanceof CoreAuthError) {
+      if (error.code === 'locked_out') {
+        return 'locked-out';
+      }
+
+      if (error.code === 'invalid_credentials' || error.code === 'invalid_request') {
+        return 'invalid-credentials';
+      }
+    }
+
+    throw error;
+  }
 }
 
-export async function loginWithCredentials(username: string, password: string, rememberMe: boolean) {
-  const payload = {
-    username,
-    password,
-    grant_type: 'password',
-  };
-
-  const response = await campusFetch<AuthResponse>('oauth/token', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-    },
-    body: qs.stringify(payload),
-  });
-
-  if (response.status < 200 || response.status >= 300) {
-    return null;
-  }
-
-  const jsonResponse = await response.json();
-
-  if (!jsonResponse) {
-    return null;
-  }
-
-  const { sessionId, access_token } = jsonResponse;
-
-  await setLoginCookies(access_token, sessionId, rememberMe);
-  return true;
-}
-
+/**
+ * Ends the session of this browser only; the user's other sessions stay.
+ */
 export async function logout() {
-  const resolvedCookies = await cookies();
+  await endCurrentSession();
 
-  resolvedCookies.delete({ domain: ROOT_COOKIE_DOMAIN, name: SID_COOKIE_NAME });
-  resolvedCookies.delete({ domain: MAIN_COOKIE_DOMAIN, name: TOKEN_COOKIE_NAME });
+  redirect('/');
+}
+
+export interface SessionAccountsInfo {
+  accounts: { id: number; username: string; fullName: string; roles: User['roles'] }[];
+  activeAccountId: number;
+  onBehalf: boolean;
+}
+
+export async function getSessionAccounts(): Promise<SessionAccountsInfo | null> {
+  const session = await getSession();
+
+  if (!session) {
+    return null;
+  }
+
+  return {
+    accounts: session.accounts.map(({ id, username, fullName, roles }) => ({ id, username, fullName, roles })),
+    activeAccountId: session.activeAccountId,
+    onBehalf: isOnBehalfSession(session),
+  };
+}
+
+/**
+ * Makes another account of the person active without a new sign-in, with its rights read again.
+ */
+export async function switchAccount(accountId: number) {
+  const session = await getSession();
+
+  if (!session || isOnBehalfSession(session) || !session.accounts.some((account) => account.id === accountId)) {
+    throw new Error('The account is not part of this session.');
+  }
+
+  const account = await getAccount(accountId);
+
+  if (!account?.active) {
+    throw new Error('The account is not available.');
+  }
+
+  const accounts = session.accounts.map((item) => (item.id === account.id ? toSessionAccount(account) : item));
+
+  await updateSessionAccounts(session, accounts, account.id);
+  setLegacySessionCookie(await cookies(), account.sessionId);
+
+  revalidatePath('/', 'layout');
+  redirect('/');
+}
+
+/**
+ * Ends every session of the person's accounts, on the web and in the apps, this one included.
+ */
+export async function endAllSessions() {
+  const session = await getSession();
+
+  if (!session || isOnBehalfSession(session)) {
+    throw new Error('Not allowed in this session.');
+  }
+
+  await revokeAccountSessions(
+    session.accounts.map((account) => account.id),
+    'user',
+  );
+  await endCurrentSession();
 
   redirect('/');
 }
@@ -91,6 +159,20 @@ export async function resetPassword(username: string, recaptchaToken: string) {
   }
 }
 
+// A new password ends every session of the account. The Campus API names the account in `accountId` of its answer;
+// an answer without it (a Campus API before KBX-1789) leaves the sessions to their lifetime.
+const revokeRecoveredAccountSessions = async (response: Response) => {
+  try {
+    const body = await response.json();
+
+    if (Number.isInteger(body?.accountId)) {
+      await revokeAccountSessions([body.accountId], 'password');
+    }
+  } catch (error) {
+    console.error('Sessions were not ended after a password reset:', error);
+  }
+};
+
 export async function confirmPasswordReset(key: string): Promise<PasswordResetConfirmationResult> {
   const response = await campusFetch('account/recovery/verify', {
     method: 'POST',
@@ -98,6 +180,7 @@ export async function confirmPasswordReset(key: string): Promise<PasswordResetCo
   });
 
   if (response.ok) {
+    await revokeRecoveredAccountSessions(response);
     return 'success';
   }
 
@@ -118,25 +201,4 @@ export async function getUserDetails() {
   }
 
   return userResponse.json();
-}
-
-export async function exchangeKPIIDCode(authorization: KPIIDAuthorization): Promise<KPIIDCodeExchange> {
-  try {
-    const response = await campusFetch<KPIIDAccount[]>('/auth/kpi-id', {
-      method: 'POST',
-      body: JSON.stringify(authorization),
-    });
-
-    if (!response.ok) {
-      return { ok: false, reason: 'api', status: response.status };
-    }
-
-    const accounts: KPIIDAccount[] = await response.json();
-
-    return accounts.length ? { ok: true, accounts } : { ok: false, reason: 'no-accounts' };
-  } catch (error) {
-    console.error('KPI ID code exchange failed:', error);
-
-    return { ok: false, reason: 'network' };
-  }
 }

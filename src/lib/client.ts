@@ -1,12 +1,12 @@
 'use server';
 
 import { getLocale } from 'next-intl/server';
-import { cookies } from 'next/headers';
 import { headers as nextHeaders } from 'next/headers';
+import { redirect } from 'next/navigation';
 
 import { DEFAULT_LOCALE } from '@/i18n/routing';
-
-import { TOKEN_COOKIE_NAME } from './constants/common';
+import { endCurrentSession, getSession, getSessionUserToken, isAccountDisabledResponse } from '@/lib/session/session';
+import { LOGIN_PATH } from '@/proxy/contants';
 
 const getLocaleSafe = async () => {
   try {
@@ -19,8 +19,8 @@ const getLocaleSafe = async () => {
 const Client = (basePath: string) => {
   return async <T>(url: string | URL, options: RequestInit = {}) => {
     const { headers = {}, ...otherOptions } = options;
-    const resolvedCookies = await cookies();
-    const jwt = resolvedCookies.get(TOKEN_COOKIE_NAME)?.value;
+    const session = await getSession();
+    const token = session ? getSessionUserToken(session) : undefined;
     const locale = await getLocaleSafe();
 
     const input = new URL(url, basePath).href;
@@ -34,7 +34,7 @@ const Client = (basePath: string) => {
       ...cacheOption,
       headers: {
         Accept: 'application/json',
-        Authorization: jwt ? `Bearer ${jwt}` : '',
+        Authorization: token ? `Bearer ${token}` : '',
         'Content-Type': contentType,
         'Accept-Language': locale,
         'X-Forwarded-For': resolvedHeaders.get('x-forwarded-for') || '',
@@ -43,6 +43,12 @@ const Client = (basePath: string) => {
       },
       ...otherOptions,
     });
+
+    // The account was removed or blocked: its session is over.
+    if (session && (await isAccountDisabledResponse(response))) {
+      await endCurrentSession();
+      redirect(LOGIN_PATH);
+    }
 
     return response;
   };

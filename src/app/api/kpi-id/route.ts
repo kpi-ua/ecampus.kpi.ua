@@ -11,9 +11,9 @@ import {
 } from '@/lib/kpi-id';
 import { KPIID_CALLBACK_PATH, KPIID_FAILED_PATH } from '@/proxy/contants';
 
-// Starts a KPI ID sign-in: the "Sign in with KPI ID" button, the account picker and the KPI ID catalog (initiate login
-// URI, with `iss` and `target_link_uri`, which are not needed) lead here. A `ticketId` left over from the ticket flow
-// is ignored too: the user signs in through OpenID Connect instead.
+// Starts a KPI ID sign-in: the "Sign in with KPI ID" button and the KPI ID catalog (initiate login URI, with `iss` and
+// `target_link_uri`, which are not needed) lead here; `username` picks the account the session starts with. A
+// `ticketId` left over from the ticket flow is ignored too: the user signs in through OpenID Connect instead.
 export async function GET(request: NextRequest) {
   const username = request.nextUrl.searchParams.get('username') || undefined;
   const transaction = createKPIIDTransaction(request, username);

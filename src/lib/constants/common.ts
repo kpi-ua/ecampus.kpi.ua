@@ -49,7 +49,8 @@ export const PROFILE_CONTACT_TYPES = [
   ContactType.ReceptionAddress,
 ] as const;
 
-export const TOKEN_COOKIE_NAME = 'ecampus-token';
+// The Campus API token the browser kept before server-side sessions (KBX-1789): only removed now.
+export const LEGACY_TOKEN_COOKIE_NAME = 'ecampus-token';
 export const SID_COOKIE_NAME = 'SID';
 
 export const EMPLOYMENT_TYPE = {

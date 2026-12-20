@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/routing';
 import { LOGIN_PATH } from '@/proxy/contants';
 import { LocaleProps } from '@/types/locale-props';
-import { KPIID_FAILURE_REASONS } from '@/types/models/kpi-id-account';
+import { KPIID_FAILURE_REASONS } from '@/types/models/kpi-id-failure';
 
 import { AuthNavLayout } from '../../../auth-nav-layout';
 

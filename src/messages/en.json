@@ -237,17 +237,13 @@
       "field": {
         "username": "Email address or username",
         "password": "Password",
-        "error": "Invalid credentials"
+        "error": "Invalid credentials",
+        "locked-out": "Too many failed sign-in attempts. Try again later"
       },
       "button": {
         "login": "Sign in",
         "kpi-id": "Sign in with KPI ID"
       }
-    },
-    "kpi-id": {
-      "header": "Sign in",
-      "description": "You have successfully logged in with your KPI ID. Select the account you wish to log in with.",
-      "sign-in": "Sign in"
     },
     "kpi-id-failed": {
       "header": "Could not sign in with KPI ID",
@@ -1078,6 +1074,10 @@
         "credo": "Enter your credo",
         "scientific-interests": "Enter your scientific interests",
         "not-specified": "Not specified"
+      },
+      "account-switcher": {
+        "title": "Switch account",
+        "active": "Current account"
       }
     },
     "vedomoststud": {
@@ -1662,6 +1662,19 @@
         "password-mismatch": "Password mismatch",
         "file-size": "Please upload a picture smaller than 1 MB.",
         "file-type": "Only PNG, JPEG, and JPG files are supported."
+      },
+      "sessions": {
+        "title": "Sessions",
+        "description": "End all sessions of your accounts in browsers and mobile apps, this one included. You will need to sign in again.",
+        "button": {
+          "end-all": "End all sessions"
+        },
+        "confirm": {
+          "title": "End all sessions?",
+          "description": "You will be signed out of the Electronic Campus on all devices and in the mobile apps, this one included.",
+          "cancel": "Cancel",
+          "confirm": "End sessions"
+        }
       }
     },
     "privacy-consent": {
