@@ -20,7 +20,6 @@ export interface ColleagueContact {
   userAccountId: number;
   fullName: string;
   positions: Position[];
-  contactSource: string;
   intellectProfile: string | null;
   contacts: Contact[];
 }
