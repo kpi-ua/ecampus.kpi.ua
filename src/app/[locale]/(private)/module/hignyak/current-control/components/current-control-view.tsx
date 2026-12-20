@@ -10,6 +10,7 @@ import { Link } from '@/i18n/routing';
 import { campusFetch } from '@/lib/client';
 import { EMPTY_VALUE } from '@/lib/constants/common';
 import { formatDate } from '@/lib/utils';
+import { type Department } from '@/types/models/department';
 
 import { DnvrNavigation } from '../../components/dnvr-navigation';
 import { DnvrTabs } from '../../components/dnvr-tabs';
@@ -20,9 +21,6 @@ import { DepartmentFilter } from './department-filter';
 interface Item {
   id: number;
   name: string;
-}
-interface Department extends Item {
-  faculty: string;
 }
 interface Group {
   group: Item;

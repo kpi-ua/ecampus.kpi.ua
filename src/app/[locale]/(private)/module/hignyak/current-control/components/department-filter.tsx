@@ -6,6 +6,7 @@ import { useId } from 'react';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useRouter } from '@/i18n/routing';
+import { type Department } from '@/types/models/department';
 
 import { getCurrentControlPath } from '../../routes';
 
@@ -14,7 +15,7 @@ export function DepartmentFilter({
   departmentId,
   path,
 }: {
-  departments: { id: number; name: string; faculty: string }[];
+  departments: Department[];
   departmentId: number | null;
   path: ReturnType<typeof getCurrentControlPath>;
 }) {
@@ -35,7 +36,7 @@ export function DepartmentFilter({
         <SelectContent>
           {departments.map((department) => (
             <SelectItem key={department.id} value={String(department.id)}>
-              {[department.name, department.faculty].filter(Boolean).join(' — ')}
+              {[department.name, department.faculty.name].filter(Boolean).join(' — ')}
             </SelectItem>
           ))}
         </SelectContent>
