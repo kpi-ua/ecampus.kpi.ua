@@ -1,6 +1,5 @@
 import { getTranslations } from 'next-intl/server';
 
-import { getContactTypes } from '@/actions/profile.actions';
 import { CuratorStudentDetails } from '@/app/[locale]/(private)/module/curatorlecturer/types';
 import { campusFetch } from '@/lib/client';
 import { EMPTY_VALUE, PASSWORD_MASK } from '@/lib/constants/common';
@@ -26,8 +25,8 @@ export async function GET(_request: Request, { params }: Props) {
   }
 
   const students: CuratorStudentDetails[] = await response.json();
-  const contactTypes = await getContactTypes();
   const t = await getTranslations('private.curatorlecturer.group-curator');
+  const tContactType = await getTranslations('global.enums.contact-type');
   const rows = [
     [
       t('students.name'),
@@ -38,9 +37,7 @@ export async function GET(_request: Request, { params }: Props) {
       t('students.code-of-honor'),
     ],
     ...students.map((student) => {
-      const contacts = student.curatorContacts.map(
-        ({ type, value }) => `${contactTypes.find((contactType) => contactType.type === type)?.name ?? type}: ${value}`,
-      );
+      const contacts = student.curatorContacts.map(({ type, value }) => `${tContactType(type)}: ${value}`);
 
       return [
         student.fullName,

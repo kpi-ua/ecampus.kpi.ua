@@ -18,6 +18,7 @@ export async function EmployeeContactsTable({
   title: Title;
 }) {
   const t = await getTranslations('private.dean');
+  const tContactType = await getTranslations('global.enums.contact-type');
 
   return (
     <section>
@@ -49,7 +50,7 @@ export async function EmployeeContactsTable({
                   <EmployeeStatusBadge status={employee.status} />
                 </TableCell>
                 <TableCell className="whitespace-nowrap">{employee.contractEnd || EMPTY_VALUE}</TableCell>
-                <TableCell>{contact ? t(`contactTypes.${contact.type}`) : EMPTY_VALUE}</TableCell>
+                <TableCell>{contact ? tContactType(contact.type) : EMPTY_VALUE}</TableCell>
                 <TableCell className="wrap-anywhere">{contact?.value || EMPTY_VALUE}</TableCell>
               </TableRow>
             ));

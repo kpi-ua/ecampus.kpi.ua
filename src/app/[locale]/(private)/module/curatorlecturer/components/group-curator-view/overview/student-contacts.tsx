@@ -1,13 +1,15 @@
+import { useTranslations } from 'next-intl';
+
 import { EMPTY_VALUE } from '@/lib/constants/common';
 import { Contact } from '@/types/models/colleague-contact';
-import { ContactTypeItem } from '@/types/models/contact';
 
 interface Props {
   contacts: Contact[];
-  contactTypes: ContactTypeItem[];
 }
 
-export const StudentContacts = ({ contacts, contactTypes }: Props) => {
+export const StudentContacts = ({ contacts }: Props) => {
+  const t = useTranslations('global.enums.contact-type');
+
   if (!contacts.length) {
     return EMPTY_VALUE;
   }
@@ -16,7 +18,7 @@ export const StudentContacts = ({ contacts, contactTypes }: Props) => {
     <div className="flex flex-col gap-1">
       {contacts.map(({ type, value }, index) => (
         <div key={index}>
-          {contactTypes.find((contactType) => contactType.type === type)?.name ?? type}: {value}
+          {t(type)}: {value}
         </div>
       ))}
     </div>
