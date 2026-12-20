@@ -32,6 +32,23 @@ export const ACADEMIC_IDENTIFIER_TYPES = [
   ContactTypeCode.ResearchGate,
 ] as const;
 
+/**
+ * Contact types a user may add in their profile: the actual ones except the academic identifiers
+ */
+export const PROFILE_CONTACT_TYPES = [
+  ContactTypeCode.MobilePhone,
+  ContactTypeCode.WorkPhone,
+  ContactTypeCode.HomePhone,
+  ContactTypeCode.PhoneFax,
+  ContactTypeCode.Fax,
+  ContactTypeCode.Email,
+  ContactTypeCode.Telegram,
+  ContactTypeCode.Viber,
+  ContactTypeCode.Web,
+  ContactTypeCode.SocialNetwork,
+  ContactTypeCode.ReceptionAddress,
+] as const;
+
 export const TOKEN_COOKIE_NAME = 'ecampus-token';
 export const SID_COOKIE_NAME = 'SID';
 

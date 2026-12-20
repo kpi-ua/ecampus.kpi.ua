@@ -13,20 +13,22 @@ import { Form, FormControl, FormField, FormItem, FormLabel } from '@/components/
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
-import { Contact, ContactType } from '@/types/models/contact';
+import { PROFILE_CONTACT_TYPES } from '@/lib/constants/common';
+import { ContactTypeCode } from '@/types/enums/contact-type-code';
+import { Contact } from '@/types/models/contact';
 
 interface Props {
   corporateEmail?: string | null;
   contacts: Contact[];
-  contactTypes: ContactType[];
 }
 
-export function Contacts({ corporateEmail, contacts, contactTypes }: Props) {
+export function Contacts({ corporateEmail, contacts }: Props) {
   const t = useTranslations('private.profile');
+  const tContactType = useTranslations('global.enums.contact-type');
 
   const FormSchema = z.object({
     contactValue: z.string().trim().min(1),
-    typeId: z.string().min(1),
+    type: z.enum(PROFILE_CONTACT_TYPES),
   });
 
   type FormData = z.infer<typeof FormSchema>;
@@ -35,12 +37,12 @@ export function Contacts({ corporateEmail, contacts, contactTypes }: Props) {
     resolver: zodResolver(FormSchema),
     defaultValues: {
       contactValue: '',
-      typeId: '',
+      type: undefined,
     },
   });
 
   const handleFormSubmit = async (data: FormData) => {
-    await createContact(parseInt(data.typeId), data.contactValue);
+    await createContact(data.type, data.contactValue);
     form.reset();
   };
 
@@ -49,8 +51,8 @@ export function Contacts({ corporateEmail, contacts, contactTypes }: Props) {
     form.reset();
   };
 
-  const handleUpdateContact = async (id: number, typeId: number, value: string) => {
-    await updateContact(id, typeId, value);
+  const handleUpdateContact = async (id: number, type: ContactTypeCode, value: string) => {
+    await updateContact(id, type, value);
   };
 
   return (
@@ -74,13 +76,13 @@ export function Contacts({ corporateEmail, contacts, contactTypes }: Props) {
             <div className="flex flex-col gap-5 md:flex-row">
               <FormField
                 control={form.control}
-                name="typeId"
+                name="type"
                 render={({ field }) => (
                   <FormItem className="flex w-full flex-col gap-2">
-                    <FormLabel className="text-base" htmlFor="typeId">
+                    <FormLabel className="text-base" htmlFor="type">
                       {t('contact.contact-type')}
                     </FormLabel>
-                    <Select onValueChange={field.onChange} {...field}>
+                    <Select onValueChange={field.onChange} {...field} value={field.value ?? ''}>
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder={t('contact.choose-contact-type')} />
@@ -88,9 +90,9 @@ export function Contacts({ corporateEmail, contacts, contactTypes }: Props) {
                       </FormControl>
                       <SelectContent>
                         <SelectGroup>
-                          {contactTypes.map((type) => (
-                            <SelectItem key={type.id} value={type.id.toString()}>
-                              {type.name}
+                          {PROFILE_CONTACT_TYPES.map((type) => (
+                            <SelectItem key={type} value={type}>
+                              {tContactType(type)}
                             </SelectItem>
                           ))}
                         </SelectGroup>
