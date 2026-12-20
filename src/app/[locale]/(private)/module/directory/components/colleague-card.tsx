@@ -5,14 +5,14 @@ import Link from 'next/link';
 import { Paragraph } from '@/components/typography';
 import { Card, CardContent, CardTitle } from '@/components/ui/card';
 import { ColleagueContact } from '@/types/models/colleague-contact';
-import { ContactType } from '@/types/models/contact';
+import { ContactTypeItem } from '@/types/models/contact';
 
 import { ContactList } from './contact-list';
 import { useSplitContacts } from './use-split-contacts';
 
 interface ColleagueCardProps {
   colleague: ColleagueContact;
-  contactTypes: ContactType[];
+  contactTypes: ContactTypeItem[];
 }
 
 export function ColleagueCard({ colleague, contactTypes }: ColleagueCardProps) {

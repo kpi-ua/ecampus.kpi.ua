@@ -41,7 +41,7 @@ export async function EmployeeContactsTable({
           {employees.flatMap((employee) => {
             const rows = employee.contacts.length ? employee.contacts : [null];
             return rows.map((contact) => (
-              <TableRow key={`${employee.employeeId}:${contact?.contactTypeId}:${contact?.value}`}>
+              <TableRow key={`${employee.employeeId}:${contact?.type}:${contact?.value}`}>
                 <TableCell>{employee.fullName || EMPTY_VALUE}</TableCell>
                 <TableCell>{employee.workplace || EMPTY_VALUE}</TableCell>
                 <TableCell>{employee.position || EMPTY_VALUE}</TableCell>
@@ -49,7 +49,7 @@ export async function EmployeeContactsTable({
                   <EmployeeStatusBadge status={employee.status} />
                 </TableCell>
                 <TableCell className="whitespace-nowrap">{employee.contractEnd || EMPTY_VALUE}</TableCell>
-                <TableCell>{contact ? t(`contactTypes.${contact.contactTypeId}`) : EMPTY_VALUE}</TableCell>
+                <TableCell>{contact ? t(`contactTypes.${contact.type}`) : EMPTY_VALUE}</TableCell>
                 <TableCell className="wrap-anywhere">{contact?.value || EMPTY_VALUE}</TableCell>
               </TableRow>
             ));

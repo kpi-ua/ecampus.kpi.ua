@@ -1,10 +1,10 @@
 import { EMPTY_VALUE } from '@/lib/constants/common';
 import { Contact } from '@/types/models/colleague-contact';
-import { ContactType } from '@/types/models/contact';
+import { ContactTypeItem } from '@/types/models/contact';
 
 interface Props {
   contacts: Contact[];
-  contactTypes: ContactType[];
+  contactTypes: ContactTypeItem[];
 }
 
 export const StudentContacts = ({ contacts, contactTypes }: Props) => {
@@ -14,9 +14,9 @@ export const StudentContacts = ({ contacts, contactTypes }: Props) => {
 
   return (
     <div className="flex flex-col gap-1">
-      {contacts.map(({ contactTypeId, value }, index) => (
+      {contacts.map(({ type, value }, index) => (
         <div key={index}>
-          {contactTypes.find((type) => type.id === contactTypeId)?.name ?? contactTypeId}: {value}
+          {contactTypes.find((contactType) => contactType.type === type)?.name ?? type}: {value}
         </div>
       ))}
     </div>

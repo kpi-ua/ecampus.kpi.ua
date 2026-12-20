@@ -378,7 +378,7 @@
       "criterion": "Criterion",
       "responses": "Responses",
       "average": "Average",
-      "contactTypes": { "3": "Mobile", "4": "Work phone", "17": "Email", "22": "Telegram" },
+      "contactTypes": { "MobilePhone": "Mobile", "WorkPhone": "Work phone", "Email": "Email", "Telegram": "Telegram" },
       "studentRecord": "Student record",
       "surveys": "Survey participation",
       "attestations": "Calendar control",
