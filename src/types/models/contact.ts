@@ -1,10 +1,7 @@
-export interface ContactType {
-  id: number;
-  name: string;
-}
+import { ContactTypeCode } from '@/types/enums/contact-type-code';
 
 export interface Contact {
   id: number;
-  type: ContactType;
+  type: ContactTypeCode;
   value: string;
 }
