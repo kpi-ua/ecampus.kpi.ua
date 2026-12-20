@@ -1,8 +1,8 @@
 import { PHONE_TYPES, WEB_TYPES } from '@/lib/constants/common';
-import { ContactTypeCode } from '@/types/enums/contact-type-code';
+import { ContactType } from '@/types/enums/contact-type';
 
 interface ContactLinkProps {
-  type: ContactTypeCode;
+  type: ContactType;
   value: string;
 }
 
@@ -43,7 +43,7 @@ export function ContactLink({ type, value }: ContactLinkProps) {
   };
 
   // E-mail
-  if (type === ContactTypeCode.Email) {
+  if (type === ContactType.Email) {
     return (
       <a href={`mailto:${decodedValue}`} className="break-all">
         {decodedValue}
@@ -77,7 +77,7 @@ export function ContactLink({ type, value }: ContactLinkProps) {
   }
 
   // Telegram
-  if (type === ContactTypeCode.Telegram) {
+  if (type === ContactType.Telegram) {
     const telegramUrl = decodedValue.startsWith('http')
       ? decodedValue
       : `https://t.me/${decodedValue.replace('@', '')}`;
@@ -92,7 +92,7 @@ export function ContactLink({ type, value }: ContactLinkProps) {
   }
 
   // Orcid ID
-  if (type === ContactTypeCode.OrcidId) {
+  if (type === ContactType.OrcidId) {
     const orcidUrl = decodedValue.startsWith('http') ? decodedValue : `https://orcid.org/${decodedValue}`;
     if (!isSafeUrl(orcidUrl)) {
       return <span className="break-all">{decodedValue}</span>;
@@ -105,7 +105,7 @@ export function ContactLink({ type, value }: ContactLinkProps) {
   }
 
   // Scopus ID
-  if (type === ContactTypeCode.ScopusId) {
+  if (type === ContactType.ScopusId) {
     const scopusUrl = decodedValue.startsWith('http')
       ? decodedValue
       : `https://www.scopus.com/authid/detail.uri?authorId=${decodedValue}`;
@@ -120,7 +120,7 @@ export function ContactLink({ type, value }: ContactLinkProps) {
   }
 
   // Research ID
-  if (type === ContactTypeCode.ResearchId) {
+  if (type === ContactType.ResearchId) {
     const researchIdUrl = decodedValue.startsWith('http')
       ? decodedValue
       : `https://www.webofscience.com/wos/author/record/${decodedValue}`;
@@ -135,7 +135,7 @@ export function ContactLink({ type, value }: ContactLinkProps) {
   }
 
   // Google Scholar
-  if (type === ContactTypeCode.GoogleScholar) {
+  if (type === ContactType.GoogleScholar) {
     const scholarUrl = decodedValue.startsWith('http')
       ? decodedValue
       : `https://scholar.google.com/citations?user=${decodedValue}`;
@@ -150,7 +150,7 @@ export function ContactLink({ type, value }: ContactLinkProps) {
   }
 
   // Research Gate
-  if (type === ContactTypeCode.ResearchGate) {
+  if (type === ContactType.ResearchGate) {
     const researchGateUrl = decodedValue.startsWith('http')
       ? decodedValue
       : `https://www.researchgate.net/profile/${decodedValue}`;

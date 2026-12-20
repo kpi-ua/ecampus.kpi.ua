@@ -14,7 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { PROFILE_CONTACT_TYPES } from '@/lib/constants/common';
-import { ContactTypeCode } from '@/types/enums/contact-type-code';
+import { ContactType } from '@/types/enums/contact-type';
 import { Contact } from '@/types/models/contact';
 
 interface Props {
@@ -51,7 +51,7 @@ export function Contacts({ corporateEmail, contacts }: Props) {
     form.reset();
   };
 
-  const handleUpdateContact = async (id: number, type: ContactTypeCode, value: string) => {
+  const handleUpdateContact = async (id: number, type: ContactType, value: string) => {
     await updateContact(id, type, value);
   };
 

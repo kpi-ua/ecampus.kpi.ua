@@ -1,4 +1,4 @@
-import { ContactTypeCode } from '@/types/enums/contact-type-code';
+import { ContactType } from '@/types/enums/contact-type';
 import { EmploymentType } from '@/types/enums/employment-type';
 import { UserCategory } from '@/types/enums/user-category';
 
@@ -10,43 +10,43 @@ export const USER_PROFILE_CACHE_TAG = 'user-profile';
  * All phone-related contact types
  */
 export const PHONE_TYPES = [
-  ContactTypeCode.HomePhone,
-  ContactTypeCode.MobilePhone,
-  ContactTypeCode.WorkPhone,
-  ContactTypeCode.PhoneFax,
+  ContactType.HomePhone,
+  ContactType.MobilePhone,
+  ContactType.WorkPhone,
+  ContactType.PhoneFax,
 ] as const;
 
 /**
  * All web-related contact types
  */
-export const WEB_TYPES = [ContactTypeCode.WebPageDeprecated, ContactTypeCode.Web] as const;
+export const WEB_TYPES = [ContactType.WebPageDeprecated, ContactType.Web] as const;
 
 /**
  * Academic identifier contact types
  */
 export const ACADEMIC_IDENTIFIER_TYPES = [
-  ContactTypeCode.OrcidId,
-  ContactTypeCode.ScopusId,
-  ContactTypeCode.ResearchId,
-  ContactTypeCode.GoogleScholar,
-  ContactTypeCode.ResearchGate,
+  ContactType.OrcidId,
+  ContactType.ScopusId,
+  ContactType.ResearchId,
+  ContactType.GoogleScholar,
+  ContactType.ResearchGate,
 ] as const;
 
 /**
  * Contact types a user may add in their profile: the actual ones except the academic identifiers
  */
 export const PROFILE_CONTACT_TYPES = [
-  ContactTypeCode.MobilePhone,
-  ContactTypeCode.WorkPhone,
-  ContactTypeCode.HomePhone,
-  ContactTypeCode.PhoneFax,
-  ContactTypeCode.Fax,
-  ContactTypeCode.Email,
-  ContactTypeCode.Telegram,
-  ContactTypeCode.Viber,
-  ContactTypeCode.Web,
-  ContactTypeCode.SocialNetwork,
-  ContactTypeCode.ReceptionAddress,
+  ContactType.MobilePhone,
+  ContactType.WorkPhone,
+  ContactType.HomePhone,
+  ContactType.PhoneFax,
+  ContactType.Fax,
+  ContactType.Email,
+  ContactType.Telegram,
+  ContactType.Viber,
+  ContactType.Web,
+  ContactType.SocialNetwork,
+  ContactType.ReceptionAddress,
 ] as const;
 
 export const TOKEN_COOKIE_NAME = 'ecampus-token';
