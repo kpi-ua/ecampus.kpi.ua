@@ -14,7 +14,7 @@ export { getClientAddress, toSessionAccount } from '@/lib/auth/utils';
 const MAIN_COOKIE_DOMAIN = process.env.MAIN_COOKIE_DOMAIN;
 const ROOT_COOKIE_DOMAIN = process.env.ROOT_COOKIE_DOMAIN;
 
-type AuthSession = NonNullable<Awaited<ReturnType<typeof auth.api.getSession>>>;
+export type AuthSession = NonNullable<Awaited<ReturnType<typeof auth.api.getSession>>>;
 
 const toSeconds = (date: Date) => Math.floor(new Date(date).getTime() / 1000);
 

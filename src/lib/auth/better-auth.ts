@@ -126,7 +126,9 @@ const completeKPIIDSignIn = async (ctx: AuthHookContext) => {
     method: 'kpi-id',
   };
 
-  // Written again over the cookie Better Auth has just set, now with the Campus accounts in it.
+  // Written again over the cookie Better Auth has just set, now with the Campus accounts in it. The first one is
+  // expired: a data cookie that grows past one cookie is written in chunks, and the unchunked one would win.
+  deleteSessionCookie(ctx, true);
   await setSessionCookie(ctx, {
     session: signedIn.session,
     user: { ...signedIn.user, campus } as typeof signedIn.user,
@@ -159,6 +161,8 @@ export const auth = betterAuth({
     },
   },
   advanced: { cookiePrefix: 'ecampus' },
+  // The proxy reads the session on every request through auth.handler, which is rate-limited in production.
+  rateLimit: { customRules: { '/get-session': false } },
   hooks: {
     after: createAuthMiddleware(async (ctx) => {
       if (ctx.path === '/callback/:id' && ctx.params?.id === KPIID_PROVIDER_ID) {
