@@ -1,24 +1,19 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
-import { cookies, headers } from 'next/headers';
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { campusFetch } from '@/lib/client';
 import { USER_PROFILE_CACHE_TAG } from '@/lib/constants/common';
-import { checkPassword, CoreAuthError, getAccount } from '@/lib/session/core-auth';
+import { checkPassword, CoreAuthError } from '@/lib/session/core-auth';
 import {
   endCurrentSession,
   getClientAddress,
   getRequestClient,
-  getSession,
-  isOnBehalfSession,
   revokeAccountSessions,
-  setLegacySessionCookie,
   startSession,
   toSessionAccount,
 } from '@/lib/session/session';
-import { updateSessionAccounts } from '@/lib/session/store';
 import { PasswordResetConfirmationResult } from '@/types/models/link-confirmation';
 import { User } from '@/types/models/user';
 
@@ -68,51 +63,6 @@ export async function loginWithCredentials(username: string, password: string): 
 export async function logout() {
   await endCurrentSession();
 
-  redirect('/');
-}
-
-export interface SessionAccountsInfo {
-  accounts: { id: number; username: string; fullName: string; roles: User['roles'] }[];
-  activeAccountId: number;
-  onBehalf: boolean;
-}
-
-export async function getSessionAccounts(): Promise<SessionAccountsInfo | null> {
-  const session = await getSession();
-
-  if (!session) {
-    return null;
-  }
-
-  return {
-    accounts: session.accounts.map(({ id, username, fullName, roles }) => ({ id, username, fullName, roles })),
-    activeAccountId: session.activeAccountId,
-    onBehalf: isOnBehalfSession(session),
-  };
-}
-
-/**
- * Makes another account of the person active without a new sign-in, with its rights read again.
- */
-export async function switchAccount(accountId: number) {
-  const session = await getSession();
-
-  if (!session || isOnBehalfSession(session) || !session.accounts.some((account) => account.id === accountId)) {
-    throw new Error('The account is not part of this session.');
-  }
-
-  const account = await getAccount(accountId);
-
-  if (!account?.active) {
-    throw new Error('The account is not available.');
-  }
-
-  const accounts = session.accounts.map((item) => (item.id === account.id ? toSessionAccount(account) : item));
-
-  await updateSessionAccounts(session, accounts, account.id);
-  setLegacySessionCookie(await cookies(), account.sessionId);
-
-  revalidatePath('/', 'layout');
   redirect('/');
 }
 
