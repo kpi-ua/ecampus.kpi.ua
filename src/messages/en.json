@@ -1305,13 +1305,15 @@
           "empty": "No results yet",
           "attestation": "Attestation",
           "result": "Result",
-          "expand-all-disciplines": "Show disciplines of all students",
-          "collapse-all-disciplines": "Hide disciplines of all students",
+          "expand-all-disciplines": "Expand all",
+          "collapse-all-disciplines": "Collapse all",
           "entered-by": "Mark entered by",
           "entered-by-other": "{count, plural, one {Mark entered by another lecturer} other {Marks entered by other lecturers}}: {lecturers}"
         },
         "export": "Download Excel",
-        "export-marks": "Download all marks",
+        "export-menu": "Download",
+        "export-summary": "Summary by students",
+        "export-marks": "All marks",
         "administration": {
           "validation": {
             "required": "Enter both the start and end dates.",

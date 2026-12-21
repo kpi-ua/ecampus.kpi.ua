@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
-import { Download } from 'lucide-react';
+import { ChevronDown, Download } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 
@@ -12,6 +12,12 @@ import {
 import { CuratorFilters } from '@/app/[locale]/(private)/module/curatorlecturer/types';
 import { exportAttestations } from '@/app/[locale]/(private)/module/curatorlecturer/utils/export-attestations';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { useServerErrorToast } from '@/hooks/use-server-error-toast';
 
@@ -56,28 +62,24 @@ const AttestationTabContent = ({ groupId, groupName, filters }: Omit<Props, 'def
         exportButton={
           <>
             <TabsContent value="students" role="presentation" id={`${exportId}-students`} className="mt-0">
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  variant="secondary"
-                  size="small"
-                  loading={studentsExport.isPending}
-                  disabled={!state.enabled}
-                  onClick={() => studentsExport.mutate()}
-                >
-                  <Download />
-                  {t('export')}
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="small"
-                  loading={marksExport.isPending}
-                  disabled={!state.enabled}
-                  onClick={() => marksExport.mutate()}
-                >
-                  <Download />
-                  {t('export-marks')}
-                </Button>
-              </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="secondary"
+                    size="small"
+                    icon={<Download />}
+                    loading={studentsExport.isPending || marksExport.isPending}
+                    disabled={!state.enabled}
+                  >
+                    {t('export-menu')}
+                    <ChevronDown />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onSelect={() => studentsExport.mutate()}>{t('export-summary')}</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => marksExport.mutate()}>{t('export-marks')}</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </TabsContent>
             <TabsContent value="disciplines" role="presentation" id={`${exportId}-disciplines`} className="mt-0">
               <Button
