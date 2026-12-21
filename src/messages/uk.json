@@ -1305,13 +1305,15 @@
           "empty": "Результатів поки немає",
           "attestation": "Атестація",
           "result": "Результат",
-          "expand-all-disciplines": "Показати дисципліни всіх студентів",
-          "collapse-all-disciplines": "Сховати дисципліни всіх студентів",
+          "expand-all-disciplines": "Розгорнути всі",
+          "collapse-all-disciplines": "Згорнути всі",
           "entered-by": "Хто виставив оцінку",
           "entered-by-other": "{count, plural, one {Оцінку виставив інший викладач} other {Оцінки виставили інші викладачі}}: {lecturers}"
         },
         "export": "Завантажити excel",
-        "export-marks": "Завантажити всі оцінки",
+        "export-menu": "Завантажити",
+        "export-summary": "Зведення за студентами",
+        "export-marks": "Усі оцінки",
         "administration": {
           "validation": {
             "required": "Укажіть дату початку та дату завершення.",
