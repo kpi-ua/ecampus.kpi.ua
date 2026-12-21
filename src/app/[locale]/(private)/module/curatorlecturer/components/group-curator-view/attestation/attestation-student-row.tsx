@@ -10,6 +10,7 @@ import { TableExpandButton } from '@/components/ui/table-expand-button';
 import { Show } from '@/components/utils/show';
 import { EMPTY_VALUE } from '@/lib/constants/common';
 
+import { AttestationMarkLecturers } from './attestation-mark-lecturers';
 import { AttestationResultCells } from './attestation-result-cells';
 
 interface Props {
@@ -48,6 +49,7 @@ export const AttestationStudentRow = ({ student, showRepeated, expanded, onToggl
           >
             <TableCell className="pl-6">
               {discipline.lecturerName} — {discipline.name}
+              <AttestationMarkLecturers results={discipline.results} />
             </TableCell>
             <Show when={showRepeated}>
               <TableCell>

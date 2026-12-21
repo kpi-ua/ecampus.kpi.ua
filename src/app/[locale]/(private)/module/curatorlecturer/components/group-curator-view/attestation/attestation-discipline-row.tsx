@@ -10,6 +10,7 @@ import { TableExpandButton } from '@/components/ui/table-expand-button';
 import { Show } from '@/components/utils/show';
 import { EMPTY_VALUE } from '@/lib/constants/common';
 
+import { AttestationMarkLecturers } from './attestation-mark-lecturers';
 import { AttestationResultCells } from './attestation-result-cells';
 
 interface Props {
@@ -41,7 +42,10 @@ export const AttestationDisciplineRow = ({ discipline, showRepeated }: Props) =>
       <Show when={expanded}>
         {discipline.students.map((student) => (
           <TableRow key={student.studentId} className="bg-neutral-50 hover:bg-neutral-50 [&>td]:py-2 [&>td]:text-sm">
-            <TableCell className="pl-6">{student.fullName}</TableCell>
+            <TableCell className="pl-6">
+              {student.fullName}
+              <AttestationMarkLecturers results={student.results} />
+            </TableCell>
             <Show when={showRepeated}>
               <TableCell>
                 <Show when={student.notAttestedTwiceCount > 0} fallback={EMPTY_VALUE}>

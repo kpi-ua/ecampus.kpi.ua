@@ -39,6 +39,8 @@ export interface AttestationReportResult {
   employeeId: number;
   lecturer: string;
   result: string | null;
+  resultEmployeeId?: number | null;
+  resultLecturer?: string | null;
 }
 
 export interface AttestationReport {

@@ -17,7 +17,7 @@ export async function GET(request: Request, { params }: Props) {
   const { id, yearId, semesters, t, halfYearHeader, getSemesterName, getAttestationName, getResultLabel } =
     attestations;
   const rows = [
-    [halfYearHeader, t('student'), t('discipline'), t('lecturer'), t('attestation'), t('result')],
+    [halfYearHeader, t('student'), t('discipline'), t('lecturer'), t('attestation'), t('result'), t('entered-by')],
     ...semesters.flatMap((term) => {
       const semesterName = getSemesterName(term.semester);
       return term.students.flatMap((student) =>
@@ -29,6 +29,7 @@ export async function GET(request: Request, { params }: Props) {
             discipline.lecturerName,
             getAttestationName(result.attestationId),
             getResultLabel(result.result),
+            result.resultLecturerName ?? '',
           ]),
         ),
       );

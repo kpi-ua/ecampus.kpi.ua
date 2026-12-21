@@ -1306,7 +1306,9 @@
           "attestation": "Attestation",
           "result": "Result",
           "expand-all-disciplines": "Show disciplines of all students",
-          "collapse-all-disciplines": "Hide disciplines of all students"
+          "collapse-all-disciplines": "Hide disciplines of all students",
+          "entered-by": "Mark entered by",
+          "entered-by-other": "{count, plural, one {Mark entered by another lecturer} other {Marks entered by other lecturers}}: {lecturers}"
         },
         "export": "Download Excel",
         "export-marks": "Download all marks",
@@ -1710,6 +1712,7 @@
       "details": "Study group details",
       "discipline": "Discipline",
       "empty": "No data found",
+      "entered-by": "Mark entered by",
       "export": "Download CSV",
       "facultyId": "Faculty",
       "first-semester": "First",

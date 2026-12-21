@@ -1306,7 +1306,9 @@
           "attestation": "Атестація",
           "result": "Результат",
           "expand-all-disciplines": "Показати дисципліни всіх студентів",
-          "collapse-all-disciplines": "Сховати дисципліни всіх студентів"
+          "collapse-all-disciplines": "Сховати дисципліни всіх студентів",
+          "entered-by": "Хто виставив оцінку",
+          "entered-by-other": "{count, plural, one {Оцінку виставив інший викладач} other {Оцінки виставили інші викладачі}}: {lecturers}"
         },
         "export": "Завантажити excel",
         "export-marks": "Завантажити всі оцінки",
@@ -1710,6 +1712,7 @@
       "details": "Опис навчальної групи",
       "discipline": "Дисципліна",
       "empty": "Дані відсутні",
+      "entered-by": "Хто виставив оцінку",
       "export": "Завантажити CSV",
       "facultyId": "Факультет",
       "first-semester": "Перше",
