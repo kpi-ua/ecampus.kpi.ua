@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Fragment, useState } from 'react';
+import { Fragment } from 'react';
 
 import { CuratorStudentAttestation } from '@/app/[locale]/(private)/module/curatorlecturer/types';
 import { Badge } from '@/components/ui/badge';
@@ -15,12 +15,12 @@ import { AttestationResultCells } from './attestation-result-cells';
 interface Props {
   showRepeated: boolean;
   student: CuratorStudentAttestation;
-  defaultExpanded: boolean;
+  expanded: boolean;
+  onToggle: () => void;
 }
 
-export const AttestationStudentRow = ({ student, showRepeated, defaultExpanded }: Props) => {
+export const AttestationStudentRow = ({ student, showRepeated, expanded, onToggle }: Props) => {
   const t = useTranslations('private.curatorlecturer.group-curator.results');
-  const [expanded, setExpanded] = useState(defaultExpanded);
 
   return (
     <Fragment>
@@ -36,7 +36,7 @@ export const AttestationStudentRow = ({ student, showRepeated, defaultExpanded }
         <AttestationResultCells totals={student} />
         <TableCell className="w-12 text-right">
           <Show when={student.disciplines.length > 0}>
-            <TableExpandButton expanded={expanded} onToggle={() => setExpanded((current) => !current)} />
+            <TableExpandButton expanded={expanded} onToggle={onToggle} />
           </Show>
         </TableCell>
       </TableRow>

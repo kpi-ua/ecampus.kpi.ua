@@ -10,9 +10,7 @@ import {
   useAttestationFilters,
 } from '@/app/[locale]/(private)/module/curatorlecturer/components/group-curator-view/attestation/hooks/use-attestation-filters';
 import { CuratorFilters } from '@/app/[locale]/(private)/module/curatorlecturer/types';
-import { exportDisciplineAttestations } from '@/app/[locale]/(private)/module/curatorlecturer/utils/export-discipline-attestations';
-import { exportStudentAttestationMarks } from '@/app/[locale]/(private)/module/curatorlecturer/utils/export-student-attestation-marks';
-import { exportStudentAttestations } from '@/app/[locale]/(private)/module/curatorlecturer/utils/export-student-attestations';
+import { exportAttestations } from '@/app/[locale]/(private)/module/curatorlecturer/utils/export-attestations';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { useServerErrorToast } from '@/hooks/use-server-error-toast';
@@ -39,15 +37,15 @@ const AttestationTabContent = ({ groupId, groupName, filters }: Omit<Props, 'def
   const { errorToast } = useServerErrorToast();
   const exportId = useId();
   const studentsExport = useMutation({
-    mutationFn: () => exportStudentAttestations(groupId, state.params),
+    mutationFn: () => exportAttestations('students', groupId, state.params),
     onError: () => errorToast(),
   });
   const marksExport = useMutation({
-    mutationFn: () => exportStudentAttestationMarks(groupId, state.params),
+    mutationFn: () => exportAttestations('marks', groupId, state.params),
     onError: () => errorToast(),
   });
   const disciplinesExport = useMutation({
-    mutationFn: () => exportDisciplineAttestations(groupId, state.params),
+    mutationFn: () => exportAttestations('disciplines', groupId, state.params),
     onError: () => errorToast(),
   });
   return (
