@@ -32,15 +32,21 @@ export async function GET(request: Request) {
       t('student'),
       t('group'),
       t('course'),
-      ...columns.map((column) => `${column.lecturer}\n${column.discipline.name}`),
+      ...columns.flatMap((column) => [
+        `${column.lecturer}\n${column.discipline.name}`,
+        ...(column.hasOtherLecturer ? [`${t('entered-by')}\n${column.discipline.name}`] : []),
+      ]),
     ],
     ...students.map((student) => [
       student.fullName,
       group.name,
       group.course,
-      ...columns.map((column) => {
-        const result = cells.get(`${student.studentId}-${column.discipline.id}-${column.employeeId}`);
-        return result ? (labels[result] ?? result) : t('missing');
+      ...columns.flatMap((column) => {
+        const cell = cells.get(`${student.studentId}-${column.discipline.id}-${column.employeeId}`);
+        return [
+          cell?.result ? (labels[cell.result] ?? cell.result) : t('missing'),
+          ...(column.hasOtherLecturer ? [cell?.resultLecturer ?? ''] : []),
+        ];
       }),
     ]),
   ]);
