@@ -1,54 +1,30 @@
 'use server';
 
+import { isAPIError } from 'better-auth/api';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
+import { auth } from '@/lib/auth/better-auth';
 import { campusFetch } from '@/lib/client';
 import { USER_PROFILE_CACHE_TAG } from '@/lib/constants/common';
-import { checkPassword, CoreAuthError } from '@/lib/session/core-auth';
-import {
-  endCurrentSession,
-  getClientAddress,
-  getRequestClient,
-  revokeAccountSessions,
-  startSession,
-  toSessionAccount,
-} from '@/lib/session/session';
+import { endCurrentSession, revokeAccountSessions } from '@/lib/session/session';
 import { PasswordResetConfirmationResult } from '@/types/models/link-confirmation';
 import { User } from '@/types/models/user';
 
 export type LoginResult = 'success' | 'invalid-credentials' | 'locked-out';
 
 export async function loginWithCredentials(username: string, password: string): Promise<LoginResult> {
-  const clientAddress = getClientAddress(await headers());
-
   try {
-    // `admin:user` signs an administrator in on behalf of the user; the Campus API decides who may.
-    const { account, actor } = await checkPassword(username, password, clientAddress);
-
-    if (!account.active) {
-      return 'invalid-credentials';
-    }
-
-    await startSession(
-      {
-        accounts: [toSessionAccount(account)],
-        activeAccountId: account.id,
-        actor: actor ? toSessionAccount(actor) : undefined,
-        method: actor ? 'behalf' : 'password',
-        client: await getRequestClient(),
-      },
-      account.sessionId,
-    );
+    await auth.api.signInCampusPassword({ body: { username, password }, headers: await headers() });
 
     return 'success';
   } catch (error) {
-    if (error instanceof CoreAuthError) {
-      if (error.code === 'locked_out') {
+    if (isAPIError(error)) {
+      if (error.body?.code === 'locked_out') {
         return 'locked-out';
       }
 
-      if (error.code === 'invalid_credentials' || error.code === 'invalid_request') {
+      if (error.body?.code === 'invalid_credentials') {
         return 'invalid-credentials';
       }
     }

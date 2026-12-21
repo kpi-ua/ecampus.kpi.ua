@@ -1,13 +1,7 @@
-// The __Host- prefix needs Secure, which plain-http development cannot set: there the cookie keeps the bare name.
-export const SESSION_COOKIE_SECURE = process.env.NODE_ENV === 'production';
-export const SESSION_COOKIE_NAME = SESSION_COOKIE_SECURE ? '__Host-ecampus-session' : 'ecampus-session';
-
 export const SESSION_IDLE_SECONDS = 60 * 60;
 export const SESSION_ABSOLUTE_SECONDS = 24 * 60 * 60;
-// last_seen_at is written at most this often, so an active user costs one write per interval, not per request.
+// The session cookie is written again at most this often, so an active user does not get a new cookie per request.
 export const SESSION_TOUCH_INTERVAL_SECONDS = 5 * 60;
-// How long a process trusts a session it has read; a revocation made by another instance waits this long at most.
-export const SESSION_CACHE_MILLISECONDS = 30 * 1000;
 
 export const BFF_ISSUER = 'ecampus';
 export const CORE_API_AUDIENCE = 'core-api';
