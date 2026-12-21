@@ -241,6 +241,11 @@
         "kpi-id": "Sign in with KPI ID"
       }
     },
+    "kpi-id": {
+      "header": "Sign in",
+      "description": "You have successfully logged in with your KPI ID. Select the account you wish to log in with.",
+      "sign-in": "Sign in"
+    },
     "kpi-id-failed": {
       "header": "Could not sign in with KPI ID",
       "description": "Most often this means no Electronic Campus account is linked to your KPI ID yet. Please try again, and if it still fails, follow the advice below.",
@@ -1070,10 +1075,6 @@
         "credo": "Enter your credo",
         "scientific-interests": "Enter your scientific interests",
         "not-specified": "Not specified"
-      },
-      "account-switcher": {
-        "title": "Switch account",
-        "active": "Current account"
       }
     },
     "vedomoststud": {

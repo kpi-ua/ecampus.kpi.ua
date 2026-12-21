@@ -6,7 +6,6 @@ import {
   GetCommand,
   QueryCommand,
   TransactWriteCommand,
-  UpdateCommand,
 } from '@aws-sdk/lib-dynamodb';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 
@@ -229,27 +228,6 @@ export const findSession = async (secret: string) => {
   }
 
   return touchSession(session);
-};
-
-/**
- * Replaces the cached accounts of a session and its active account. The set of accounts must not change: the index
- * items are left as they are.
- */
-export const updateSessionAccounts = async (session: Session, accounts: SessionAccount[], activeAccountId: number) => {
-  await getClient().send(
-    new UpdateCommand({
-      TableName: getTableName(),
-      Key: sessionKey(session.hash),
-      UpdateExpression: 'SET accounts = :accounts, active_account = :activeAccount',
-      ConditionExpression: 'attribute_exists(pk)',
-      ExpressionAttributeValues: { ':accounts': accounts, ':activeAccount': activeAccountId },
-    }),
-  );
-
-  const updated = { ...session, accounts, activeAccountId };
-  cacheSession(updated);
-
-  return updated;
 };
 
 const deleteItems = async (hash: string, accountIds: number[]) => {
