@@ -65,7 +65,8 @@ export const dropStaleCookies = (request: NextRequest, response: NextResponse) =
   request.cookies
     .getAll()
     .filter(({ name }) => name.includes(SESSION_COOKIE_MARKER) || name.includes(PREVIOUS_SESSION_COOKIE_MARKER))
-    .forEach(({ name }) => response.cookies.delete(name));
+    // A `__Secure-` cookie is only replaced by one with the Secure flag.
+    .forEach(({ name }) => response.cookies.delete({ name, path: '/', secure: name.startsWith('__Secure-') }));
 
   if (request.cookies.has(LEGACY_TOKEN_COOKIE_NAME)) {
     response.cookies.delete({ name: LEGACY_TOKEN_COOKIE_NAME, domain: MAIN_COOKIE_DOMAIN });

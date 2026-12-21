@@ -2,15 +2,17 @@ import 'server-only';
 import type { DBAdapter } from 'better-auth';
 
 import { SID_COOKIE_NAME } from '@/lib/constants/common';
+import { SESSION_ABSOLUTE_SECONDS } from '@/lib/session/constants';
 import { SessionAccount } from '@/types/models/session';
 
 const ROOT_COOKIE_DOMAIN = process.env.ROOT_COOKIE_DOMAIN;
 
 /**
  * The address of the user as the load balancer reports it, for the lockout and the session records of the Campus API.
+ * The load balancer appends the address it sees to X-Forwarded-For; the entries before it come from the client.
  */
 export const getClientAddress = (requestHeaders: Headers | undefined) =>
-  requestHeaders?.get('x-forwarded-for')?.split(',')[0].trim() || requestHeaders?.get('x-real-ip') || '';
+  requestHeaders?.get('x-forwarded-for')?.split(',').at(-1)?.trim() || requestHeaders?.get('x-real-ip') || '';
 
 export const toSessionAccount = ({ id, username, fullName, roles, modules }: SessionAccount): SessionAccount => ({
   id,
@@ -31,7 +33,11 @@ export const forgetSignIn = async (adapter: DBAdapter, userId: string) => {
 };
 
 interface CookieSetter {
-  setCookie: (name: string, value: string, options?: { domain?: string; httpOnly?: boolean; path?: string }) => unknown;
+  setCookie: (
+    name: string,
+    value: string,
+    options?: { domain?: string; httpOnly?: boolean; maxAge?: number; path?: string },
+  ) => unknown;
 }
 
 /**
@@ -39,6 +45,11 @@ interface CookieSetter {
  */
 export const setLegacySessionCookie = (ctx: CookieSetter, legacySessionId: string | undefined) => {
   if (legacySessionId) {
-    ctx.setCookie(SID_COOKIE_NAME, legacySessionId, { domain: ROOT_COOKIE_DOMAIN, httpOnly: true, path: '/' });
+    ctx.setCookie(SID_COOKIE_NAME, legacySessionId, {
+      domain: ROOT_COOKIE_DOMAIN,
+      httpOnly: true,
+      maxAge: SESSION_ABSOLUTE_SECONDS,
+      path: '/',
+    });
   }
 };
