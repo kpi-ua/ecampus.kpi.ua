@@ -93,6 +93,11 @@ export const checkPassword = async (username: string, password: string, clientAd
  * @throws {CoreAuthError} The Campus API refused the request.
  */
 export const getAccount = async (id: number): Promise<CampusAccount | null> => {
+  // The id becomes part of a URL sent with the service token.
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    throw new CoreAuthError(400, 'invalid_request');
+  }
+
   const response = await internalAuthFetch(`accounts/${encodeURIComponent(id.toString())}`);
 
   if (response.status === 404) {
