@@ -8,7 +8,7 @@ import { redirect } from 'next/navigation';
 import { auth } from '@/lib/auth/better-auth';
 import { campusFetch } from '@/lib/client';
 import { USER_PROFILE_CACHE_TAG } from '@/lib/constants/common';
-import { endCurrentSession, getSession, isOnBehalfSession, revokeAccountSessions } from '@/lib/session/session';
+import { endCurrentSession, getSession, isOnBehalfSession } from '@/lib/session/session';
 import { PasswordResetConfirmationResult } from '@/types/models/link-confirmation';
 import { User } from '@/types/models/user';
 
@@ -97,20 +97,6 @@ export async function resetPassword(username: string, recaptchaToken: string) {
   }
 }
 
-// A new password ends every session of the account. The Campus API names the account in `accountId` of its answer;
-// an answer without it (a Campus API before KBX-1789) leaves the sessions to their lifetime.
-const revokeRecoveredAccountSessions = async (response: Response) => {
-  try {
-    const body = await response.json();
-
-    if (Number.isInteger(body?.accountId)) {
-      await revokeAccountSessions([body.accountId], 'password');
-    }
-  } catch (error) {
-    console.error('Sessions were not ended after a password reset:', error);
-  }
-};
-
 export async function confirmPasswordReset(key: string): Promise<PasswordResetConfirmationResult> {
   const response = await campusFetch('account/recovery/verify', {
     method: 'POST',
@@ -118,7 +104,6 @@ export async function confirmPasswordReset(key: string): Promise<PasswordResetCo
   });
 
   if (response.ok) {
-    await revokeRecoveredAccountSessions(response);
     return 'success';
   }
 

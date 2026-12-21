@@ -5,7 +5,6 @@ export const SESSION_TOUCH_INTERVAL_SECONDS = 5 * 60;
 
 export const BFF_ISSUER = 'ecampus';
 export const CORE_API_AUDIENCE = 'core-api';
-export const MOBILE_API_ISSUER = 'mobile-api';
 export const BFF_TOKEN_LIFETIME_SECONDS = 300;
 // A token is reused until this long before it expires, so core-api never receives one about to lapse.
 export const BFF_TOKEN_REUSE_MARGIN_SECONDS = 30;

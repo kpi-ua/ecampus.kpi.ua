@@ -22,8 +22,6 @@ export interface CampusAccount extends SessionAccount {
 
 export type SessionMethod = 'kpi-id' | 'password' | 'behalf';
 
-export type RevocationReason = 'user' | 'password' | 'support' | 'account';
-
 export interface SessionClient {
   address?: string;
   userAgent?: string;

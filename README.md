@@ -21,7 +21,6 @@ The information system "Electronic Campus of Igor Sikorsky Kyiv Polytechnic Inst
 - BETTER_AUTH_SECRET - secret of the session cookies (secret; put it in `.env.local`, e.g. from `openssl rand -base64 32`)
 - BFF_SIGNING_KEY - ECDSA P-256 private key (PKCS#8 PEM) that signs the tokens for the Campus API (secret; put it in
   `.env.local`, e.g. from `openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256`)
-- MOBILE_API_INTERNAL_URL - mobile-api inside the cluster, for ending its sessions
 
 The same Docker image is used for every environment: set the variables without the `NEXT_PUBLIC_` prefix when the container starts, not as build arguments. `NEXT_PUBLIC_*` values are embedded at build time.
 
