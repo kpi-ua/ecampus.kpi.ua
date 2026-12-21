@@ -65,10 +65,10 @@ export async function changePassword(password: string, currentPassword: string) 
     throw new Error(`${response.status} Error`);
   }
 
-  // The new password ends the account's other sessions, on the web and in the apps; this one stays.
+  // The new password ends the account's sessions in the apps; web sessions end with their cookies.
   const session = await getSession();
 
   if (session) {
-    await revokeAccountSessions([getActiveAccount(session).id], 'password', session);
+    await revokeAccountSessions([getActiveAccount(session).id], 'password');
   }
 }

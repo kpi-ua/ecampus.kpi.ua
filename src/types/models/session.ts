@@ -30,11 +30,9 @@ export interface SessionClient {
 }
 
 /**
- * A browser session. Times are epoch seconds; the cookie secret is never kept, only its SHA-256 (`hash`).
+ * What a sign-in adds to the Better Auth session: the Campus accounts the session acts for.
  */
-export interface Session {
-  hash: string;
-  publicId: string;
+export interface CampusSessionData {
   // The KPI ID subject; absent for password sign-ins.
   person?: string;
   accounts: SessionAccount[];
@@ -42,8 +40,21 @@ export interface Session {
   // The administrator who signed in on behalf of the account.
   actor?: SessionAccount;
   method: SessionMethod;
+}
+
+export interface KPIIDIdentity {
+  // The KPI ID subject: the person, whichever Campus accounts they have.
+  subject: string;
+  studentIds: string[];
+  employeeIds: string[];
+}
+
+/**
+ * A browser session, kept by Better Auth in an encrypted cookie. Times are epoch seconds.
+ */
+export interface Session extends CampusSessionData {
+  publicId: string;
   createdAt: number;
-  lastSeenAt: number;
   expiresAt: number;
   client: SessionClient;
 }

@@ -17,11 +17,11 @@ The information system "Electronic Campus of Igor Sikorsky Kyiv Polytechnic Inst
 - KPI_ID_URL - KPI ID server URL. Dev value: `https://auth.cloud.kpi.ua`
 - KPI_ID_APP_ID - KPI ID OAuth app ID. Dev value: `db7424d3-518d-4676-8df8-e6c5d77b67a6`
 - KPI_ID_APP_SECRET - secret of the KPI ID client (secret; put it in `.env.local`)
-- SESSION_TABLE - DynamoDB table of the sessions. Dev value: `ecampus-dev-sessions`
-- AWS_REGION - region of the table. Dev value: `eu-west-1`; credentials from the default AWS provider chain
+- BETTER_AUTH_URL - the public origin of ecampus. Dev value: `http://localhost:3000`
+- BETTER_AUTH_SECRET - secret of the session cookies (secret; put it in `.env.local`, e.g. from `openssl rand -base64 32`)
 - BFF_SIGNING_KEY - ECDSA P-256 private key (PKCS#8 PEM) that signs the tokens for the Campus API (secret; put it in
   `.env.local`, e.g. from `openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256`)
-- MOBILE_API_INTERNAL_URL, MOBILE_API_JWKS_URL - mobile-api inside the cluster, for ending sessions in both directions
+- MOBILE_API_INTERNAL_URL - mobile-api inside the cluster, for ending its sessions
 
 The same Docker image is used for every environment: set the variables without the `NEXT_PUBLIC_` prefix when the container starts, not as build arguments. `NEXT_PUBLIC_*` values are embedded at build time.
 

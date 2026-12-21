@@ -1,19 +1,29 @@
-import { NextRequest } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 
-import { SESSION_COOKIE_NAME } from '@/lib/session/constants';
-import { findSession } from '@/lib/session/store';
+import { auth } from '@/lib/auth/better-auth';
+import { toSession } from '@/lib/session/session';
 
 import { codeOfHonorProxy } from './code-of-honor.proxy';
 import { PUBLIC_PATHS } from './contants';
 import { intlProxy } from './intl.proxy';
 import { dropStaleCookies, gotoLogin, matchesAnyUrl } from './utils';
 
+// Better Auth writes the session cookie again here when the idle lifetime is due: Server Components cannot.
+const withCookies = (response: NextResponse, headers: Headers) => {
+  headers.getSetCookie().forEach((cookie) => response.headers.append('set-cookie', cookie));
+
+  return response;
+};
+
 export const authenticationProxy = async (request: NextRequest) => {
-  const secret = request.cookies.get(SESSION_COOKIE_NAME)?.value;
-  const session = secret ? await findSession(secret) : null;
+  const { headers, response: authSession } = await auth.api.getSession({
+    headers: request.headers,
+    returnHeaders: true,
+  });
+  const session = authSession ? toSession(authSession) : null;
 
   if (session) {
-    return codeOfHonorProxy(request, session);
+    return withCookies(await codeOfHonorProxy(request, session), headers);
   }
 
   if (matchesAnyUrl(request, PUBLIC_PATHS, false)) {

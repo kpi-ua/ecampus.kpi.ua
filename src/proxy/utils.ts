@@ -4,7 +4,6 @@ import UrlPattern from 'url-pattern';
 
 import { LOCALES } from '@/i18n/routing';
 import { LEGACY_TOKEN_COOKIE_NAME } from '@/lib/constants/common';
-import { SESSION_COOKIE_NAME } from '@/lib/session/constants';
 
 import { LOGIN_PATH, NOT_FOUND_PATH, ROOT_PATH } from './contants';
 
@@ -55,13 +54,18 @@ export const matchesAnyUrl = (request: NextRequest, urls: string[], strict = tru
   urls.some((url) => matchesUrl(request, url, strict));
 
 const MAIN_COOKIE_DOMAIN = process.env.MAIN_COOKIE_DOMAIN;
+// The Better Auth cookies (prefix `ecampus`, `__Secure-` in production, the data cookie split into chunks), and the
+// cookie of the sessions before Better Auth.
+const SESSION_COOKIE_MARKER = 'ecampus.session_';
+const PREVIOUS_SESSION_COOKIE_MARKER = 'ecampus-session';
 
 // Without a live session the cookies of a past one are dropped: a session cookie whose session ended, and the Campus
 // API token of the sign-in before server-side sessions, which nothing reads any more.
 export const dropStaleCookies = (request: NextRequest, response: NextResponse) => {
-  if (request.cookies.has(SESSION_COOKIE_NAME)) {
-    response.cookies.delete(SESSION_COOKIE_NAME);
-  }
+  request.cookies
+    .getAll()
+    .filter(({ name }) => name.includes(SESSION_COOKIE_MARKER) || name.includes(PREVIOUS_SESSION_COOKIE_MARKER))
+    .forEach(({ name }) => response.cookies.delete(name));
 
   if (request.cookies.has(LEGACY_TOKEN_COOKIE_NAME)) {
     response.cookies.delete({ name: LEGACY_TOKEN_COOKIE_NAME, domain: MAIN_COOKIE_DOMAIN });

@@ -123,16 +123,16 @@ Required in `.env.development` / `.env.production`:
 - `KPI_ID_URL` - KPI ID server URL
 - `KPI_ID_APP_ID` - KPI ID OAuth app ID
 - `KPI_ID_APP_SECRET` - secret of that KPI ID client; ecampus redeems the authorization code itself
-- `SESSION_TABLE` - DynamoDB table of the sessions (`ecampus-sessions`, `ecampus-dev-sessions`)
-- `AWS_REGION` - region of that table (`eu-west-1`); credentials come from the default provider chain (the ECS
-  task role in the cluster, an AWS profile locally)
+- `BETTER_AUTH_URL` - the public origin of ecampus (`https://ecampus.kpi.ua`, `https://ecampus.cloud.kpi.ua`); the
+  KPI ID redirect URI is built from it
+- `BETTER_AUTH_SECRET` - at least 32 random bytes; Better Auth encrypts and signs the session cookies with it, so
+  changing it signs everyone out
 - `BFF_SIGNING_KEY` - ECDSA P-256 private key, PKCS#8 PEM, that signs the tokens for the Campus API and mobile-api;
   optional `BFF_PREVIOUS_PUBLIC_KEY` (SPKI PEM) keeps the key before a rotation in the JWKS
 - `MOBILE_API_INTERNAL_URL` - mobile-api inside the cluster, for ending its sessions
   (`http://mobile-api.kpi-cluster-production:8080`)
-- `MOBILE_API_JWKS_URL` - mobile-api's JWKS, to check its calls to `/api/internal/sessions/revoke`
 
-`KPI_ID_APP_SECRET` and `BFF_SIGNING_KEY` are secrets: in the cluster they come from Secrets Manager (`ecs/ecampus`,
+`KPI_ID_APP_SECRET`, `BETTER_AUTH_SECRET` and `BFF_SIGNING_KEY` are secrets: in the cluster they come from Secrets Manager (`ecs/ecampus`,
 `ecs/ecampus-dev`), locally from a `.env.local` that is never committed.
 
 The server-only variables above are read at runtime and can be configured with Docker `-e` variables.
@@ -142,31 +142,33 @@ New per-environment values must stay server-only (no `NEXT_PUBLIC_` prefix), sin
 
 ## Authentication
 
-ecampus is a backend-for-frontend with server-side sessions, aligned with mobile-api (KBX-1789):
+ecampus is a backend-for-frontend; Better Auth (`src/lib/auth/`) keeps its sessions, without a database for now
+(KBX-1789; a DynamoDB store shared by the projects is to follow):
 
-- **Session**: the browser holds only a random secret in the httpOnly cookie `__Host-ecampus-session` (`Secure`,
-  `SameSite=Lax`, no expiry; plain `ecampus-session` without `Secure` outside production, where development runs on
-  http). The DynamoDB table `SESSION_TABLE` keeps the session under the SHA-256 of the secret, never the secret: idle
-  lifetime 1 h, absolute 24 h, no "remember me". Items `SESSION#<hash>` and one `ACCOUNT#<id>` index item per account
-  (`src/lib/session/store.ts`); a process trusts a session it has read for 30 s.
+- **Session**: in encrypted cookies only: `ecampus.session_token` (signed) and `ecampus.session_data` (JWE with the
+  Campus accounts, split into chunks when large), `__Secure-` prefixed in production. Idle lifetime 1 h (the data
+  cookie; the proxy writes it again at most every 5 min), absolute 24 h (fixed at sign-in). Better Auth's
+  per-process memory database only holds a sign-in while it runs (`forgetSignIn`).
 - **One session per person**: a KPI ID sign-in holds all of the person's Campus accounts. With several, `/login/kpi-id`
   lists them (cookie `kpi-id-accounts`) and the chosen one starts a new sign-in, which KPI ID answers without asking
   again; that account is active. A password sign-in holds one account; `admin:user` signs an administrator in on
   behalf of the user and keeps the administrator as `actor`.
 - **Campus API calls**: `campusFetch` and `fileUpload` sign an ES256 user token for the active account (5 min, reused
   until 30 s before expiry; claims `iss=ecampus`, `aud=core-api`, `token_use=user`, `id`, `sub`, `sid`, `act`). The
-  public keys are at `GET /.well-known/jwks.json`. A 401 with `{"code":"account_disabled"}` ends the session.
-  `internal/auth/*` (password check, accounts of a KPI ID person) take a service token
-  (`src/lib/session/core-auth.ts`).
-- **Sign-in**: KPI ID through `/api/kpi-id` and `/api/kpi-id/callback`, where ecampus redeems the code with
-  `KPI_ID_APP_SECRET` and reads `student_ids` / `employee_ids` from the identity token; passwords through
-  `internal/auth/password`, with the Campus API's lockout.
+  public keys are at `GET /.well-known/jwks.json`. `internal/auth/*` (password check, accounts of a KPI ID person) take
+  a service token (`src/lib/session/core-auth.ts`).
+- **Sign-in**: KPI ID through Better Auth's `genericOAuth` (state, nonce and PKCE; the code redeemed with
+  `KPI_ID_APP_SECRET`, the identity token checked against KPI ID's keys). `/api/kpi-id` starts it, the registered
+  redirect URI `/api/kpi-id/callback` hands the request to Better Auth, and its after-hook reads the Campus accounts of
+  `student_ids` / `employee_ids` and sends every failure to `/login/kpi-id-failed`. Passwords through the plugin
+  `campus-password-plugin.ts` (server-only endpoint) and `internal/auth/password`, with the Campus API's lockout. No
+  Better Auth route is served under `/api/auth`.
 - **Rights**: the proxy (`src/proxy/`, Node.js runtime) requires a live session and opens `/module/<name>` only when
   the active account's cached `modules` hold it; the Campus API checks the rights again on every call.
-- **Ending sessions**: logout ends this browser's session only; a password change ends the account's other sessions
-  here and in mobile-api, a password reset all of them; mobile-api
-  ends ours through `POST /api/internal/sessions/revoke` with its service token. A failed call to mobile-api is
-  logged and does not stop the user.
+- **Ending sessions**: logout deletes this browser's cookies; a copy of them stays valid until it expires, since there
+  is no store to revoke it in. A password change or reset ends the account's sessions in mobile-api only; web
+  sessions end with their cookies. A failed call to mobile-api is logged and does not stop the user. A 401 with
+  `account_disabled` drops this browser's cookies.
 - **Old campus**: the `SID` cookie on `ROOT_COOKIE_DOMAIN` still carries the Campus API's legacy session id of the
   active account for campus.kpi.ua; the old `ecampus-token` cookie is only deleted.
 - Code of honor acceptance required for new users
