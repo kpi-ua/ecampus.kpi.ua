@@ -1302,9 +1302,14 @@
           "survey-count": "Completed surveys",
           "expand-surveys": "Show student surveys",
           "collapse-surveys": "Hide student surveys",
-          "empty": "No results yet"
+          "empty": "No results yet",
+          "attestation": "Attestation",
+          "result": "Result",
+          "expand-all-disciplines": "Show disciplines of all students",
+          "collapse-all-disciplines": "Hide disciplines of all students"
         },
         "export": "Download Excel",
+        "export-marks": "Download all marks",
         "administration": {
           "validation": {
             "required": "Enter both the start and end dates.",
