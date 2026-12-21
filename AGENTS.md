@@ -149,13 +149,14 @@ ecampus is a backend-for-frontend with server-side sessions, aligned with mobile
   http). The DynamoDB table `SESSION_TABLE` keeps the session under the SHA-256 of the secret, never the secret: idle
   lifetime 1 h, absolute 24 h, no "remember me". Items `SESSION#<hash>` and one `ACCOUNT#<id>` index item per account
   (`src/lib/session/store.ts`); a process trusts a session it has read for 30 s.
-- **One session per person**: a KPI ID sign-in holds all of the person's Campus accounts; the header switches the
-  active account (`switchAccount`) without a new sign-in. A password sign-in holds one account; `admin:user` signs an
-  administrator in on behalf of the user and keeps the administrator as `actor` (no switching, no "end all").
+- **One session per person**: a KPI ID sign-in holds all of the person's Campus accounts. With several, `/login/kpi-id`
+  lists them (cookie `kpi-id-accounts`) and the chosen one starts a new sign-in, which KPI ID answers without asking
+  again; that account is active. A password sign-in holds one account; `admin:user` signs an administrator in on
+  behalf of the user and keeps the administrator as `actor` (no "end all").
 - **Campus API calls**: `campusFetch` and `fileUpload` sign an ES256 user token for the active account (5 min, reused
   until 30 s before expiry; claims `iss=ecampus`, `aud=core-api`, `token_use=user`, `id`, `sub`, `sid`, `act`). The
   public keys are at `GET /.well-known/jwks.json`. A 401 with `{"code":"account_disabled"}` ends the session.
-  `internal/auth/*` (password check, accounts of a KPI ID person, one account) take a service token
+  `internal/auth/*` (password check, accounts of a KPI ID person) take a service token
   (`src/lib/session/core-auth.ts`).
 - **Sign-in**: KPI ID through `/api/kpi-id` and `/api/kpi-id/callback`, where ecampus redeems the code with
   `KPI_ID_APP_SECRET` and reads `student_ids` / `employee_ids` from the identity token; passwords through

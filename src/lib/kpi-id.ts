@@ -3,12 +3,14 @@ import * as oauth from 'oauth4webapi';
 import * as client from 'openid-client';
 
 import { KPIID_CALLBACK_PATH } from '@/proxy/contants';
+import { KPIIDAccountSlim } from '@/types/models/kpi-id-account';
 
 // KPI ID OpenID Connect client: the site starts the sign-in (state, nonce and the PKCE verifier stay in an httpOnly
 // cookie) and redeems the code with the client secret (client_secret_post). See https://auth.kpi.ua/uk/integration.
 
 export const KPIID_URL = process.env.KPI_ID_URL!;
 
+export const KPIID_ACCOUNTS_COOKIE_NAME = 'kpi-id-accounts';
 export const KPIID_TRANSACTION_COOKIE_NAME = 'kpi-id-transaction';
 
 // The authorization code lives 5 minutes; this leaves the user time to sign in on KPI ID.
@@ -25,7 +27,7 @@ export interface KPIIDTransaction {
   codeVerifier: string;
   // Sent with the authorization request and again with the code, so the callback must not rebuild it.
   redirectUri: string;
-  // Set when a link asks for one of the person's accounts: the session starts with it active.
+  // Set when the user picked one of several accounts: the session starts with it active, without asking again.
   username?: string;
 }
 
@@ -164,3 +166,17 @@ export async function redeemKPIIDCode(
     employeeIds: readIds(claims.employee_ids),
   };
 }
+
+export const parseKPIIDAccounts = (value: string | undefined): KPIIDAccountSlim[] => {
+  if (!value) {
+    return [];
+  }
+
+  try {
+    const accounts = JSON.parse(value);
+
+    return Array.isArray(accounts) ? accounts.filter((account) => typeof account?.username === 'string') : [];
+  } catch {
+    return [];
+  }
+};
