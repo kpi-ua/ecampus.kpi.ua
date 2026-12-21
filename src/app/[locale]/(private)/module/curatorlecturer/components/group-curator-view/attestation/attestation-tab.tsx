@@ -11,6 +11,7 @@ import {
 } from '@/app/[locale]/(private)/module/curatorlecturer/components/group-curator-view/attestation/hooks/use-attestation-filters';
 import { CuratorFilters } from '@/app/[locale]/(private)/module/curatorlecturer/types';
 import { exportDisciplineAttestations } from '@/app/[locale]/(private)/module/curatorlecturer/utils/export-discipline-attestations';
+import { exportStudentAttestationMarks } from '@/app/[locale]/(private)/module/curatorlecturer/utils/export-student-attestation-marks';
 import { exportStudentAttestations } from '@/app/[locale]/(private)/module/curatorlecturer/utils/export-student-attestations';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
@@ -41,6 +42,10 @@ const AttestationTabContent = ({ groupId, groupName, filters }: Omit<Props, 'def
     mutationFn: () => exportStudentAttestations(groupId, state.params),
     onError: () => errorToast(),
   });
+  const marksExport = useMutation({
+    mutationFn: () => exportStudentAttestationMarks(groupId, state.params),
+    onError: () => errorToast(),
+  });
   const disciplinesExport = useMutation({
     mutationFn: () => exportDisciplineAttestations(groupId, state.params),
     onError: () => errorToast(),
@@ -53,16 +58,28 @@ const AttestationTabContent = ({ groupId, groupName, filters }: Omit<Props, 'def
         exportButton={
           <>
             <TabsContent value="students" role="presentation" id={`${exportId}-students`} className="mt-0">
-              <Button
-                variant="secondary"
-                size="small"
-                loading={studentsExport.isPending}
-                disabled={!state.enabled}
-                onClick={() => studentsExport.mutate()}
-              >
-                <Download />
-                {t('export')}
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="secondary"
+                  size="small"
+                  loading={studentsExport.isPending}
+                  disabled={!state.enabled}
+                  onClick={() => studentsExport.mutate()}
+                >
+                  <Download />
+                  {t('export')}
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="small"
+                  loading={marksExport.isPending}
+                  disabled={!state.enabled}
+                  onClick={() => marksExport.mutate()}
+                >
+                  <Download />
+                  {t('export-marks')}
+                </Button>
+              </div>
             </TabsContent>
             <TabsContent value="disciplines" role="presentation" id={`${exportId}-disciplines`} className="mt-0">
               <Button

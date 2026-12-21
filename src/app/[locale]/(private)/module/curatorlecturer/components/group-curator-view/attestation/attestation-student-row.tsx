@@ -15,11 +15,12 @@ import { AttestationResultCells } from './attestation-result-cells';
 interface Props {
   showRepeated: boolean;
   student: CuratorStudentAttestation;
+  defaultExpanded: boolean;
 }
 
-export const AttestationStudentRow = ({ student, showRepeated }: Props) => {
+export const AttestationStudentRow = ({ student, showRepeated, defaultExpanded }: Props) => {
   const t = useTranslations('private.curatorlecturer.group-curator.results');
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(defaultExpanded);
 
   return (
     <Fragment>

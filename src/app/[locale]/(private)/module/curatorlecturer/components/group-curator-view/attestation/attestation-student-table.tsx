@@ -18,6 +18,7 @@ interface Props {
   onlyRepeated: boolean;
   showRepeated: boolean;
   isFetching: boolean;
+  expandedAll: boolean;
 }
 
 export const AttestationStudentTable = ({
@@ -27,6 +28,7 @@ export const AttestationStudentTable = ({
   onlyRepeated,
   showRepeated,
   isFetching,
+  expandedAll,
 }: Props) => {
   const t = useTranslations('private.curatorlecturer.group-curator');
   const colSpan = ATTESTATION_COLUMNS.length + 2 + Number(showRepeated);
@@ -63,7 +65,12 @@ export const AttestationStudentTable = ({
           <Show when={!isFetching} fallback={<LoadingRow colSpan={colSpan} />}>
             <Show when={filteredStudents.length > 0} fallback={<EmptyRow colSpan={colSpan} />}>
               {filteredStudents.map((student) => (
-                <AttestationStudentRow key={student.studentId} student={student} showRepeated={showRepeated} />
+                <AttestationStudentRow
+                  key={`${student.studentId}-${expandedAll}`}
+                  student={student}
+                  showRepeated={showRepeated}
+                  defaultExpanded={expandedAll}
+                />
               ))}
             </Show>
           </Show>

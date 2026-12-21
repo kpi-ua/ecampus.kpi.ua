@@ -12,6 +12,7 @@ import {
 } from '@/app/[locale]/(private)/module/curatorlecturer/components/group-curator-view/shared/query-keys';
 import { CuratorFilters } from '@/app/[locale]/(private)/module/curatorlecturer/types';
 import { Heading4 } from '@/components/typography/index';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Show } from '@/components/utils/show';
 
@@ -27,6 +28,7 @@ export const AttestationStudents = ({ groupId, filters }: Props) => {
   const state = useAttestationFilters();
   const t = useTranslations('private.curatorlecturer.group-curator');
   const [search, setSearch] = useState('');
+  const [expandedAll, setExpandedAll] = useState(false);
   const { params, onlyNotAttested, onlyRepeated, showRepeated, enabled } = state;
   const attestationName = showRepeated
     ? t('attestation.both-attestations')
@@ -46,11 +48,16 @@ export const AttestationStudents = ({ groupId, filters }: Props) => {
       <Show when={!isFetching}>
         <AttestationSummary students={data?.summaryStudents ?? []} attestationName={attestationName} />
       </Show>
-      <Input
-        value={search}
-        onChange={(event) => setSearch(event.target.value)}
-        placeholder={t('filters.student-search')}
-      />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <Input
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder={t('filters.student-search')}
+        />
+        <Button variant="tertiary" size="small" onClick={() => setExpandedAll((current) => !current)}>
+          {t(expandedAll ? 'results.collapse-all-disciplines' : 'results.expand-all-disciplines')}
+        </Button>
+      </div>
       <Show
         when={!!data}
         fallback={
@@ -61,6 +68,7 @@ export const AttestationStudents = ({ groupId, filters }: Props) => {
             onlyRepeated={onlyRepeated}
             showRepeated={showRepeated}
             isFetching={isFetching}
+            expandedAll={expandedAll}
           />
         }
       >
@@ -79,6 +87,7 @@ export const AttestationStudents = ({ groupId, filters }: Props) => {
               onlyRepeated={onlyRepeated}
               showRepeated={showRepeated}
               isFetching={isFetching}
+              expandedAll={expandedAll}
             />
           </section>
         ))}
