@@ -2,6 +2,7 @@ import { unique } from 'radash';
 
 import { ATTESTATION_COLUMNS } from '@/app/[locale]/(private)/module/curatorlecturer/constants';
 import {
+  AttestationMarkColumn,
   getAttestationMarkColumns,
   getAttestationMarkKey,
 } from '@/app/[locale]/(private)/module/curatorlecturer/utils/get-attestation-mark-columns';
@@ -32,18 +33,20 @@ export async function GET(request: Request, { params }: Props) {
   } = attestations;
   const markColumns = getAttestationMarkColumns(semesters);
   const severalAttestations = unique(markColumns.map((column) => column.attestationId)).length > 1;
+  const getHeader = (title: string, column: AttestationMarkColumn) =>
+    [`${title} — ${column.name}`, ...(severalAttestations ? [getAttestationName(column.attestationId)] : [])].join(
+      ', ',
+    );
   const rows = [
     [
       halfYearHeader,
       t('student'),
       ...(showRepeated ? [t('not-attested-twice')] : []),
       ...ATTESTATION_COLUMNS.map((column) => t(column.label)),
-      ...markColumns.map((column) =>
-        [
-          `${column.lecturerName} — ${column.name}`,
-          ...(severalAttestations ? [getAttestationName(column.attestationId)] : []),
-        ].join(', '),
-      ),
+      ...markColumns.flatMap((column) => [
+        getHeader(column.lecturerName, column),
+        ...(column.hasOtherLecturer ? [getHeader(t('entered-by'), column)] : []),
+      ]),
     ],
     ...semesters.flatMap((term) => {
       const semesterName = getSemesterName(term.semester);
@@ -52,7 +55,7 @@ export async function GET(request: Request, { params }: Props) {
           student.disciplines.flatMap((discipline) =>
             discipline.results.map((result) => [
               getAttestationMarkKey(discipline.disciplineId, discipline.employeeId, result.attestationId),
-              getResultLabel(result.result),
+              { label: getResultLabel(result.result), lecturer: result.resultLecturerName ?? '' },
             ]),
           ),
         );
@@ -64,7 +67,10 @@ export async function GET(request: Request, { params }: Props) {
           student.missing,
           student.notAttested,
           student.notStudying,
-          ...markColumns.map((column) => marks.get(column.key) ?? ''),
+          ...markColumns.flatMap((column) => {
+            const mark = marks.get(column.key);
+            return [mark?.label ?? '', ...(column.hasOtherLecturer ? [mark?.lecturer ?? ''] : [])];
+          }),
         ];
       });
     }),
