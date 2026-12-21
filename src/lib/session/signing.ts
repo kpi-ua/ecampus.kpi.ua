@@ -6,7 +6,7 @@ import { SessionAccount } from '@/types/models/session';
 
 import { BFF_ISSUER, BFF_TOKEN_LIFETIME_SECONDS, BFF_TOKEN_REUSE_MARGIN_SECONDS, CORE_API_AUDIENCE } from './constants';
 
-// ES256 tokens for core-api and mobile-api (KBX-1789): user tokens act for the active account of a session, service
+// ES256 tokens for core-api (KBX-1789): user tokens act for the active account of a session, service
 // tokens for ecampus itself. The verifiers read the public keys from GET /.well-known/jwks.json.
 
 export interface PublicJwk {
@@ -132,7 +132,7 @@ export const getUserToken = ({ publicId, account, actor }: UserTokenSubject) =>
   );
 
 /**
- * A token for ecampus itself: core-api accepts it on internal/auth/* only, mobile-api on its revocation endpoint.
+ * A token for ecampus itself: core-api accepts it on internal/auth/* only.
  */
 export const getServiceToken = (audience: string) =>
   reuseOrSign(`service:${audience}`, () => sign({ token_use: 'service' }, audience, BFF_ISSUER));
