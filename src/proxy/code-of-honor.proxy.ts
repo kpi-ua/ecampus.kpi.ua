@@ -2,7 +2,6 @@ import { NextRequest } from 'next/server';
 
 import { DEFAULT_LOCALE, LOCALES } from '@/i18n/routing';
 import { getClientAddress, getSessionUserToken, isAccountDisabledResponse } from '@/lib/session/session';
-import { deleteSession } from '@/lib/session/store';
 import { Session } from '@/types/models/session';
 import { User } from '@/types/models/user';
 
@@ -32,7 +31,6 @@ export const codeOfHonorProxy = async (request: NextRequest, session: Session) =
     const response = await fetchProfile(request, session);
 
     if (await isAccountDisabledResponse(response)) {
-      await deleteSession(session);
       return dropStaleCookies(request, gotoLogin(request));
     }
 
