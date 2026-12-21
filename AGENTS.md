@@ -127,10 +127,8 @@ Required in `.env.development` / `.env.production`:
   KPI ID redirect URI is built from it
 - `BETTER_AUTH_SECRET` - at least 32 random bytes; Better Auth encrypts and signs the session cookies with it, so
   changing it signs everyone out
-- `BFF_SIGNING_KEY` - ECDSA P-256 private key, PKCS#8 PEM, that signs the tokens for the Campus API and mobile-api;
-  optional `BFF_PREVIOUS_PUBLIC_KEY` (SPKI PEM) keeps the key before a rotation in the JWKS
-- `MOBILE_API_INTERNAL_URL` - mobile-api inside the cluster, for ending its sessions
-  (`http://mobile-api.kpi-cluster-production:8080`)
+- `BFF_SIGNING_KEY` - ECDSA P-256 private key, PKCS#8 PEM, that signs the tokens for the Campus API; optional
+  `BFF_PREVIOUS_PUBLIC_KEY` (SPKI PEM) keeps the key before a rotation in the JWKS
 
 `KPI_ID_APP_SECRET`, `BETTER_AUTH_SECRET` and `BFF_SIGNING_KEY` are secrets: in the cluster they come from Secrets Manager (`ecs/ecampus`,
 `ecs/ecampus-dev`), locally from a `.env.local` that is never committed.
@@ -166,9 +164,8 @@ ecampus is a backend-for-frontend; Better Auth (`src/lib/auth/`) keeps its sessi
 - **Rights**: the proxy (`src/proxy/`, Node.js runtime) requires a live session and opens `/module/<name>` only when
   the active account's cached `modules` hold it; the Campus API checks the rights again on every call.
 - **Ending sessions**: logout deletes this browser's cookies; a copy of them stays valid until it expires, since there
-  is no store to revoke it in. A password change or reset ends the account's sessions in mobile-api only; web
-  sessions end with their cookies. A failed call to mobile-api is logged and does not stop the user. A 401 with
-  `account_disabled` drops this browser's cookies.
+  is no store to revoke it in, and a password change or reset ends no session either. A 401 with `account_disabled`
+  drops this browser's cookies.
 - **Old campus**: the `SID` cookie on `ROOT_COOKIE_DOMAIN` still carries the Campus API's legacy session id of the
   active account for campus.kpi.ua; the old `ecampus-token` cookie is only deleted.
 - Code of honor acceptance required for new users

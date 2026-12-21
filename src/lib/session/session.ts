@@ -4,10 +4,9 @@ import { cache } from 'react';
 
 import { auth } from '@/lib/auth/better-auth';
 import { LEGACY_TOKEN_COOKIE_NAME, SID_COOKIE_NAME } from '@/lib/constants/common';
-import { CampusSessionData, RevocationReason, Session } from '@/types/models/session';
+import { CampusSessionData, Session } from '@/types/models/session';
 
 import { ACCOUNT_DISABLED_CODE } from './constants';
-import { revokeMobileApiSessions } from './mobile-api';
 import { getUserToken } from './signing';
 
 export { getClientAddress, toSessionAccount } from '@/lib/auth/utils';
@@ -79,13 +78,6 @@ export const endCurrentSession = async () => {
   } catch {
     // A Server Component cannot change cookies; the proxy removes a cookie whose session is gone.
   }
-};
-
-/**
- * Ends the sessions of the accounts in mobile-api. Web sessions live in their cookies only and end with them.
- */
-export const revokeAccountSessions = async (accountIds: number[], reason: RevocationReason) => {
-  await revokeMobileApiSessions(accountIds, reason);
 };
 
 /**
