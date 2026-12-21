@@ -151,7 +151,7 @@ ecampus is a backend-for-frontend with server-side sessions, aligned with mobile
   (`src/lib/session/store.ts`); a process trusts a session it has read for 30 s.
 - **One session per person**: a KPI ID sign-in holds all of the person's Campus accounts; the header switches the
   active account (`switchAccount`) without a new sign-in. A password sign-in holds one account; `admin:user` signs an
-  administrator in on behalf of the user and keeps the administrator as `actor` (no switching).
+  administrator in on behalf of the user and keeps the administrator as `actor` (no switching, no "end all").
 - **Campus API calls**: `campusFetch` and `fileUpload` sign an ES256 user token for the active account (5 min, reused
   until 30 s before expiry; claims `iss=ecampus`, `aud=core-api`, `token_use=user`, `id`, `sub`, `sid`, `act`). The
   public keys are at `GET /.well-known/jwks.json`. A 401 with `{"code":"account_disabled"}` ends the session.
@@ -162,8 +162,8 @@ ecampus is a backend-for-frontend with server-side sessions, aligned with mobile
   `internal/auth/password`, with the Campus API's lockout.
 - **Rights**: the proxy (`src/proxy/`, Node.js runtime) requires a live session and opens `/module/<name>` only when
   the active account's cached `modules` hold it; the Campus API checks the rights again on every call.
-- **Ending sessions**: logout ends this browser's session only; a password change ends the account's other sessions
-  here and in mobile-api, a password reset all of them; mobile-api
+- **Ending sessions**: logout ends this browser's session only. "End all sessions" in the settings ends every session
+  of the session's accounts here and in mobile-api; a password change ends the account's other sessions; mobile-api
   ends ours through `POST /api/internal/sessions/revoke` with its service token. A failed call to mobile-api is
   logged and does not stop the user.
 - **Old campus**: the `SID` cookie on `ROOT_COOKIE_DOMAIN` still carries the Campus API's legacy session id of the
