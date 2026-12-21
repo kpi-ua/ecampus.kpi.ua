@@ -116,25 +116,6 @@ export async function switchAccount(accountId: number) {
   redirect('/');
 }
 
-/**
- * Ends every session of the person's accounts, on the web and in the apps, this one included.
- */
-export async function endAllSessions() {
-  const session = await getSession();
-
-  if (!session || isOnBehalfSession(session)) {
-    throw new Error('Not allowed in this session.');
-  }
-
-  await revokeAccountSessions(
-    session.accounts.map((account) => account.id),
-    'user',
-  );
-  await endCurrentSession();
-
-  redirect('/');
-}
-
 export async function resetPassword(username: string, recaptchaToken: string) {
   try {
     const payload = {
