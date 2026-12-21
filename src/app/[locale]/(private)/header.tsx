@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { FC } from 'react';
 
-import { logout } from '@/actions/auth.actions';
+import { logout, SessionAccountsInfo } from '@/actions/auth.actions';
 import { SignOut } from '@/app/images';
 import { Paragraph } from '@/components/typography/paragraph';
 import { Button } from '@/components/ui/button';
@@ -17,17 +17,22 @@ import { Link } from '@/i18n/routing';
 import { cn } from '@/lib/utils';
 import { User } from '@/types/models/user';
 
+import { AccountSwitcher } from './account-switcher';
+
 interface Props {
   user: User;
+  sessionAccounts: SessionAccountsInfo | null;
 }
 
-export const Header: FC<Props> = ({ user }) => {
+export const Header: FC<Props> = ({ user, sessionAccounts }) => {
   const isMobile = useIsMobile();
 
   const t = useTranslations('private.profile');
   const handleLogout = async () => {
     await logout();
   };
+  // Switching accounts would end an administrator's on-behalf sign-in, so it is offered only to the person.
+  const canSwitchAccount = !!sessionAccounts && sessionAccounts.accounts.length > 1 && !sessionAccounts.onBehalf;
 
   return (
     <header
@@ -40,6 +45,7 @@ export const Header: FC<Props> = ({ user }) => {
       </Show>
       <div className="flex items-center gap-8">
         <LocaleSwitch />
+        {canSwitchAccount && <AccountSwitcher sessionAccounts={sessionAccounts} />}
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger asChild>

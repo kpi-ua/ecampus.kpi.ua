@@ -86,3 +86,27 @@ export const checkPassword = async (username: string, password: string, clientAd
 
   return (await response.json()) as PasswordCheck;
 };
+
+/**
+ * The current state of an account; null when it does not exist.
+ *
+ * @throws {CoreAuthError} The Campus API refused the request.
+ */
+export const getAccount = async (id: number): Promise<CampusAccount | null> => {
+  // The id becomes part of a URL sent with the service token: a server action argument is not typed at run time.
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    throw new CoreAuthError(400, 'invalid_request');
+  }
+
+  const response = await internalAuthFetch(`accounts/${encodeURIComponent(id.toString())}`);
+
+  if (response.status === 404) {
+    return null;
+  }
+
+  if (!response.ok) {
+    throw new CoreAuthError(response.status, await readErrorCode(response));
+  }
+
+  return response.json();
+};

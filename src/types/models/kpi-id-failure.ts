@@ -6,7 +6,6 @@ export const KPIID_FAILURE_REASONS = [
   'kpi-id-error',
   'missing-code',
   'no-accounts',
-  'username-mismatch',
   'network',
   'api',
 ] as const;
