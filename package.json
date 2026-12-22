@@ -17,7 +17,7 @@
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@hookform/resolvers": "^5.2.2",
-    "@kpi-ua/ui": "file:vendor/kpi-ua-ui-0.1.0-c6e5866.tgz",
+    "@kpi-ua/ui": "0.2.0",
     "@next/third-parties": "16.4.6",
     "@radix-ui/react-accordion": "^1.2.12",
     "@radix-ui/react-alert-dialog": "^1.1.15",

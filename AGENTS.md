@@ -142,8 +142,8 @@ New per-environment values must stay server-only (no `NEXT_PUBLIC_` prefix), sin
 
 ecampus is a backend-for-frontend; Better Auth (`src/lib/auth/`) keeps its sessions, without a database for now
 (KBX-1789; a DynamoDB store shared by the projects is to follow). It is set up by the shared `createAuth` of `@kpi-ua/ui`
-(kpi-ua/ui-library); what is specific to ecampus is in plugins. Until a release has the options ecampus uses, the
-package is a build of kpi-ua/ui-library#9 in `vendor/`, named after its commit (`pnpm build && pnpm pack` there):
+(kpi-ua/ui-library); what is specific to ecampus is in plugins. The package comes from GitHub Packages, which
+wants a `read:packages` token even to read: see "Run project locally" and "Build container" in `README.md`.
 
 - **Session**: in encrypted cookies only: `ecampus.session_token` (signed) and `ecampus.session_data` (JWE with the
   Campus accounts, split into chunks when large), `__Secure-` prefixed in production. Idle lifetime 1 h (the data

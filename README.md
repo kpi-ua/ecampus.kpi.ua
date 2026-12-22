@@ -32,6 +32,13 @@ Use Node.js 24 and pnpm 12.5.1 (pinned in `package.json`). Install pnpm first if
 npm install --global pnpm@12.5.1
 ```
 
+The UI kit `@kpi-ua/ui` comes from GitHub Packages, which wants a token even to read. Create a GitHub token (classic)
+with the `read:packages` scope and give it to pnpm once; it is kept in your user configuration, not in the project:
+
+```shell
+pnpm config set //npm.pkg.github.com/:_authToken <token>
+```
+
 ```shell
 pnpm install
 pnpm run dev
@@ -59,8 +66,10 @@ pnpm run storybook
 
 ### Build container
 
+The build reads the GitHub token from the variable `GITHUB_PACKAGES_TOKEN`; it does not stay in the image.
+
 ```shell
-docker build ./ --file ./Dockerfile --tag kpiua/ecampus.kpi.ua:latest
+docker build ./ --file ./Dockerfile --secret id=github_packages_token,env=GITHUB_PACKAGES_TOKEN --tag kpiua/ecampus.kpi.ua:latest
 ```
 
 ### Run

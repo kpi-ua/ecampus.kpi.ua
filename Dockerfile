@@ -9,9 +9,10 @@ RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
 # Install dependencies using the pinned pnpm version
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY vendor ./vendor
-RUN pnpm install --frozen-lockfile
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+# pnpm ignores a token in the project's .npmrc, so the user's one names the variable
+RUN --mount=type=secret,id=github_packages_token,env=NODE_AUTH_TOKEN,required=true \
+  echo '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' > ~/.npmrc && pnpm install --frozen-lockfile
 
 
 # Rebuild the source code only when needed
@@ -21,6 +22,8 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 ENV NEXT_TELEMETRY_DISABLED=1
+# The dependencies are installed above; checking them again would need the token here too
+ENV pnpm_config_verify_deps_before_run=false
 RUN pnpm run build
 
 # Production image, copy all the files and run next
