@@ -1,7 +1,7 @@
 'use client';
 
-import { useMutation } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
+import { useOptimistic, useTransition } from 'react';
 
 import { setDeansOfficeAttestationSemester } from '@/actions/deans-office.actions';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -15,17 +15,22 @@ interface Props {
 export function AttestationSemesterSelect({ id, semester }: Props) {
   const t = useTranslations('private.deans-office');
   const { errorToast } = useServerErrorToast();
-  const { mutate, isPending, variables } = useMutation({
-    mutationFn: (value: string) => setDeansOfficeAttestationSemester(id, value === '0' ? null : Number(value)),
-    onError: () => errorToast(),
-  });
-  const handleValueChange = (value: string) => mutate(value);
+  const [isPending, startTransition] = useTransition();
+  const [selection, setSelection] = useOptimistic(String(semester ?? 0));
+
+  const handleValueChange = (value: string) => {
+    startTransition(async () => {
+      setSelection(value);
+      try {
+        await setDeansOfficeAttestationSemester(id, value === '0' ? null : Number(value));
+      } catch {
+        errorToast();
+      }
+    });
+  };
+
   return (
-    <Select
-      value={isPending ? variables : String(semester ?? 0)}
-      disabled={isPending}
-      onValueChange={handleValueChange}
-    >
+    <Select value={selection} disabled={isPending} onValueChange={handleValueChange}>
       <SelectTrigger variant="small" aria-label={t('attestationSemester')}>
         <SelectValue />
       </SelectTrigger>

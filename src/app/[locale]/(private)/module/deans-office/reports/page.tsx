@@ -54,10 +54,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
             {rows.map((row) => (
               <TableRow key={`${row.course}-${row.educationLevel}`}>
                 {REPORT_COLUMNS.map(([key]) => (
-                  <TableCell
-                    key={key}
-                    className={key === 'studentCount' ? 'text-start' : 'text-right first:text-left nth-2:text-left'}
-                  >
+                  <TableCell key={key} className="text-start">
                     {row[key]}
                   </TableCell>
                 ))}
