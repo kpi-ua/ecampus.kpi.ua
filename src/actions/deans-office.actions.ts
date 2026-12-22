@@ -13,33 +13,47 @@ import {
 } from '@/types/models/deans-office';
 import { type EntityIdName } from '@/types/models/entity-id-name';
 
-async function getData<T>(path: string, query?: Record<string, number | string | null | undefined>) {
-  const url = qs.stringifyUrl({ url: '/deans-office/' + path, query }, { skipNull: true });
-  const response = await campusFetch<T>(url);
+export async function getDeansOfficeOptions() {
+  const response = await campusFetch<DeansOfficeOptions>('/deans-office/options');
   if (!response.ok) {
     throw new Error(`DeansOffice request failed: ${response.status}`);
   }
   return response.json();
 }
 
-export async function getDeansOfficeOptions() {
-  return getData<DeansOfficeOptions>('options');
-}
-
 export async function getDeansOfficeGroups(departmentId: number, course: number) {
-  return getData<EntityIdName[]>('groups', { departmentId, course });
+  const url = qs.stringifyUrl({ url: '/deans-office/groups', query: { departmentId, course } }, { skipNull: true });
+  const response = await campusFetch<EntityIdName[]>(url);
+  if (!response.ok) {
+    throw new Error(`DeansOffice request failed: ${response.status}`);
+  }
+  return response.json();
 }
 
 export async function getDeansOfficeStudents(groupId: number) {
-  return getData<EntityIdName[]>(`groups/${groupId}/students`);
+  const response = await campusFetch<EntityIdName[]>(`/deans-office/groups/${groupId}/students`);
+  if (!response.ok) {
+    throw new Error(`DeansOffice request failed: ${response.status}`);
+  }
+  return response.json();
 }
 
 export async function searchDeansOfficeStudents(groupId: number, search: string) {
-  return getData<DeansOfficeStudentSearchResult[]>('students', { groupId, search });
+  const url = qs.stringifyUrl({ url: '/deans-office/students', query: { groupId, search } }, { skipNull: true });
+  const response = await campusFetch<DeansOfficeStudentSearchResult[]>(url);
+  if (!response.ok) {
+    throw new Error(`DeansOffice request failed: ${response.status}`);
+  }
+  return response.json();
 }
 
 export async function getDeansOfficePrograms(departmentId: number) {
-  return getData<EntityIdName[]>('programs', { departmentId });
+  const url = qs.stringifyUrl({ url: '/deans-office/programs', query: { departmentId } }, { skipNull: true });
+  const response = await campusFetch<EntityIdName[]>(url);
+  if (!response.ok) {
+    throw new Error(`DeansOffice request failed: ${response.status}`);
+  }
+  return response.json();
 }
 
 export async function getDeansOfficeDisciplines(filters: {
@@ -48,23 +62,29 @@ export async function getDeansOfficeDisciplines(filters: {
   semester?: number;
   periodTypeId?: number | null;
 }) {
-  return getData<DeansOfficeDiscipline[]>('disciplines', filters);
-}
-
-export async function getDeansOfficeGroupCounts() {
-  return getData<DeansOfficeGroupCount[]>('group-counts');
-}
-
-export async function getDeansOfficeReport(semester: number, periodTypeId: number) {
-  return getData<DeansOfficeReportRow[]>('reports', { semester, periodTypeId });
-}
-
-async function updateData(path: string, body: Record<string, number | null>) {
-  const response = await campusFetch('/deans-office/' + path, { method: 'PUT', body: JSON.stringify(body) });
+  const url = qs.stringifyUrl({ url: '/deans-office/disciplines', query: filters }, { skipNull: true });
+  const response = await campusFetch<DeansOfficeDiscipline[]>(url);
   if (!response.ok) {
     throw new Error(`DeansOffice request failed: ${response.status}`);
   }
-  revalidatePath('/[locale]/module/deans-office', 'layout');
+  return response.json();
+}
+
+export async function getDeansOfficeGroupCounts() {
+  const response = await campusFetch<DeansOfficeGroupCount[]>('/deans-office/group-counts');
+  if (!response.ok) {
+    throw new Error(`DeansOffice request failed: ${response.status}`);
+  }
+  return response.json();
+}
+
+export async function getDeansOfficeReport(semester: number, periodTypeId: number) {
+  const url = qs.stringifyUrl({ url: '/deans-office/reports', query: { semester, periodTypeId } }, { skipNull: true });
+  const response = await campusFetch<DeansOfficeReportRow[]>(url);
+  if (!response.ok) {
+    throw new Error(`DeansOffice request failed: ${response.status}`);
+  }
+  return response.json();
 }
 
 export async function setDeansOfficeStudentGroup(
@@ -72,9 +92,23 @@ export async function setDeansOfficeStudentGroup(
   groupId: number | null,
   currentGroupId: number | null,
 ) {
-  await updateData(`students/${studentId}/group`, { groupId, currentGroupId });
+  const response = await campusFetch(`/deans-office/students/${studentId}/group`, {
+    method: 'PUT',
+    body: JSON.stringify({ groupId, currentGroupId }),
+  });
+  if (!response.ok) {
+    throw new Error(`DeansOffice request failed: ${response.status}`);
+  }
+  revalidatePath('/[locale]/module/deans-office', 'layout');
 }
 
 export async function setDeansOfficeAttestationSemester(disciplineId: number, semester: number | null) {
-  await updateData(`disciplines/${disciplineId}/attestation-semester`, { semester });
+  const response = await campusFetch(`/deans-office/disciplines/${disciplineId}/attestation-semester`, {
+    method: 'PUT',
+    body: JSON.stringify({ semester }),
+  });
+  if (!response.ok) {
+    throw new Error(`DeansOffice request failed: ${response.status}`);
+  }
+  revalidatePath('/[locale]/module/deans-office', 'layout');
 }

@@ -3,13 +3,12 @@ import { range } from 'radash';
 
 import { getDeansOfficeGroups, getDeansOfficeStudents } from '@/actions/deans-office.actions';
 import { Paragraph } from '@/components/typography';
-import { Table, TableBody, TableCell, TableEmptyRow, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Show } from '@/components/utils/show';
 
 import { AddStudentSearch } from './components/add-student-search';
 import { DeansOfficeSelect } from './components/deans-office-select';
 import { ExportButton } from './components/export-button';
-import { RemoveStudentButton } from './components/remove-student-button';
+import { OfficeSummary } from './components/office-summary';
+import { RosterTable } from './components/roster-table';
 import { loadDeansOfficeFilters } from './load-filters';
 
 export default async function RosterPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
@@ -26,43 +25,29 @@ export default async function RosterPage({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <div className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <DeansOfficeSelect name="departmentId" label={t('department')} options={options.departments} />
+      <OfficeSummary title={t('roster')} faculties={options.faculties}>
+        {selected && (
+          <>
+            <AddStudentSearch key={selected.id} group={selected} groups={groups} />
+            <ExportButton
+              key={'export-' + selected.id}
+              kind="roster"
+              label={t('export')}
+              query={{ groupId: selected.id }}
+            />
+          </>
+        )}
+      </OfficeSummary>
+      <RosterTable key={selected?.id} group={selected} groups={groups} students={students}>
+        <DeansOfficeSelect inline name="departmentId" label={t('graduating')} options={options.departments} />
         <DeansOfficeSelect
+          inline
           name="course"
           label={t('course')}
           options={Array.from(range(1, 6), (id) => ({ id, name: String(id) }))}
         />
-        <DeansOfficeSelect name="groupId" label={t('group')} options={groups} />
-      </div>
-      {selected && (
-        <>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <AddStudentSearch key={selected.id} group={selected} />
-            <ExportButton kind="roster" label={t('export')} query={{ groupId: selected.id }} />
-          </div>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('student')}</TableHead>
-                <TableHead>{t('actions')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              <Show when={students.length > 0} fallback={<TableEmptyRow colSpan={2}>{t('empty')}</TableEmptyRow>}>
-                {students.map((student) => (
-                  <TableRow key={student.id}>
-                    <TableCell>{student.name}</TableCell>
-                    <TableCell>
-                      <RemoveStudentButton student={student} group={selected} />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </Show>
-            </TableBody>
-          </Table>
-        </>
-      )}
+        <DeansOfficeSelect inline name="groupId" label={t('group')} options={groups} />
+      </RosterTable>
     </>
   );
 }

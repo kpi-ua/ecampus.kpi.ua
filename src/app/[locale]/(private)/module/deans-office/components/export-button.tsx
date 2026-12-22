@@ -1,12 +1,14 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
-import { useLocale } from 'next-intl';
+import { Download } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
-import { useServerErrorToast } from '@/hooks/use-server-error-toast';
 
+import { INTL_NAMESPACE } from '../constants';
 import { exportReport } from '../utils/export-report';
+import { OfficeError } from './office-error';
 
 export function ExportButton({
   kind,
@@ -18,17 +20,27 @@ export function ExportButton({
   label: string;
 }) {
   const locale = useLocale();
-  const { errorToast } = useServerErrorToast();
+  const t = useTranslations(INTL_NAMESPACE);
   const exportMutation = useMutation({
     mutationFn: () => exportReport(kind, locale, query),
-    onError: () => errorToast(),
   });
 
   const handleExport = () => exportMutation.mutate();
 
   return (
-    <Button type="button" variant="secondary" loading={exportMutation.isPending} onClick={handleExport}>
-      {label}
-    </Button>
+    <>
+      <Button
+        className="col-start-3"
+        type="button"
+        size="small"
+        variant="secondary"
+        loading={exportMutation.isPending}
+        onClick={handleExport}
+      >
+        <Download />
+        {label}
+      </Button>
+      {exportMutation.isError && <OfficeError message={t('exportError')} onRetry={handleExport} />}
+    </>
   );
 }

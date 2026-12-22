@@ -2,11 +2,13 @@ import { type SearchParams } from 'nuqs/server';
 
 import { getDeansOfficeReport } from '@/actions/deans-office.actions';
 import { Paragraph } from '@/components/typography';
-import { Table, TableBody, TableCell, TableEmptyRow, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Show } from '@/components/utils/show';
 
 import { AttestationFilters } from '../components/attestation-filters';
 import { ExportButton } from '../components/export-button';
+import { OfficeEmptyRow } from '../components/office-empty-row';
+import { OfficeSummary } from '../components/office-summary';
 import { REPORT_COLUMNS } from '../constants';
 import { loadDeansOfficeFilters } from '../load-filters';
 
@@ -19,39 +21,52 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <div className="flex w-full flex-wrap items-end gap-x-4 gap-y-3">
-        <div className="grid min-w-0 grid-cols-2 items-end gap-4 max-sm:w-full">
-          <AttestationFilters semester={semester} periodTypeId={periodTypeId} periodTypes={options.periodTypes} />
-        </div>
-        <Show when={rows.length > 0}>
-          <div className="ml-auto shrink-0">
-            <ExportButton kind="reports" label={t('export')} query={{ semester, periodTypeId }} />
-          </div>
-        </Show>
+      <OfficeSummary title={t('reports')} faculties={options.faculties}>
+        {rows.length > 0 && (
+          <ExportButton
+            key={[semester, periodTypeId].join('-')}
+            kind="reports"
+            label={t('export')}
+            query={{ semester, periodTypeId }}
+          />
+        )}
+      </OfficeSummary>
+      <div className="grid gap-4 sm:max-w-md sm:grid-cols-2">
+        <AttestationFilters semester={semester} periodTypeId={periodTypeId} periodTypes={options.periodTypes} />
       </div>
-      <Table>
+      <Table className="[&_td]:py-[17px] [&_th]:h-10">
         <TableHeader>
           <TableRow>
             {REPORT_COLUMNS.map(([key, label]) => (
-              <TableHead key={key}>{t(label)}</TableHead>
+              <TableHead key={key} className="text-right first:text-left nth-2:text-left">
+                {t(label)}
+              </TableHead>
             ))}
           </TableRow>
         </TableHeader>
         <TableBody>
           <Show
             when={rows.length > 0}
-            fallback={<TableEmptyRow colSpan={REPORT_COLUMNS.length}>{t('empty')}</TableEmptyRow>}
+            fallback={
+              <OfficeEmptyRow colSpan={REPORT_COLUMNS.length} title={t('noReport')} description={t('noReportHint')} />
+            }
           >
             {rows.map((row) => (
               <TableRow key={`${row.course}-${row.educationLevel}`}>
                 {REPORT_COLUMNS.map(([key]) => (
-                  <TableCell key={key}>{row[key]}</TableCell>
+                  <TableCell
+                    key={key}
+                    className={key === 'studentCount' ? 'text-start' : 'text-right first:text-left nth-2:text-left'}
+                  >
+                    {row[key]}
+                  </TableCell>
                 ))}
               </TableRow>
             ))}
           </Show>
         </TableBody>
       </Table>
+      <Paragraph className="my-0 text-sm text-muted-foreground">{t('legend')}</Paragraph>
     </>
   );
 }

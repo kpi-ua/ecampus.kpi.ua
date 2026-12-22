@@ -1,65 +1,202 @@
 'use client';
-
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useState, type ChangeEvent } from 'react';
 
 import { searchDeansOfficeStudents, setDeansOfficeStudentGroup } from '@/actions/deans-office.actions';
-import { AsyncCombobox } from '@/components/ui/async-combobox';
 import { Button } from '@/components/ui/button';
-import { useServerErrorToast } from '@/hooks/use-server-error-toast';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogFooter,
+  DialogTitle,
+  DialogDescription,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { FilterSelect } from '@/components/ui/filter-select';
+import { Input } from '@/components/ui/input';
+import { useDebounce } from '@/components/ui/multi-select';
 import { useToast } from '@/hooks/use-toast';
 import { type DeansOfficeStudentSearchResult } from '@/types/models/deans-office';
 import { type EntityIdName } from '@/types/models/entity-id-name';
 
-export function AddStudentSearch({ group }: { group: EntityIdName }) {
-  const t = useTranslations('private.deans-office');
-  const { errorToast } = useServerErrorToast();
+import { INTL_NAMESPACE } from '../constants';
+import { OfficeError } from './office-error';
+interface Props {
+  group: EntityIdName;
+  groups: EntityIdName[];
+}
+export function AddStudentSearch({ group, groups }: Props) {
+  const t = useTranslations(INTL_NAMESPACE);
   const { toast } = useToast();
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<DeansOfficeStudentSearchResult | null>(null);
-
-  const fetchStudents = async (term: string) => {
-    try {
-      const students = await searchDeansOfficeStudents(group.id, term.slice(0, 100));
-      return students.map((student) => ({ value: student.id, label: student.name, student }));
-    } catch {
-      errorToast();
-      return [];
-    }
+  const [targetId, setTargetId] = useState(group.id);
+  const destinations = groups.filter((item) => item.id !== selected?.groupId);
+  const target = destinations.find((item) => item.id === targetId) ?? group;
+  const [studentName, currentGroup] = selected?.name.split(' — ') ?? [];
+  const previous = selected?.groupId
+    ? (currentGroup ?? groups.find((item) => item.id === selected.groupId)?.name ?? t('unknownGroup'))
+    : t('noGroup');
+  const term = useDebounce(query.trim(), 300);
+  const search = useQuery({
+    queryKey: ['deans-office', 'students', group.id, term],
+    queryFn: () => searchDeansOfficeStudents(group.id, term),
+    enabled: open && !selected && term.length >= 2 && query.trim() === term,
+    gcTime: 0,
+    retry: false,
+  });
+  const handleClose = () => {
+    setTargetId(group.id);
+    setOpen(false);
+    setQuery('');
+    setSelected(null);
   };
-  const handleStudentChange = (_: string | number | null, option: { student: DeansOfficeStudentSearchResult } | null) =>
-    setSelected(option?.student ?? null);
-
   const assignment = useMutation({
     mutationFn: (student: DeansOfficeStudentSearchResult) =>
-      setDeansOfficeStudentGroup(student.id, group.id, student.groupId),
+      setDeansOfficeStudentGroup(student.id, target.id, student.groupId),
     onSuccess: (_, student) => {
-      toast({ title: t('studentAdded', { student: student.name.split(' — ', 1)[0], group: group.name }) });
-      setSelected(null);
+      toast({ title: t('studentAdded', { student: student.name.split(' — ')[0], group: target.name }) });
+      handleClose();
     },
-    onError: () => errorToast(),
   });
-  const handleAddStudent = () => {
-    if (selected) {
+  const ready = term === query.trim() && term.length >= 2;
+  const handleOpenChange = (next: boolean) => {
+    if (assignment.isPending) {
+      return;
+    }
+    assignment.reset();
+    if (next) {
+      setOpen(true);
+    } else {
+      handleClose();
+    }
+  };
+  const handleQueryChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setQuery(event.target.value);
+    assignment.reset();
+  };
+  const handleSelect = (student: DeansOfficeStudentSearchResult | null) => {
+    setSelected(student);
+    setTargetId(group.id);
+    assignment.reset();
+  };
+  const handleClear = () => handleSelect(null);
+  const handleTargetChange = (id: number | null) => {
+    setTargetId(id ?? group.id);
+    assignment.reset();
+  };
+  const handleAdd = () => {
+    if (selected && selected.groupId !== target.id) {
       assignment.mutate(selected);
     }
   };
   return (
-    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
-      <div className="w-full sm:max-w-sm">
-        <AsyncCombobox
-          value={selected?.id ?? null}
-          onChange={handleStudentChange}
-          fetchOptions={fetchStudents}
-          minQueryLength={2}
-          disabled={assignment.isPending}
-          placeholder={t('searchStudent')}
-          searchPlaceholder={t('searchStudent')}
-        />
-      </div>
-      <Button type="button" loading={assignment.isPending} disabled={!selected} onClick={handleAddStudent}>
-        {t('addStudent')}
-      </Button>
-    </div>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogTrigger asChild>
+        <Button size="small">{t('addStudent')}</Button>
+      </DialogTrigger>
+      <DialogContent overlayClassName="bg-black/8" className="max-h-[90dvh] overflow-y-auto sm:max-w-[700px]">
+        <DialogHeader>
+          <DialogTitle>{t('addTitle', { group: target.name })}</DialogTitle>
+          <DialogDescription className="text-neutral-700">
+            {selected
+              ? t(selected.groupId ? 'moveHint' : 'assignHint', {
+                  student: studentName,
+                  group: previous,
+                  target: target.name,
+                })
+              : t((search.data?.length ?? 0) > 5 ? 'manyHint' : 'searchHint')}
+          </DialogDescription>
+        </DialogHeader>
+        {selected ? (
+          <>
+            <div className="flex items-center justify-between gap-3 rounded-lg border px-4 py-2 text-sm">
+              <div>
+                {studentName}
+                <div className="text-muted-foreground">{previous}</div>
+              </div>
+              <Button size="small" variant="tertiary" disabled={assignment.isPending} onClick={handleClear}>
+                {t('clearStudent')}
+              </Button>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="grid gap-2 text-sm">
+                {t('from')}
+                <Input size="small" value={previous} readOnly />
+              </label>
+              <FilterSelect
+                className="grid gap-2"
+                label={t('to')}
+                value={target.id}
+                options={destinations.map((item) => ({ value: item.id, label: item.name }))}
+                disabled={assignment.isPending}
+                onChange={handleTargetChange}
+              />
+            </div>
+          </>
+        ) : (
+          <>
+            <Input
+              size="small"
+              maxLength={100}
+              value={query}
+              disabled={assignment.isPending}
+              placeholder={t('searchStudent')}
+              onChange={handleQueryChange}
+            />
+            {query.trim().length === 1 && <span>{t('minLetters')}</span>}
+            {ready && search.isFetching && <span>{t('searching')}</span>}
+            {ready && search.data?.length === 0 && <span>{t('noResults')}</span>}
+            {ready && !!search.data?.length && (
+              <div className="max-h-[300px] divide-y overflow-y-auto rounded-lg border">
+                {search.data.map((student) => {
+                  const [name, groupName] = student.name.split(' — ');
+
+                  return (
+                    <div key={student.id} className="flex items-center justify-between gap-3 px-4 py-2 text-sm">
+                      <div>
+                        {name}
+                        <div className="text-muted-foreground">
+                          {student.groupId
+                            ? (groupName ??
+                              groups.find((item) => item.id === student.groupId)?.name ??
+                              t('unknownGroup'))
+                            : t('noGroup')}
+                        </div>
+                      </div>
+                      <Button
+                        size="small"
+                        variant="secondary"
+                        disabled={assignment.isPending}
+                        onClick={() => handleSelect(student)}
+                      >
+                        {t('choose')}
+                      </Button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            {ready && search.isError && <OfficeError message={t('searchError')} />}
+          </>
+        )}
+        {assignment.isError && <OfficeError message={t(selected?.groupId ? 'transferError' : 'groupError')} />}
+        <DialogFooter className="mt-4 gap-3">
+          <Button variant="secondary" disabled={assignment.isPending} onClick={handleClose}>
+            {t('cancel')}
+          </Button>
+          <Button
+            loading={assignment.isPending}
+            disabled={!selected || selected.groupId === target.id}
+            onClick={handleAdd}
+          >
+            {t('addTo', { group: target.name })}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
