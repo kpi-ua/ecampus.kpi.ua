@@ -28,6 +28,7 @@ jobs:
         with:
           runtime: node@24
           cache: true
+          install: false # it would run without the token
 
       - name: Install Dependencies
         run: |
