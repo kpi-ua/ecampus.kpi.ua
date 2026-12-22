@@ -157,8 +157,9 @@ ecampus is a backend-for-frontend; Better Auth (`src/lib/auth/`) keeps its sessi
   a service token (`src/lib/session/core-auth.ts`).
 - **Sign-in**: KPI ID through Better Auth's `genericOAuth` (state, nonce and PKCE; the code redeemed with
   `KPI_ID_APP_SECRET`, the identity token checked against KPI ID's keys). `/api/kpi-id` starts it, the registered
-  redirect URI `/api/kpi-id/callback` hands the request to Better Auth, and its after-hook reads the Campus accounts of
-  `student_ids` / `employee_ids` and sends every failure to `/login/kpi-id-failed`. Passwords through the plugin
+  redirect URI `/api/kpi-id/callback` hands the request to Better Auth, and the after-hook of the plugin
+  `kpi-id-accounts-plugin.ts` reads the Campus accounts of `student_ids` / `employee_ids` and sends every failure to
+  `/login/kpi-id-failed`. Passwords through the plugin
   `campus-password-plugin.ts` (server-only endpoint) and `internal/auth/password`, with the Campus API's lockout. No
   Better Auth route is served under `/api/auth`.
 - **Rights**: the proxy (`src/proxy/`, Node.js runtime) requires a live session and opens `/module/<name>` only when
