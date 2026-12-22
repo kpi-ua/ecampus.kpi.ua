@@ -10,6 +10,7 @@ WORKDIR /app
 
 # Install dependencies using the pinned pnpm version
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY vendor ./vendor
 RUN pnpm install --frozen-lockfile
 
 
