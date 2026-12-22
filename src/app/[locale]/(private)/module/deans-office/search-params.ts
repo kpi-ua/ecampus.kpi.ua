@@ -1,6 +1,6 @@
 import { createLoader } from 'nuqs/server';
 
-import { parseAsId } from '@/app/[locale]/(private)/module/dean/search-params';
+import { parseAsId } from '@/lib/search-params';
 
 export const deansOfficeSearchParams = {
   facultyId: parseAsId,
