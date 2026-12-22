@@ -2,13 +2,14 @@ import 'server-only';
 import { CampusAccount } from '@/types/models/session';
 
 import { CORE_API_AUDIENCE } from './constants';
+import { readErrorCode } from './error-code';
 import { getServiceToken } from './signing';
 
 // The internal auth endpoints of the Campus API (KBX-1789). They take a service token of ecampus, never a user token.
 
 const TIMEOUT_MILLISECONDS = 10_000;
 
-const internalAuthFetch = (path: string, init: RequestInit = {}) =>
+const internalAuthFetch = async (path: string, init: RequestInit = {}) =>
   fetch(new URL(`internal/auth/${path}`, process.env.CAMPUS_API_BASE_PATH).href, {
     ...init,
     cache: 'no-store',
@@ -16,20 +17,10 @@ const internalAuthFetch = (path: string, init: RequestInit = {}) =>
     headers: {
       Accept: 'application/json',
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${getServiceToken(CORE_API_AUDIENCE)}`,
+      Authorization: `Bearer ${await getServiceToken(CORE_API_AUDIENCE)}`,
       ...init.headers,
     },
   });
-
-const readErrorCode = async (response: Response) => {
-  try {
-    const body = await response.json();
-
-    return typeof body?.code === 'string' ? (body.code as string) : undefined;
-  } catch {
-    return undefined;
-  }
-};
 
 export class CoreAuthError extends Error {
   constructor(

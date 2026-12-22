@@ -112,18 +112,17 @@ const completeKPIIDSignIn = async (ctx: AuthHookContext) => {
   }
 
   const campus: CampusSessionData = {
-    person: identity.subject,
     accounts: accounts.map(toSessionAccount),
     activeAccountId: active.id,
-    method: 'kpi-id',
   };
 
-  // Written again over the cookie Better Auth has just set, now with the Campus accounts in it. The first one is
-  // expired: a data cookie that grows past one cookie is written in chunks, and the unchunked one would win.
+  // Written again over the cookie Better Auth has just set, now with the Campus accounts in it and without the KPI ID
+  // identity they were found by. The first one is expired: a data cookie that grows past one cookie is written in chunks,
+  // and the unchunked one would win.
   deleteSessionCookie(ctx, true);
   await setSessionCookie(ctx, {
     session: signedIn.session,
-    user: { ...signedIn.user, campus } as typeof signedIn.user,
+    user: { ...signedIn.user, kpiId: undefined, campus } as typeof signedIn.user,
   });
   ctx.setCookie(KPIID_ACCOUNTS_COOKIE_NAME, '', { path: ROOT_PATH, maxAge: 0 });
   setLegacySessionCookie(ctx, active.sessionId);

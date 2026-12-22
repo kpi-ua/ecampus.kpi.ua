@@ -1,3 +1,5 @@
+import { decodeJwt, JWTPayload } from 'jose';
+
 import { KPIIDAccountSlim } from '@/types/models/kpi-id-account';
 
 // KPI ID OpenID Connect sign-in runs through Better Auth (src/lib/auth/better-auth.ts). See
@@ -11,9 +13,9 @@ export const KPIID_COOKIE_MAX_AGE_SECONDS = 15 * 60;
 /**
  * The claims of an identity token that Better Auth has already checked: signature, issuer, audience, lifetime, nonce.
  */
-export const readIdTokenClaims = (idToken: string): Record<string, unknown> | null => {
+export const readIdTokenClaims = (idToken: string): JWTPayload | null => {
   try {
-    return JSON.parse(Buffer.from(idToken.split('.')[1], 'base64url').toString());
+    return decodeJwt(idToken);
   } catch {
     return null;
   }

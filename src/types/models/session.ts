@@ -20,24 +20,14 @@ export interface CampusAccount extends SessionAccount {
   active: boolean;
 }
 
-export type SessionMethod = 'kpi-id' | 'password' | 'behalf';
-
-export interface SessionClient {
-  address?: string;
-  userAgent?: string;
-}
-
 /**
  * What a sign-in adds to the Better Auth session: the Campus accounts the session acts for.
  */
 export interface CampusSessionData {
-  // The KPI ID subject; absent for password sign-ins.
-  person?: string;
   accounts: SessionAccount[];
   activeAccountId: number;
   // The administrator who signed in on behalf of the account.
   actor?: SessionAccount;
-  method: SessionMethod;
 }
 
 export interface KPIIDIdentity {
@@ -48,11 +38,8 @@ export interface KPIIDIdentity {
 }
 
 /**
- * A browser session, kept by Better Auth in an encrypted cookie. Times are epoch seconds.
+ * A browser session, kept by Better Auth in an encrypted cookie.
  */
 export interface Session extends CampusSessionData {
   publicId: string;
-  createdAt: number;
-  expiresAt: number;
-  client: SessionClient;
 }

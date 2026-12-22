@@ -9,4 +9,8 @@ export const BFF_TOKEN_LIFETIME_SECONDS = 300;
 // A token is reused until this long before it expires, so core-api never receives one about to lapse.
 export const BFF_TOKEN_REUSE_MARGIN_SECONDS = 30;
 
+// Error codes of the Campus API.
 export const ACCOUNT_DISABLED_CODE = 'account_disabled';
+export const INVALID_CREDENTIALS_CODE = 'invalid_credentials';
+export const INVALID_REQUEST_CODE = 'invalid_request';
+export const LOCKED_OUT_CODE = 'locked_out';

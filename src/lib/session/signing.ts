@@ -1,6 +1,6 @@
 import 'server-only';
-import JWT from 'jsonwebtoken';
-import { createHash, createPrivateKey, createPublicKey, JsonWebKey, KeyObject, randomUUID } from 'node:crypto';
+import { calculateJwkThumbprint, exportJWK, JWK, JWTPayload, SignJWT } from 'jose';
+import { createPrivateKey, createPublicKey, KeyObject, randomUUID } from 'node:crypto';
 
 import { SessionAccount } from '@/types/models/session';
 
@@ -9,46 +9,26 @@ import { BFF_ISSUER, BFF_TOKEN_LIFETIME_SECONDS, BFF_TOKEN_REUSE_MARGIN_SECONDS,
 // ES256 tokens for core-api (KBX-1789): user tokens act for the active account of a session, service
 // tokens for ecampus itself. The verifiers read the public keys from GET /.well-known/jwks.json.
 
-export interface PublicJwk {
-  kty: 'EC';
-  crv: 'P-256';
-  x: string;
-  y: string;
-  kid: string;
-  alg: 'ES256';
-  use: 'sig';
-}
-
 // Environment values often carry a PEM on one line with escaped line breaks.
 const readPem = (value: string) => value.replace(/\\n/g, '\n');
 
-// RFC 7638: SHA-256 over the required members of the key, in lexicographic order, without white space.
-export const getJwkThumbprint = ({ crv, kty, x, y }: JsonWebKey) =>
-  createHash('sha256').update(JSON.stringify({ crv, kty, x, y })).digest('base64url');
+const toPublicJwk = async (key: KeyObject): Promise<JWK> => {
+  const jwk = await exportJWK(key);
 
-export const toPublicJwk = (key: KeyObject): PublicJwk => {
-  const jwk = key.export({ format: 'jwk' });
-
-  if (jwk.kty !== 'EC' || jwk.crv !== 'P-256' || !jwk.x || !jwk.y) {
+  if (jwk.crv !== 'P-256') {
     throw new Error('The BFF signing key must be an ECDSA P-256 key.');
   }
 
-  return { kty: 'EC', crv: 'P-256', x: jwk.x, y: jwk.y, kid: getJwkThumbprint(jwk), alg: 'ES256', use: 'sig' };
+  return { ...jwk, kid: await calculateJwkThumbprint(jwk), alg: 'ES256', use: 'sig' };
 };
 
 interface SigningKey {
   privateKey: KeyObject;
   kid: string;
-  jwks: PublicJwk[];
+  jwks: JWK[];
 }
 
-let signingKey: SigningKey | undefined;
-
-const getSigningKey = (): SigningKey => {
-  if (signingKey) {
-    return signingKey;
-  }
-
+const readSigningKey = async (): Promise<SigningKey> => {
   const pem = process.env.BFF_SIGNING_KEY;
 
   if (!pem) {
@@ -56,22 +36,29 @@ const getSigningKey = (): SigningKey => {
   }
 
   const privateKey = createPrivateKey(readPem(pem));
-  const current = toPublicJwk(createPublicKey(privateKey));
+  const current = await toPublicJwk(createPublicKey(privateKey));
   // The key that signed before a rotation stays published until the tokens it signed have expired.
   const previousPem = process.env.BFF_PREVIOUS_PUBLIC_KEY;
-  const previous = previousPem ? [toPublicJwk(createPublicKey(readPem(previousPem)))] : [];
+  const previous = previousPem ? [await toPublicJwk(createPublicKey(readPem(previousPem)))] : [];
 
-  signingKey = { privateKey, kid: current.kid, jwks: [current, ...previous.filter((key) => key.kid !== current.kid)] };
-
-  return signingKey;
+  return {
+    privateKey,
+    kid: current.kid!,
+    jwks: [current, ...previous.filter((key) => key.kid !== current.kid)],
+  };
 };
 
-export const getJwks = () => ({ keys: getSigningKey().jwks });
+let signingKey: Promise<SigningKey> | undefined;
 
-const tokens = new Map<string, { token: string; expiresAt: number }>();
+const getSigningKey = () => (signingKey ??= readSigningKey());
 
-// A token is signed again only when the cached one is close to its expiry.
-const reuseOrSign = (cacheKey: string, sign: () => string) => {
+export const getJwks = async () => ({ keys: (await getSigningKey()).jwks });
+
+const tokens = new Map<string, { token: Promise<string>; expiresAt: number }>();
+
+// A token is signed again only when the cached one is close to its expiry. The promise is cached, not the token:
+// Next.js merges the equal requests of a page only when they carry the same token, parallel ones included.
+const reuseOrSign = (cacheKey: string, sign: () => Promise<string>) => {
   const nowSeconds = Math.floor(Date.now() / 1000);
   const cached = tokens.get(cacheKey);
 
@@ -93,19 +80,20 @@ const reuseOrSign = (cacheKey: string, sign: () => string) => {
   return token;
 };
 
-const sign = (payload: object, audience: string, subject: string) => {
-  const { privateKey, kid } = getSigningKey();
+const sign = async (payload: JWTPayload, audience: string, subject: string) => {
+  const { privateKey, kid } = await getSigningKey();
+  const issuedAt = Math.floor(Date.now() / 1000);
 
-  return JWT.sign(payload, privateKey, {
-    algorithm: 'ES256',
-    keyid: kid,
-    issuer: BFF_ISSUER,
-    audience,
-    subject,
-    expiresIn: BFF_TOKEN_LIFETIME_SECONDS,
-    notBefore: 0,
-    jwtid: randomUUID(),
-  });
+  return new SignJWT(payload)
+    .setProtectedHeader({ alg: 'ES256', typ: 'JWT', kid })
+    .setIssuer(BFF_ISSUER)
+    .setAudience(audience)
+    .setSubject(subject)
+    .setIssuedAt(issuedAt)
+    .setNotBefore(issuedAt)
+    .setExpirationTime(issuedAt + BFF_TOKEN_LIFETIME_SECONDS)
+    .setJti(randomUUID())
+    .sign(privateKey);
 };
 
 interface UserTokenSubject {

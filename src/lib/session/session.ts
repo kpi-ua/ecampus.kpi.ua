@@ -7,16 +7,13 @@ import { LEGACY_TOKEN_COOKIE_NAME, SID_COOKIE_NAME } from '@/lib/constants/commo
 import { CampusSessionData, Session } from '@/types/models/session';
 
 import { ACCOUNT_DISABLED_CODE } from './constants';
+import { readErrorCode } from './error-code';
 import { getUserToken } from './signing';
-
-export { getClientAddress, toSessionAccount } from '@/lib/auth/utils';
 
 const MAIN_COOKIE_DOMAIN = process.env.MAIN_COOKIE_DOMAIN;
 const ROOT_COOKIE_DOMAIN = process.env.ROOT_COOKIE_DOMAIN;
 
 export type AuthSession = NonNullable<Awaited<ReturnType<typeof auth.api.getSession>>>;
-
-const toSeconds = (date: Date) => Math.floor(new Date(date).getTime() / 1000);
 
 /**
  * The Campus session of a Better Auth session; null for one without Campus accounts, which no sign-in leaves.
@@ -28,19 +25,11 @@ export const toSession = ({ session, user }: AuthSession): Session | null => {
     return null;
   }
 
-  return {
-    ...campus,
-    publicId: session.id,
-    createdAt: toSeconds(session.createdAt),
-    expiresAt: toSeconds(session.expiresAt),
-    client: { address: session.ipAddress ?? undefined, userAgent: session.userAgent ?? undefined },
-  };
+  return { ...campus, publicId: session.id };
 };
 
 export const getActiveAccount = (session: Session) =>
   session.accounts.find((account) => account.id === session.activeAccountId) ?? session.accounts[0];
-
-export const isOnBehalfSession = (session: Session) => !!session.actor;
 
 /**
  * The token that acts for the active account of the session at the Campus API.
@@ -83,16 +72,5 @@ export const endCurrentSession = async () => {
 /**
  * Whether a 401 of the Campus API says that the account of the token is missing or blocked.
  */
-export const isAccountDisabledResponse = async (response: Response) => {
-  if (response.status !== 401) {
-    return false;
-  }
-
-  try {
-    const body = await response.clone().json();
-
-    return body?.code === ACCOUNT_DISABLED_CODE;
-  } catch {
-    return false;
-  }
-};
+export const isAccountDisabledResponse = async (response: Response) =>
+  response.status === 401 && (await readErrorCode(response)) === ACCOUNT_DISABLED_CODE;

@@ -19,7 +19,7 @@ const FileUpload = (basePath: string) => {
       cache: 'no-cache',
       body: formData,
       headers: {
-        Authorization: `Bearer ${getSessionUserToken(session)}`,
+        Authorization: `Bearer ${await getSessionUserToken(session)}`,
       },
     });
 

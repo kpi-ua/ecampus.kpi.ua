@@ -7,6 +7,7 @@ import { redirect } from 'next/navigation';
 import { auth } from '@/lib/auth/better-auth';
 import { campusFetch } from '@/lib/client';
 import { USER_PROFILE_CACHE_TAG } from '@/lib/constants/common';
+import { INVALID_CREDENTIALS_CODE, LOCKED_OUT_CODE } from '@/lib/session/constants';
 import { endCurrentSession } from '@/lib/session/session';
 import { PasswordResetConfirmationResult } from '@/types/models/link-confirmation';
 import { User } from '@/types/models/user';
@@ -20,11 +21,11 @@ export async function loginWithCredentials(username: string, password: string): 
     return 'success';
   } catch (error) {
     if (isAPIError(error)) {
-      if (error.body?.code === 'locked_out') {
+      if (error.body?.code === LOCKED_OUT_CODE) {
         return 'locked-out';
       }
 
-      if (error.body?.code === 'invalid_credentials') {
+      if (error.body?.code === INVALID_CREDENTIALS_CODE) {
         return 'invalid-credentials';
       }
     }

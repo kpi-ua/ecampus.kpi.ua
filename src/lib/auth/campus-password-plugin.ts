@@ -4,14 +4,13 @@ import { APIError, createAuthEndpoint } from 'better-auth/api';
 import { setSessionCookie } from 'better-auth/cookies';
 import * as z from 'zod';
 
+import { INVALID_CREDENTIALS_CODE, INVALID_REQUEST_CODE, LOCKED_OUT_CODE } from '@/lib/session/constants';
 import { checkPassword, CoreAuthError } from '@/lib/session/core-auth';
 import { CampusSessionData } from '@/types/models/session';
 
 import { forgetSignIn, getClientAddress, setLegacySessionCookie, toSessionAccount } from './utils';
 
-export const PASSWORD_ERROR_CODES = ['invalid_credentials', 'locked_out'] as const;
-
-const refuse = (code: (typeof PASSWORD_ERROR_CODES)[number]) => new APIError('UNAUTHORIZED', { code, message: code });
+const refuse = (code: string) => new APIError('UNAUTHORIZED', { code, message: code });
 
 /**
  * Password sign-in with the lockout of the Campus API; `admin:user` signs an administrator in on behalf of the user.
@@ -35,12 +34,12 @@ export const campusPassword = () =>
             checked = await checkPassword(ctx.body.username, ctx.body.password, getClientAddress(ctx.headers));
           } catch (error) {
             if (error instanceof CoreAuthError) {
-              if (error.code === 'locked_out') {
-                throw refuse('locked_out');
+              if (error.code === LOCKED_OUT_CODE) {
+                throw refuse(LOCKED_OUT_CODE);
               }
 
-              if (error.code === 'invalid_credentials' || error.code === 'invalid_request') {
-                throw refuse('invalid_credentials');
+              if (error.code === INVALID_CREDENTIALS_CODE || error.code === INVALID_REQUEST_CODE) {
+                throw refuse(INVALID_CREDENTIALS_CODE);
               }
             }
 
@@ -50,14 +49,13 @@ export const campusPassword = () =>
           const { account, actor } = checked;
 
           if (!account.active) {
-            throw refuse('invalid_credentials');
+            throw refuse(INVALID_CREDENTIALS_CODE);
           }
 
           const campus: CampusSessionData = {
             accounts: [toSessionAccount(account)],
             activeAccountId: account.id,
             actor: actor ? toSessionAccount(actor) : undefined,
-            method: actor ? 'behalf' : 'password',
           };
           const user = await ctx.context.internalAdapter.createUser(
             {
