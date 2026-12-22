@@ -1,7 +1,8 @@
 import { NextRequest } from 'next/server';
 
 import { DEFAULT_LOCALE, LOCALES } from '@/i18n/routing';
-import { getClientAddress, getSessionUserToken, isAccountDisabledResponse } from '@/lib/session/session';
+import { getClientAddress } from '@/lib/auth/utils';
+import { getSessionUserToken, isAccountDisabledResponse } from '@/lib/session/session';
 import { Session } from '@/types/models/session';
 import { User } from '@/types/models/user';
 
@@ -11,14 +12,14 @@ import { intlProxy } from './intl.proxy';
 import { dropStaleCookies, gotoLogin, gotoRoot, matchesUrl, redirectWithIntl } from './utils';
 
 // The proxy cannot use campusFetch, which reads the request through next/headers: it calls the Campus API itself.
-const fetchProfile = (request: NextRequest, session: Session) => {
+const fetchProfile = async (request: NextRequest, session: Session) => {
   const [, locale] = request.nextUrl.pathname.split('/');
 
   return fetch(new URL('profile', process.env.CAMPUS_API_BASE_PATH).href, {
     cache: 'no-store',
     headers: {
       Accept: 'application/json',
-      Authorization: `Bearer ${getSessionUserToken(session)}`,
+      Authorization: `Bearer ${await getSessionUserToken(session)}`,
       'Accept-Language': LOCALES.includes(locale) ? locale : DEFAULT_LOCALE,
       'X-Forwarded-For': request.headers.get('x-forwarded-for') || getClientAddress(request.headers),
       'X-Real-IP': request.headers.get('x-real-ip') || '',

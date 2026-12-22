@@ -20,7 +20,7 @@ const Client = (basePath: string) => {
   return async <T>(url: string | URL, options: RequestInit = {}) => {
     const { headers = {}, ...otherOptions } = options;
     const session = await getSession();
-    const token = session ? getSessionUserToken(session) : undefined;
+    const token = session ? await getSessionUserToken(session) : undefined;
     const locale = await getLocaleSafe();
 
     const input = new URL(url, basePath).href;

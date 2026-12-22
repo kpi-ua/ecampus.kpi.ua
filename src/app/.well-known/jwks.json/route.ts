@@ -6,5 +6,5 @@ import { getJwks } from '@/lib/session/signing';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  return NextResponse.json(getJwks(), { headers: { 'Cache-Control': 'public, max-age=300' } });
+  return NextResponse.json(await getJwks(), { headers: { 'Cache-Control': 'public, max-age=300' } });
 }
