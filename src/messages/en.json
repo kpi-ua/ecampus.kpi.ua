@@ -1579,6 +1579,7 @@
         },
         "educationLevel": {
           "bachelor": "bachelor's students",
+          "master": "master's students",
           "masterProfessional": "master's students (professional)",
           "masterScientific": "master's students (scientific)",
           "phd": "PhD students",

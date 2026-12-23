@@ -1,4 +1,5 @@
-import { K7EducationLevel } from '@/types/enums/k7-education-level';
+import { EducationLevel } from '@/types/enums/education-level';
+import { MasterProgramType } from '@/types/enums/master-program-type';
 
 import { EntityIdName } from './entity-id-name';
 
@@ -115,6 +116,9 @@ export const K7_EMPLOYEE_CATEGORY = {
 
 export type K7EmployeeCategory = (typeof K7_EMPLOYEE_CATEGORY)[keyof typeof K7_EMPLOYEE_CATEGORY];
 
+// Sent in educationLevel, without masterProgramType, by a core-api older than KBX-1798.
+export type K7LegacyEducationLevel = 'MasterProfessional' | 'MasterScientific' | 'PhD' | 'Other';
+
 export interface K7OtherEducationalActivity {
   employeeCategory: K7EmployeeCategory;
   employeeId: number;
@@ -122,7 +126,8 @@ export interface K7OtherEducationalActivity {
   position: string;
   salary: number;
   workType: string;
-  educationLevel: K7EducationLevel;
+  educationLevel: EducationLevel | K7LegacyEducationLevel | null;
+  masterProgramType?: MasterProgramType | null;
   course: number | null;
   groupCodesSem1: string | null;
   studentCountSem1: number;

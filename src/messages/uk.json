@@ -1579,6 +1579,7 @@
         },
         "educationLevel": {
           "bachelor": "бакалаврів",
+          "master": "магістрів",
           "masterProfessional": "магістрів ОПП",
           "masterScientific": "магістрів ОНП",
           "phd": "аспірантів",
