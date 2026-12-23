@@ -26,9 +26,17 @@ export const OutdatedPreview = ({ requestId, backHref }: Props) => {
     setIsRegenerating(true);
 
     try {
-      const request = await retryK7FormRequest(requestId);
-      if (request === null) {
+      const result = await retryK7FormRequest(requestId);
+      if (result.outcome === 'paused') {
         toast({ title: t('generation.pausedTitle'), description: t('generation.pausedDescription') });
+        return;
+      }
+      if (result.outcome === 'throttled') {
+        toast({
+          variant: 'destructive',
+          title: t('errors.throttledTitle'),
+          description: result.message ?? t('errors.throttledDescription'),
+        });
         return;
       }
       toast({ title: t('generation.queuedTitle'), description: t('generation.queuedDescription') });

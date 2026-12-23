@@ -72,6 +72,10 @@ export type CreateK7FormRequestResult =
   | { outcome: 'paused' }
   | { outcome: 'throttled'; message: string | null; retryAfterSeconds: number | null };
 
+export type RetryK7FormRequestResult =
+  | { outcome: 'queued' }
+  | Exclude<CreateK7FormRequestResult, { outcome: 'created' }>;
+
 export interface CreateK7ReportRequestInput {
   targetUserAccountId?: number;
   year: number;
