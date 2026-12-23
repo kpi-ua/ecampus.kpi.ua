@@ -5,6 +5,7 @@ import { getK7FormPreview, getK7FormRequests } from '@/actions/k7-form.actions';
 import { SubLayout } from '@/app/[locale]/(private)/sub-layout';
 import { K7_REPORT_REQUEST_STATUS } from '@/types/models/k7-form';
 
+import { OutdatedPreview } from './components/outdated-preview';
 import { K7PreviewContent } from './page.content';
 
 const INTL_NAMESPACE = 'private.k-7';
@@ -41,7 +42,11 @@ export default async function K7PreviewPage({ searchParams }: Props) {
   return (
     <SubLayout pageTitle={t('preview.title')} breadcrumbs={[[backHref, t('title')]]}>
       <div className="col-span-12 w-full min-w-0">
-        <K7PreviewContent preview={preview} pdfReady={pdfReady} backHref={backHref} />
+        {preview ? (
+          <K7PreviewContent preview={preview} pdfReady={pdfReady} backHref={backHref} />
+        ) : (
+          <OutdatedPreview requestId={requestId} backHref={backHref} />
+        )}
       </div>
     </SubLayout>
   );

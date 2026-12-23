@@ -17,6 +17,7 @@ import {
   K7ReportRequestDetails,
 } from '@/types/models/k7-form';
 
+const GONE = 410;
 const TOO_MANY_REQUESTS = 429;
 const SERVICE_UNAVAILABLE = 503;
 const GENERATION_ENABLED_HEADER = 'K7-Generation-Enabled';
@@ -167,8 +168,13 @@ export const retryK7FormRequest = async (requestId: string): Promise<K7ReportReq
   return request;
 };
 
-export const getK7FormPreview = async (requestId: string): Promise<K7HtmlPreview> => {
+/** Returns `null` when the stored data can no longer be read and the report has to be generated again. */
+export const getK7FormPreview = async (requestId: string): Promise<K7HtmlPreview | null> => {
   const response = await campusFetch<K7ReportRequestDetails>(`/k7-form/requests/${requestId}`);
+
+  if (response.status === GONE) {
+    return null;
+  }
 
   if (!response.ok) {
     throw new Error(`Failed to fetch K-7 preview: ${response.status} ${response.statusText}`);

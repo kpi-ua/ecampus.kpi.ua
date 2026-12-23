@@ -1561,6 +1561,9 @@
       "preview": {
         "title": "Перегляд звіту",
         "snapshotAt": "Дані станом на {date}",
+        "outdatedTitle": "Перегляд цього звіту більше недоступний",
+        "outdatedDescription": "Збережені дані звіту мають застарілий формат. Сформуйте звіт ще раз, щоб переглянути його.",
+        "regenerate": "Сформувати ще раз",
         "back": "Назад",
         "pageHeading": "Звіт К-7 · {rate} ст. · {category}",
         "section": "Розділ {number}. — {title}",
