@@ -1,11 +1,14 @@
+import { type EducationLevel } from '@/types/enums/education-level';
+import { type MasterProgramType } from '@/types/enums/master-program-type';
+
 export interface DnvrStudentCount {
   faculty: string;
   facultyAbbreviation: string;
   course: number;
-  educationLevel: string;
+  educationLevel: EducationLevel | null;
+  masterProgramType: MasterProgramType | null;
   studentCount: number;
   facultyId: number | null;
-  educationLevelId: number | null;
   disciplineAndGroup: string | null;
 }
 

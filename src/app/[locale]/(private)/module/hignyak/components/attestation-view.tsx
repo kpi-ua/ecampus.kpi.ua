@@ -1,10 +1,12 @@
 import { getTranslations } from 'next-intl/server';
-import { createLoader, parseAsInteger, type SearchParams } from 'nuqs/server';
+import { createLoader, parseAsInteger, parseAsStringEnum, type SearchParams } from 'nuqs/server';
 
 import { getDnvrStudentCounts } from '@/actions/dnvr-reporting.actions';
 import { SubLayout } from '@/app/[locale]/(private)/sub-layout';
 import { Heading2 } from '@/components/typography';
 import { Card } from '@/components/ui/card';
+import { EducationLevel } from '@/types/enums/education-level';
+import { MasterProgramType } from '@/types/enums/master-program-type';
 import { type DnvrAttestationReport } from '@/types/models/dnvr-reporting';
 
 import { type AttestationPeriod, attestationReports, getAttestationPath } from '../routes';
@@ -14,7 +16,8 @@ import { DnvrTabs } from './dnvr-tabs';
 import { StudentCountsTable } from './student-counts-table';
 const loadSearchParams = createLoader({
   facultyId: parseAsInteger,
-  educationLevelId: parseAsInteger,
+  educationLevel: parseAsStringEnum(Object.values(EducationLevel)),
+  masterProgramType: parseAsStringEnum(Object.values(MasterProgramType)),
   course: parseAsInteger,
 });
 
@@ -27,8 +30,8 @@ export async function AttestationView({
   report?: DnvrAttestationReport;
   searchParams: SearchParams;
 }) {
-  const { facultyId, educationLevelId, course } = loadSearchParams(searchParams);
-  const detail = Boolean(facultyId && educationLevelId && course);
+  const { facultyId, educationLevel, masterProgramType, course } = loadSearchParams(searchParams);
+  const detail = Boolean(facultyId && course);
   const [modules, t, rows] = await Promise.all([
     getTranslations('global.modules'),
     getTranslations('private.dnvr-reporting'),
@@ -37,7 +40,8 @@ export async function AttestationView({
           period: Number(period),
           report: report ?? undefined,
           facultyId: detail ? (facultyId ?? undefined) : undefined,
-          educationLevelId: detail ? (educationLevelId ?? undefined) : undefined,
+          educationLevel: detail ? (educationLevel ?? undefined) : undefined,
+          masterProgramType: detail ? (masterProgramType ?? undefined) : undefined,
           course: detail ? (course ?? undefined) : undefined,
         })
       : [],

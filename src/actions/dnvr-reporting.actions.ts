@@ -4,13 +4,16 @@ import { notFound } from 'next/navigation';
 import qs from 'query-string';
 
 import { campusFetch } from '@/lib/client';
+import { type EducationLevel } from '@/types/enums/education-level';
+import { type MasterProgramType } from '@/types/enums/master-program-type';
 import { type DnvrAttestationReport, type DnvrStudentCount } from '@/types/models/dnvr-reporting';
 
 export async function getDnvrStudentCounts(filters: {
   period?: number;
   report?: DnvrAttestationReport;
   facultyId?: number;
-  educationLevelId?: number;
+  educationLevel?: EducationLevel;
+  masterProgramType?: MasterProgramType;
   course?: number;
 }) {
   const { report, period, ...detail } = filters;

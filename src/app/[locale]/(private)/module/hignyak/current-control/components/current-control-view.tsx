@@ -9,7 +9,10 @@ import { Card } from '@/components/ui/card';
 import { Link } from '@/i18n/routing';
 import { campusFetch } from '@/lib/client';
 import { EMPTY_VALUE } from '@/lib/constants/common';
+import { getEducationLevelLabel } from '@/lib/education-level.utils';
 import { formatDate } from '@/lib/utils';
+import { type EducationLevel } from '@/types/enums/education-level';
+import { type MasterProgramType } from '@/types/enums/master-program-type';
 import { type Department } from '@/types/models/department';
 
 import { DnvrNavigation } from '../../components/dnvr-navigation';
@@ -74,7 +77,8 @@ interface Statistic {
   markCount: number;
 }
 interface Summary {
-  educationLevel: string;
+  educationLevel: EducationLevel | null;
+  masterProgramType: MasterProgramType | null;
   course: number;
   groupCount: number;
   moduleCount: number;
@@ -100,9 +104,10 @@ async function getRows<T>(endpoint: string) {
 
 export async function CurrentControlView({ view, searchParams }: { view: View; searchParams: SearchParams }) {
   const { departmentId, groupId, employeeId, disciplineId, sheetId } = load(searchParams);
-  const [modules, t, departments] = await Promise.all([
+  const [modules, t, tEnums, departments] = await Promise.all([
     getTranslations('global.modules'),
     getTranslations('private.dnvr-reporting'),
+    getTranslations('global.enums'),
     getRows<Department>('departments'),
   ]);
   const department = `departments/${departmentId}`;
@@ -240,7 +245,7 @@ export async function CurrentControlView({ view, searchParams }: { view: View; s
           cells: [
             t(type),
             row.course,
-            row.educationLevel,
+            getEducationLevelLabel(tEnums, row),
             row.groupCount,
             row.moduleCount,
             row.sheetCount,
