@@ -43,8 +43,8 @@ export const K7ReportErrorDialog = ({ generationEnabled, report, onClose }: Prop
     setIsRetrying(true);
 
     try {
-      const request = await retryK7FormRequest(report.k7ReportRequestId);
-      if (request === null) {
+      const result = await retryK7FormRequest(report.k7ReportRequestId);
+      if (result.outcome === 'paused') {
         toast({ title: tGeneration('pausedTitle'), description: tGeneration('pausedDescription') });
       }
       onClose();
