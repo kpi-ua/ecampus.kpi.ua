@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import { type SearchParams } from 'nuqs/server';
 
 import { getDeansOfficeReport } from '@/actions/deans-office.actions';
@@ -11,12 +12,14 @@ import { OfficeEmptyRow } from '../components/office-empty-row';
 import { OfficeSummary } from '../components/office-summary';
 import { REPORT_COLUMNS } from '../constants';
 import { loadDeansOfficeFilters } from '../load-filters';
+import { getReportCells } from '../utils/get-report-cells';
 
 export default async function ReportsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { options, t, semester, periodTypeId } = await loadDeansOfficeFilters(searchParams);
   if (!options.faculties.length) {
     return <Paragraph>{t('noFaculty')}</Paragraph>;
   }
+  const tEnums = await getTranslations('global.enums');
   const rows = periodTypeId ? await getDeansOfficeReport(semester, periodTypeId) : [];
 
   return (
@@ -52,10 +55,10 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
             }
           >
             {rows.map((row) => (
-              <TableRow key={`${row.course}-${row.educationLevel}`}>
-                {REPORT_COLUMNS.map(([key]) => (
+              <TableRow key={`${row.course}-${row.educationLevel}-${row.masterProgramType}`}>
+                {getReportCells(row, tEnums).map(({ key, value }) => (
                   <TableCell key={key} className="text-start">
-                    {row[key]}
+                    {value}
                   </TableCell>
                 ))}
               </TableRow>

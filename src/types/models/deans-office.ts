@@ -1,3 +1,5 @@
+import { type EducationLevel } from '@/types/enums/education-level';
+import { type MasterProgramType } from '@/types/enums/master-program-type';
 import { type EntityIdName } from '@/types/models/entity-id-name';
 
 export interface DeansOfficeStudentSearchResult extends EntityIdName {
@@ -25,8 +27,8 @@ export interface DeansOfficeDiscipline extends EntityIdName {
 
 export interface DeansOfficeReportRow {
   course: number;
-  // This report returns the degree display name from DcOKR, not an EducationLevel code.
-  educationLevel: string;
+  educationLevel: EducationLevel | null;
+  masterProgramType: MasterProgramType | null;
   groupCount: number;
   studentCount: number;
   attestedCount: number;
