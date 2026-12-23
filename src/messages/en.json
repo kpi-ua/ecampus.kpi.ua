@@ -1884,6 +1884,7 @@
         "done": "Assignment removed"
       },
       "distribution": {
+        "title": "Distribution",
         "tab": "Distribution (no supervisor: {count})",
         "default-plan": "Default plan of places",
         "default-plan-hint": "Given to a new supervisor. Does not change the plans of supervisors already added.",
@@ -1907,6 +1908,7 @@
         "total": "Total"
       },
       "topics": {
+        "title": "Topics and submission",
         "tab": "Topics and submission (without a topic: {count})",
         "empty": "The campaign has no thesis students.",
         "hint": "Select students with an agreed topic to enter an order or to make the submission for them only. With none selected, the submission covers every student with an agreed topic.",
@@ -1914,7 +1916,7 @@
         "export-all": "Make the submission (DOCX)",
         "export-selected": "Submission for the selected ({count})",
         "not-ordered": "Only those not yet in an order",
-        "select-all": "Select everyone with an agreed topic",
+        "select-all": "Select everyone on the page with an agreed topic",
         "student": "Student",
         "supervisor": "Supervisor",
         "topic": "Topic",
@@ -2068,7 +2070,7 @@
         "state": "State",
         "apply": "Apply to the selected ({count})",
         "applied": "Marked: {count}{skipped, plural, =0 {} other {, skipped: #}}",
-        "select-all": "Select all",
+        "select-all": "Select everyone on the page",
         "student": "Student",
         "legend": "✓ done, «—» not done, ! returned for rework, n/a not needed. * An item required for admission. The coordinator can only mark the supervisor's items «Not needed»; a return for rework needs a comment. Who marked an item and when is on the thesis card.",
         "admitted": "Admission"
@@ -2156,6 +2158,7 @@
         "title": "Needs attention: {count}",
         "description": "Students who are no longer thesis students, requests awaiting a supervisor's decision, items past their deadline and items returned for rework. A deadline blocks nothing.",
         "empty": "All clear: no overdue or returned items.",
+        "unavailable": "The marks could not be loaded, so the list of students who need attention is unavailable. Refresh the page.",
         "student": "Student",
         "supervisor": "Supervisor",
         "reason": "What happened",

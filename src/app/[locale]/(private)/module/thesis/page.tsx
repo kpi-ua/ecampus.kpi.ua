@@ -1,11 +1,11 @@
 import { getTranslations } from 'next-intl/server';
 
 import { getThesisChoice, getThesisStudentCard } from '@/actions/thesis.actions';
-import { Panel } from '@/app/[locale]/(private)/module/thesislecturer/components/panel';
-import { WorkCard } from '@/app/[locale]/(private)/module/thesislecturer/components/work-card';
-import { campaignParams } from '@/app/[locale]/(private)/module/thesislecturer/utils/campaign-params';
 import { SubLayout } from '@/app/[locale]/(private)/sub-layout';
+import { getCampaignDescriptionValues } from '@/components/thesis/utils/get-campaign-description-values';
+import { WorkCard } from '@/components/thesis/work-card';
 import { Description, Heading2, Paragraph } from '@/components/typography';
+import { Card } from '@/components/ui/card';
 import { LocaleProps } from '@/types/locale-props';
 
 import { ChoiceSection } from './components/choice-section';
@@ -33,7 +33,7 @@ export default async function ThesisPage() {
             {card
               ? t(
                   'subtitle',
-                  campaignParams(card.campaign, (level) => t(`level.${level}`)),
+                  getCampaignDescriptionValues(card.campaign, (level) => t(`level.${level}`)),
                 )
               : t('not-a-thesis-student')}
           </Description>
@@ -42,9 +42,9 @@ export default async function ThesisPage() {
           <>
             {choosing &&
               (choice.state === 'NoWindow' ? (
-                <Panel>
+                <Card className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
                   <Paragraph className="my-0 text-sm text-neutral-600">{t('supervisor-pending')}</Paragraph>
-                </Panel>
+                </Card>
               ) : (
                 <ChoiceSection choice={choice} />
               ))}

@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { ReactNode, useEffect, useRef } from 'react';
+import { ReactNode } from 'react';
 import { FieldValues, UseFormReturn } from 'react-hook-form';
 
 import { Paragraph } from '@/components/typography';
@@ -17,13 +17,10 @@ import {
 import { Form } from '@/components/ui/form';
 import { ThesisActionResult } from '@/types/models/thesis';
 
-import { useThesisFormSubmit } from '../hooks';
+import { useThesisFormSubmit } from './hooks';
 
 interface Props<T extends FieldValues> {
-  open: boolean;
   form: UseFormReturn<T>;
-  /** The values the form gets each time the dialog opens. */
-  values: T;
   title: ReactNode;
   description: ReactNode;
   submit: string;
@@ -38,11 +35,9 @@ interface Props<T extends FieldValues> {
   children: ReactNode;
 }
 
-/** A dialog with a form that sends one action; a broken rule is shown above the buttons. */
+/** A dialog with a form that sends one action. Render it only while it is open: the form starts anew each time. */
 export const FormDialog = <T extends FieldValues>({
-  open,
   form,
-  values,
   title,
   description,
   submit,
@@ -58,19 +53,14 @@ export const FormDialog = <T extends FieldValues>({
   const handleSubmit = useThesisFormSubmit(form, onSubmit, done, onDone ?? onClose);
   const submitting = form.formState.isSubmitting;
 
-  // The latest values, so that opening the dialog resets the form without resetting it on every render.
-  const latestValues = useRef(values);
-  useEffect(() => {
-    latestValues.current = values;
-  });
-  useEffect(() => {
-    if (open) {
-      form.reset(latestValues.current);
+  const handleOpenChange = (open: boolean) => {
+    if (!open && !submitting) {
+      onClose();
     }
-  }, [open, form]);
+  };
 
   return (
-    <Dialog open={open} onOpenChange={(value) => !value && !submitting && onClose()}>
+    <Dialog open onOpenChange={handleOpenChange}>
       <DialogContent className={className}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>

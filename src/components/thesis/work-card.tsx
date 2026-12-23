@@ -1,33 +1,35 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { group } from 'radash';
 import { useState } from 'react';
 
 import { reviewThesisTopic } from '@/actions/thesis.actions';
 import { Description, Heading4, Paragraph } from '@/components/typography';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Show } from '@/components/utils/show';
 import { EMPTY_VALUE } from '@/lib/constants/common';
 import { formatDate } from '@/lib/utils';
-import { THESIS_ITEM_SECTIONS, ThesisCardItem, ThesisSupervisor, ThesisWorkCard } from '@/types/models/thesis';
+import { THESIS_ITEM_SECTIONS, ThesisCampaignItem, ThesisSupervisor, ThesisWorkCard } from '@/types/models/thesis';
 
-import { MARK_BADGE } from '../constants';
-import { useItemName, useThesisAction } from '../hooks';
-import { markOptions } from '../utils/mark-options';
 import { AdmissionBadge } from './admission-badge';
 import { AssignDialog } from './assign-dialog';
 import { CommentDialog } from './comment-dialog';
+import { MARK_BADGE } from './constants';
 import { DefenceSummary } from './defence-summary';
+import { useGetItemName, useThesisAction } from './hooks';
 import { MarkMenu } from './mark-menu';
 import { NotesPanel } from './notes-panel';
-import { Panel } from './panel';
+import { OrderReference } from './order-reference';
+import { ReturnMarkDialog } from './return-mark-dialog';
+import { TopicBadge } from './topic-badge';
 import { TopicDialog } from './topic-dialog';
-import { TopicBadge } from './work-cells';
+import { getAvailableMarkStates } from './utils/get-available-mark-states';
+import { getMarkState, isItemClosed } from './utils/marks';
 import { WorkHistory } from './work-history';
-
-const isClosed = (item: ThesisCardItem) => item.mark?.state === 'Done' || item.mark?.state === 'NotNeeded';
 
 interface Props {
   card: ThesisWorkCard;
@@ -42,26 +44,31 @@ export const WorkCard = ({ card, supervisors }: Props) => {
   const tWorks = useTranslations('private.thesislecturer.works');
   const tTopics = useTranslations('private.thesislecturer.topics');
   const tReview = useTranslations('private.thesislecturer.topic-review');
-  const itemName = useItemName();
-  const { run, pending: agreeing } = useThesisAction();
+  const getItemName = useGetItemName();
+  const { runAction, pending: agreeing } = useThesisAction();
   const [topicOpen, setTopicOpen] = useState(false);
   const [assignOpen, setAssignOpen] = useState(false);
-  const [returning, setReturning] = useState(false);
+  const [returningTopic, setReturningTopic] = useState(false);
+  const [itemToReturn, setItemToReturn] = useState<ThesisCampaignItem | null>(null);
 
   const { campaign, work, access } = card;
   const assigned = work.assignmentState === 'Assigned';
   const hint = access.canManage ? 'hint-coordinator' : card.notes ? 'hint-supervisor' : 'hint-viewer';
-  const nearest = card.items.find(
-    (item) => !isClosed(item) && item.item.deadline && item.item.deadline === card.nearestDeadline,
+  const nearestItem = card.items.find(
+    (item) => !isItemClosed(item) && item.item.deadline && item.item.deadline === card.nearestDeadline,
+  );
+  const rowsBySection = group(
+    card.items.map((cardItem) => ({ cardItem, availableStates: getAvailableMarkStates(cardItem, access.canManage) })),
+    ({ cardItem }) => cardItem.item.section,
   );
 
-  const agree = () =>
-    run(() => reviewThesisTopic(campaign.id, work.studentId, true, null), { success: tReview('agreed') });
+  const handleAgree = () =>
+    runAction(() => reviewThesisTopic(campaign.id, work.studentId, true, null), { success: tReview('agreed') });
 
   return (
     <div className="flex flex-col gap-6">
       <div className="grid gap-6 lg:grid-cols-2">
-        <Panel>
+        <Card className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
           <Heading4 className="mt-0 mb-2">{t('supervisor')}</Heading4>
           <Paragraph className="my-0">
             {assigned
@@ -80,8 +87,8 @@ export const WorkCard = ({ card, supervisors }: Props) => {
               </Button>
             </div>
           </Show>
-        </Panel>
-        <Panel>
+        </Card>
+        <Card className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
           <Heading4 className="mt-0 mb-2">{t('topic')}</Heading4>
           {work.topic.uk ? (
             <>
@@ -93,11 +100,7 @@ export const WorkCard = ({ card, supervisors }: Props) => {
           )}
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <TopicBadge state={work.topic.state} />
-            {work.topic.state === 'Ordered' && work.topic.orderNumber && (
-              <span className="text-sm text-neutral-600">
-                {tTopics('order-ref', { number: work.topic.orderNumber, date: formatDate(work.topic.orderDate) })}
-              </span>
-            )}
+            <OrderReference topic={work.topic} />
           </div>
           {work.topic.state === 'Returned' && work.topic.comment && (
             <Paragraph className="my-1 text-sm text-neutral-600">
@@ -125,40 +128,40 @@ export const WorkCard = ({ card, supervisors }: Props) => {
           </Show>
           <Show when={access.canReviewTopic}>
             <div className="mt-4 flex flex-wrap gap-2">
-              <Button size="small" loading={agreeing} onClick={agree}>
+              <Button size="small" loading={agreeing} onClick={handleAgree}>
                 {tReview('agree')}
               </Button>
-              <Button variant="secondary" size="small" disabled={agreeing} onClick={() => setReturning(true)}>
+              <Button variant="secondary" size="small" disabled={agreeing} onClick={() => setReturningTopic(true)}>
                 {tReview('return')}
               </Button>
             </div>
           </Show>
-        </Panel>
+        </Card>
       </div>
 
-      <Panel>
+      <Card className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
         <Paragraph className="my-0">
           {card.nearestDeadline
             ? t('nearest-deadline', {
                 date: formatDate(card.nearestDeadline),
-                item: nearest ? itemName(nearest.item) : '',
+                item: nearestItem ? getItemName(nearestItem.item) : '',
               })
             : t('no-deadline')}
         </Paragraph>
-      </Panel>
+      </Card>
 
       {THESIS_ITEM_SECTIONS.map((section) => {
-        const items = card.items.filter((item) => item.item.section === section);
-        if (items.length === 0) {
+        const rows = rowsBySection[section] ?? [];
+        if (rows.length === 0) {
           return null;
         }
-        const withActions = items.some((item) => markOptions(item, access.canManage).length > 0);
+        const withActions = rows.some((row) => row.availableStates.length > 0);
         return (
-          <Panel key={section}>
+          <Card className="rounded-2xl bg-white p-4 shadow-sm sm:p-6" key={section}>
             <Heading4 className="mt-0 mb-4">
               {t(`section.${section}`)}{' '}
               <span className="text-base font-normal text-neutral-600">
-                {t('done-of', { done: items.filter(isClosed).length, total: items.length })}
+                {t('done-of', { done: rows.filter((row) => isItemClosed(row.cardItem)).length, total: rows.length })}
               </span>
             </Heading4>
             <Table>
@@ -174,31 +177,29 @@ export const WorkCard = ({ card, supervisors }: Props) => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {items.map((item) => {
-                  const state = item.mark?.state ?? 'NotDone';
+                {rows.map(({ cardItem: { item, mark }, availableStates }) => {
+                  const state = getMarkState(mark);
                   return (
-                    <TableRow key={item.item.key}>
+                    <TableRow key={item.key}>
                       <TableCell>
-                        {itemName(item.item)}
+                        {getItemName(item)}
                         <Paragraph className="my-0 text-xs text-neutral-600">
-                          {t(`marked-by.${item.item.markedBy}`)}
-                          {item.item.required && ` · ${t('required')}`}
+                          {t(`marked-by.${item.markedBy}`)}
+                          {item.required && ` · ${t('required')}`}
                         </Paragraph>
                       </TableCell>
-                      <TableCell>{item.item.deadline ? formatDate(item.item.deadline) : EMPTY_VALUE}</TableCell>
+                      <TableCell>{item.deadline ? formatDate(item.deadline) : EMPTY_VALUE}</TableCell>
                       <TableCell>
                         <Badge variant={MARK_BADGE[state]}>{tMark(`state.${state}`)}</Badge>
-                        {state === 'Returned' && item.mark?.comment && (
-                          <Paragraph className="my-1 text-xs text-neutral-600">{item.mark.comment}</Paragraph>
+                        {state === 'Returned' && mark?.comment && (
+                          <Paragraph className="my-1 text-xs text-neutral-600">{mark.comment}</Paragraph>
                         )}
                       </TableCell>
                       <TableCell>
-                        {item.mark ? (
+                        {mark ? (
                           <>
-                            {item.mark.markedByName}
-                            <Paragraph className="my-0 text-xs text-neutral-600">
-                              {formatDate(item.mark.markedAt)}
-                            </Paragraph>
+                            {mark.markedByName}
+                            <Paragraph className="my-0 text-xs text-neutral-600">{formatDate(mark.markedAt)}</Paragraph>
                           </>
                         ) : (
                           EMPTY_VALUE
@@ -209,10 +210,9 @@ export const WorkCard = ({ card, supervisors }: Props) => {
                           <MarkMenu
                             campaignId={campaign.id}
                             studentId={work.studentId}
-                            itemKey={item.item.key}
-                            options={markOptions(item, access.canManage)}
-                            studentName={work.fullName}
-                            itemName={itemName(item.item)}
+                            itemKey={item.key}
+                            states={availableStates}
+                            onReturn={() => setItemToReturn(item)}
                           />
                         </TableCell>
                       </Show>
@@ -221,51 +221,62 @@ export const WorkCard = ({ card, supervisors }: Props) => {
                 })}
               </TableBody>
             </Table>
-          </Panel>
+          </Card>
         );
       })}
       <Description className="my-0">{t(hint)}</Description>
 
-      <Panel>
+      <Card className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
         <Heading4 className="mt-0 mb-2">{t('defence')}</Heading4>
-        <AdmissionBadge admission={work.admission} items={campaign.items} withMissing />
+        <AdmissionBadge admission={work.admission} items={campaign.items} />
         <DefenceSummary defence={work.defence} className="my-2" />
-      </Panel>
+      </Card>
 
       {card.notes && (
-        <Panel>
+        <Card className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
           <NotesPanel
             campaignId={campaign.id}
             studentId={work.studentId}
             notes={card.notes}
             canWrite={access.canWriteNotes}
           />
-        </Panel>
+        </Card>
       )}
 
-      <Panel>
+      <Card className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
         <WorkHistory history={card.history} studentId={work.studentId} />
-      </Panel>
+      </Card>
 
-      <TopicDialog
-        campaignId={campaign.id}
-        work={topicOpen ? work : null}
-        propose={access.canProposeTopic}
-        onClose={() => setTopicOpen(false)}
-      />
-      <CommentDialog
-        open={returning}
-        title={tReview('return-title')}
-        description={tReview('return-description', { student: work.fullName })}
-        submit={tReview('return')}
-        done={tReview('returned')}
-        onSubmit={(comment) => reviewThesisTopic(campaign.id, work.studentId, false, comment)}
-        onClose={() => setReturning(false)}
-      />
-      {supervisors && (
+      {topicOpen && (
+        <TopicDialog
+          campaignId={campaign.id}
+          work={work}
+          propose={access.canProposeTopic}
+          onClose={() => setTopicOpen(false)}
+        />
+      )}
+      {returningTopic && (
+        <CommentDialog
+          title={tReview('return-title')}
+          description={tReview('return-description', { student: work.fullName })}
+          submit={tReview('return')}
+          done={tReview('returned')}
+          onSubmit={(comment) => reviewThesisTopic(campaign.id, work.studentId, false, comment)}
+          onClose={() => setReturningTopic(false)}
+        />
+      )}
+      {itemToReturn && (
+        <ReturnMarkDialog
+          campaignId={campaign.id}
+          work={work}
+          item={itemToReturn}
+          onClose={() => setItemToReturn(null)}
+        />
+      )}
+      {assignOpen && supervisors && (
         <AssignDialog
           campaignId={campaign.id}
-          work={assignOpen ? work : null}
+          work={work}
           supervisors={supervisors}
           onClose={() => setAssignOpen(false)}
         />

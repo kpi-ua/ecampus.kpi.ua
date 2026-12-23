@@ -4,6 +4,9 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { deleteThesisCampaign } from '@/actions/thesis.actions';
+import { useThesisAction } from '@/components/thesis/hooks';
+import { formatAcademicYear } from '@/components/thesis/utils/academic-year';
+import { getCampaignDescriptionValues } from '@/components/thesis/utils/get-campaign-description-values';
 import { Paragraph } from '@/components/typography';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -12,9 +15,6 @@ import { Link } from '@/i18n/routing';
 import { ThesisCampaign } from '@/types/models/thesis';
 
 import { THESIS_LECTURER_PATH } from '../constants';
-import { useThesisAction } from '../hooks';
-import { academicYearLabel } from '../utils/academic-year';
-import { campaignParams } from '../utils/campaign-params';
 import { ConfirmDialog } from './confirm-dialog';
 
 interface Props {
@@ -24,7 +24,7 @@ interface Props {
 
 export const CampaignsTable = ({ campaigns, managedDepartmentIds }: Props) => {
   const t = useTranslations('private.thesislecturer');
-  const { run, pending } = useThesisAction();
+  const { runAction, pending } = useThesisAction();
   const [deleteTarget, setDeleteTarget] = useState<ThesisCampaign | null>(null);
 
   if (campaigns.length === 0) {
@@ -38,7 +38,7 @@ export const CampaignsTable = ({ campaigns, managedDepartmentIds }: Props) => {
     if (!deleteTarget) {
       return;
     }
-    await run(() => deleteThesisCampaign(deleteTarget.id), { success: t('table.deleted') });
+    await runAction(() => deleteThesisCampaign(deleteTarget.id), { success: t('table.deleted') });
     setDeleteTarget(null);
   };
 
@@ -57,7 +57,7 @@ export const CampaignsTable = ({ campaigns, managedDepartmentIds }: Props) => {
         <TableBody>
           {campaigns.map((campaign) => (
             <TableRow key={campaign.id}>
-              <TableCell>{academicYearLabel(campaign.studyYear)}</TableCell>
+              <TableCell>{formatAcademicYear(campaign.studyYear)}</TableCell>
               <TableCell>{campaign.departmentName}</TableCell>
               <TableCell>{t(`level.${campaign.level}`)}</TableCell>
               <TableCell>
@@ -85,7 +85,7 @@ export const CampaignsTable = ({ campaigns, managedDepartmentIds }: Props) => {
           deleteTarget &&
           t(
             'table.delete-title',
-            campaignParams(deleteTarget, (level) => t(`level.${level}`)),
+            getCampaignDescriptionValues(deleteTarget, (level) => t(`level.${level}`)),
           )
         }
         description={t('table.delete-description')}

@@ -1,15 +1,15 @@
 import { useTranslations } from 'next-intl';
 
+import { AdmissionBadge } from '@/components/thesis/admission-badge';
+import { DefenceSummary } from '@/components/thesis/defence-summary';
+import { TopicBadge } from '@/components/thesis/topic-badge';
 import { Description } from '@/components/typography';
 import { Badge } from '@/components/ui/badge';
 import { TableCell } from '@/components/ui/table';
 import { Show } from '@/components/utils/show';
 import { EMPTY_VALUE } from '@/lib/constants/common';
-import { ThesisTopicState, ThesisWorkSummary } from '@/types/models/thesis';
+import { ThesisWorkSummary } from '@/types/models/thesis';
 
-import { TOPIC_BADGE } from '../constants';
-import { AdmissionBadge } from './admission-badge';
-import { DefenceSummary } from './defence-summary';
 import { StudentLink } from './student-link';
 
 interface StudentCellProps {
@@ -55,21 +55,6 @@ export const SupervisorCell = ({ work, withState = false }: SupervisorCellProps)
         </Badge>
       </Show>
     </TableCell>
-  );
-};
-
-interface TopicBadgeProps {
-  state: ThesisTopicState;
-  className?: string;
-}
-
-export const TopicBadge = ({ state, className }: TopicBadgeProps) => {
-  const t = useTranslations('private.thesislecturer.topics.state-name');
-
-  return (
-    <Badge variant={TOPIC_BADGE[state]} className={className}>
-      {t(state)}
-    </Badge>
   );
 };
 

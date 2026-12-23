@@ -151,6 +151,9 @@ export interface ThesisDefence {
   position: number;
 }
 
+/** A session day of a board. */
+export type ThesisDefenceDay = Pick<ThesisDefence, 'boardId' | 'date'>;
+
 export interface ThesisBoardPayload {
   number: string;
   members: string | null;
@@ -208,6 +211,23 @@ export interface ThesisEvent {
   createdBy: number;
   createdByName: string;
   createdAt: string;
+}
+
+/** The values of a `topic` event of the work's history. */
+export interface ThesisTopicEventValue {
+  state: ThesisTopicState;
+  uk: string | null;
+  en: string | null;
+  orderNumber: string | null;
+  orderDate: string | null;
+}
+
+/** The values of an `assignment` event; `supervisorName` is added by the API when it reads the history. */
+export interface ThesisAssignmentEventValue {
+  state: ThesisAssignmentState;
+  supervisorId: number | null;
+  supervisorName?: string;
+  byDepartment?: boolean;
 }
 
 export interface ThesisCardAccess {

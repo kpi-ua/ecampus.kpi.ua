@@ -1,10 +1,10 @@
 import { useTranslations } from 'next-intl';
 
+import { getCampaignDescriptionValues } from '@/components/thesis/utils/get-campaign-description-values';
 import { Description, Heading4, Paragraph } from '@/components/typography';
+import { Card } from '@/components/ui/card';
 import { ThesisCuratedCampaign } from '@/types/models/thesis';
 
-import { campaignParams } from '../utils/campaign-params';
-import { Panel } from './panel';
 import { WorkSummaryTable } from './work-summary-table';
 
 interface Props {
@@ -19,18 +19,18 @@ export const CuratorSection = ({ campaigns }: Props) => {
   return (
     <>
       {campaigns.length === 0 && (
-        <Panel>
+        <Card className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
           <Paragraph className="my-0 text-sm text-neutral-600">{t('empty')}</Paragraph>
-        </Panel>
+        </Card>
       )}
       {campaigns.map(({ campaign, works }) => (
-        <Panel key={campaign.id} className="mb-6">
+        <Card key={campaign.id} className="mb-6 rounded-2xl bg-white p-4 shadow-sm sm:p-6">
           <Heading4 className="mt-0 mb-1">{t('title')}</Heading4>
           <Description className="mt-0 mb-4">
-            {t('subtitle', { ...campaignParams(campaign, tLevel), count: works.length })}
+            {t('subtitle', { ...getCampaignDescriptionValues(campaign, tLevel), count: works.length })}
           </Description>
           <WorkSummaryTable campaign={campaign} works={works} withSupervisor />
-        </Panel>
+        </Card>
       ))}
     </>
   );

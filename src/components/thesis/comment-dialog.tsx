@@ -9,11 +9,10 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/comp
 import { Textarea } from '@/components/ui/textarea';
 import { ThesisActionResult } from '@/types/models/thesis';
 
-import { MAX_MARK_COMMENT_LENGTH } from '../constants';
+import { MAX_MARK_COMMENT_LENGTH } from './constants';
 import { FormDialog } from './form-dialog';
 
 interface Props {
-  open: boolean;
   title: string;
   description: string;
   submit: string;
@@ -29,7 +28,6 @@ interface Props {
 
 /** An action with a comment: declining an application, returning a topic or an item, applying to a supervisor. */
 export const CommentDialog = ({
-  open,
   title,
   description,
   submit,
@@ -43,20 +41,20 @@ export const CommentDialog = ({
 }: Props) => {
   const t = useTranslations('private.thesislecturer.comment-dialog');
 
-  const comment = z
+  const commentSchema = z
     .string()
     .trim()
     .max(MAX_MARK_COMMENT_LENGTH, { message: t('validation.too-long', { max: MAX_MARK_COMMENT_LENGTH }) });
-  const formSchema = z.object({ comment: required ? comment.min(1, { message: t('validation.required') }) : comment });
+  const formSchema = z.object({
+    comment: required ? commentSchema.min(1, { message: t('validation.required') }) : commentSchema,
+  });
   type FormValues = z.infer<typeof formSchema>;
 
   const form = useForm<FormValues>({ resolver: zodResolver(formSchema), defaultValues: { comment: '' } });
 
   return (
     <FormDialog
-      open={open}
       form={form}
-      values={{ comment: '' }}
       title={title}
       description={description}
       submit={submit}

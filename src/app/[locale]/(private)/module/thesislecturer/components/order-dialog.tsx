@@ -6,6 +6,9 @@ import { useFieldArray, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { applyThesisOrder } from '@/actions/thesis.actions';
+import { MAX_TOPIC_LENGTH } from '@/components/thesis/constants';
+import { FormDialog } from '@/components/thesis/form-dialog';
+import { createTopicSchema } from '@/components/thesis/utils/create-topic-schema';
 import { Paragraph } from '@/components/typography';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -13,14 +16,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { formatDate } from '@/lib/utils';
 import { ThesisWorkSummary } from '@/types/models/thesis';
 
-import { MAX_ORDER_NUMBER_LENGTH, MAX_TOPIC_LENGTH } from '../constants';
-import { FormDialog } from './form-dialog';
+import { MAX_ORDER_NUMBER_LENGTH } from '../constants';
 
 const WORDINGS = ['uk', 'en'] as const;
 
 interface Props {
   campaignId: number;
-  /** The students of the order; the dialog is open while there are any. */
+  /** The students of the order. */
   works: ThesisWorkSummary[];
   onClose: () => void;
   onDone: () => void;
@@ -29,11 +31,10 @@ interface Props {
 export const OrderDialog = ({ campaignId, works, onClose, onDone }: Props) => {
   const t = useTranslations('private.thesislecturer.order');
 
-  const topic = z
-    .string()
-    .trim()
-    .min(1, { message: t('validation.topic-required') })
-    .max(MAX_TOPIC_LENGTH, { message: t('validation.topic-too-long', { max: MAX_TOPIC_LENGTH }) });
+  const topicSchema = createTopicSchema({
+    required: t('validation.topic-required'),
+    tooLong: t('validation.topic-too-long', { max: MAX_TOPIC_LENGTH }),
+  });
   const formSchema = z.object({
     number: z
       .string()
@@ -41,13 +42,17 @@ export const OrderDialog = ({ campaignId, works, onClose, onDone }: Props) => {
       .min(1, { message: t('validation.number-required') })
       .max(MAX_ORDER_NUMBER_LENGTH, { message: t('validation.number-too-long', { max: MAX_ORDER_NUMBER_LENGTH }) }),
     date: z.string().min(1, { message: t('validation.date-required') }),
-    items: z.array(z.object({ studentId: z.number(), uk: topic, en: topic })),
+    items: z.array(z.object({ studentId: z.number(), uk: topicSchema, en: topicSchema })),
   });
   type FormValues = z.infer<typeof formSchema>;
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: { number: '', date: formatDate(new Date()), items: [] },
+    defaultValues: {
+      number: '',
+      date: formatDate(new Date()),
+      items: works.map((work) => ({ studentId: work.studentId, uk: work.topic.uk ?? '', en: work.topic.en ?? '' })),
+    },
   });
   const { fields } = useFieldArray({ control: form.control, name: 'items' });
 
@@ -67,13 +72,7 @@ export const OrderDialog = ({ campaignId, works, onClose, onDone }: Props) => {
 
   return (
     <FormDialog
-      open={works.length > 0}
       form={form}
-      values={{
-        number: '',
-        date: formatDate(new Date()),
-        items: works.map((work) => ({ studentId: work.studentId, uk: work.topic.uk ?? '', en: work.topic.en ?? '' })),
-      }}
       title={t('title', { count: works.length })}
       description={t('description')}
       submit={t('submit')}

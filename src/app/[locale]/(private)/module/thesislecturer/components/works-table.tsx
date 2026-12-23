@@ -6,6 +6,8 @@ import { alphabetical, unique } from 'radash';
 import { useMemo, useState } from 'react';
 
 import { unassignThesisSupervisor } from '@/actions/thesis.actions';
+import { AssignDialog } from '@/components/thesis/assign-dialog';
+import { CommentDialog } from '@/components/thesis/comment-dialog';
 import { Paragraph } from '@/components/typography';
 import { Button } from '@/components/ui/button';
 import { PaginationWithLinks } from '@/components/ui/pagination-with-links';
@@ -16,16 +18,12 @@ import { usePagination } from '@/hooks/use-pagination';
 import { PAGE_SIZE_DEFAULT } from '@/lib/constants/common';
 import { THESIS_TOPIC_STATES, ThesisSupervisor, ThesisWorkSummary } from '@/types/models/thesis';
 
-import { PAGE_PARAMS, WORK_ADMISSION, WORK_STATUSES, worksFilterParams } from '../search-params';
-import { AssignDialog } from './assign-dialog';
-import { CommentDialog } from './comment-dialog';
+import { WORK_ADMISSION, WORK_STATUSES, worksFilterParams, worksSearchParams } from '../search-params';
 import { DefenceCell, ProgressCell, StudentCell, SupervisorCell, TopicCell } from './work-cells';
 
 const ALL = 'all';
 
 type Filters = inferParserType<typeof worksFilterParams>;
-
-const NO_FILTERS = { group: null, supervisor: null, status: null, topic: null, admission: null } satisfies Filters;
 
 const matches = (work: ThesisWorkSummary, filters: Filters) =>
   (!filters.group || work.groupName === filters.group) &&
@@ -48,9 +46,9 @@ export const WorksTable = ({ campaignId, works, supervisors, itemCount, canManag
   const t = useTranslations('private.thesislecturer.works');
   const tTopic = useTranslations('private.thesislecturer.topics.state-name');
   const tUnassign = useTranslations('private.thesislecturer.unassign');
-  const [filters, setFilters] = useQueryStates(worksFilterParams);
+  const [{ page: _, ...filters }, setSearchParams] = useQueryStates(worksSearchParams);
   const filtered = useMemo(() => works.filter((work) => matches(work, filters)), [works, filters]);
-  const { paginatedItems, page } = usePagination(PAGE_SIZE_DEFAULT, filtered, PAGE_PARAMS.works);
+  const { paginatedItems, page } = usePagination(PAGE_SIZE_DEFAULT, filtered);
   const [assignTarget, setAssignTarget] = useState<ThesisWorkSummary | null>(null);
   const [unassignTarget, setUnassignTarget] = useState<ThesisWorkSummary | null>(null);
 
@@ -62,14 +60,15 @@ export const WorksTable = ({ campaignId, works, supervisors, itemCount, canManag
   }
 
   const offset = (page - 1) * PAGE_SIZE_DEFAULT;
-  // The select's «all» is no filter, so it leaves the URL.
-  const set = (key: keyof Filters) => (value: string) => setFilters({ [key]: value === ALL ? null : value });
+  // The select's «all» is no filter, so it leaves the URL; another list of works opens on its first page.
+  const handleFilterChange = (key: keyof Filters) => (value: string) =>
+    setSearchParams({ [key]: value === ALL ? null : value, page: null });
   const filtering = Object.values(filters).some((value) => value !== null);
 
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Select value={filters.group ?? ALL} onValueChange={set('group')}>
+        <Select value={filters.group ?? ALL} onValueChange={handleFilterChange('group')}>
           <SelectTrigger variant="small" className="w-40" aria-label={t('filter.group')}>
             <SelectValue />
           </SelectTrigger>
@@ -82,7 +81,7 @@ export const WorksTable = ({ campaignId, works, supervisors, itemCount, canManag
             ))}
           </SelectContent>
         </Select>
-        <Select value={filters.supervisor ?? ALL} onValueChange={set('supervisor')}>
+        <Select value={filters.supervisor ?? ALL} onValueChange={handleFilterChange('supervisor')}>
           <SelectTrigger variant="small" className="w-56" aria-label={t('filter.supervisor')}>
             <SelectValue />
           </SelectTrigger>
@@ -95,7 +94,7 @@ export const WorksTable = ({ campaignId, works, supervisors, itemCount, canManag
             ))}
           </SelectContent>
         </Select>
-        <Select value={filters.status ?? ALL} onValueChange={set('status')}>
+        <Select value={filters.status ?? ALL} onValueChange={handleFilterChange('status')}>
           <SelectTrigger variant="small" className="w-52" aria-label={t('filter.status')}>
             <SelectValue />
           </SelectTrigger>
@@ -108,7 +107,7 @@ export const WorksTable = ({ campaignId, works, supervisors, itemCount, canManag
             ))}
           </SelectContent>
         </Select>
-        <Select value={filters.topic ?? ALL} onValueChange={set('topic')}>
+        <Select value={filters.topic ?? ALL} onValueChange={handleFilterChange('topic')}>
           <SelectTrigger variant="small" className="w-52" aria-label={t('filter.topic')}>
             <SelectValue />
           </SelectTrigger>
@@ -122,7 +121,7 @@ export const WorksTable = ({ campaignId, works, supervisors, itemCount, canManag
           </SelectContent>
         </Select>
         <Show when={withAdmission}>
-          <Select value={filters.admission ?? ALL} onValueChange={set('admission')}>
+          <Select value={filters.admission ?? ALL} onValueChange={handleFilterChange('admission')}>
             <SelectTrigger variant="small" className="w-48" aria-label={t('filter.admission')}>
               <SelectValue />
             </SelectTrigger>
@@ -137,7 +136,7 @@ export const WorksTable = ({ campaignId, works, supervisors, itemCount, canManag
           </Select>
         </Show>
         <Show when={filtering}>
-          <Button variant="tertiary" size="small" onClick={() => setFilters(NO_FILTERS)}>
+          <Button variant="tertiary" size="small" onClick={() => setSearchParams(null)}>
             {t('filter.reset')}
           </Button>
         </Show>
@@ -188,35 +187,29 @@ export const WorksTable = ({ campaignId, works, supervisors, itemCount, canManag
         </Table>
       )}
       <Show when={filtered.length > PAGE_SIZE_DEFAULT}>
-        <PaginationWithLinks
-          page={page}
-          pageSize={PAGE_SIZE_DEFAULT}
-          totalCount={filtered.length}
-          pageSearchParam={PAGE_PARAMS.works}
-        />
+        <PaginationWithLinks page={page} pageSize={PAGE_SIZE_DEFAULT} totalCount={filtered.length} />
       </Show>
-      <AssignDialog
-        campaignId={campaignId}
-        work={assignTarget}
-        supervisors={supervisors}
-        onClose={() => setAssignTarget(null)}
-      />
-      <CommentDialog
-        open={!!unassignTarget}
-        title={tUnassign('title')}
-        description={
-          unassignTarget
-            ? tUnassign('description', {
-                student: unassignTarget.fullName,
-                supervisor: unassignTarget.supervisorName ?? '',
-              })
-            : ''
-        }
-        submit={tUnassign('submit')}
-        done={tUnassign('done')}
-        onSubmit={(comment) => unassignThesisSupervisor(campaignId, unassignTarget!.studentId, comment)}
-        onClose={() => setUnassignTarget(null)}
-      />
+      {assignTarget && (
+        <AssignDialog
+          campaignId={campaignId}
+          work={assignTarget}
+          supervisors={supervisors}
+          onClose={() => setAssignTarget(null)}
+        />
+      )}
+      {unassignTarget && (
+        <CommentDialog
+          title={tUnassign('title')}
+          description={tUnassign('description', {
+            student: unassignTarget.fullName,
+            supervisor: unassignTarget.supervisorName ?? '',
+          })}
+          submit={tUnassign('submit')}
+          done={tUnassign('done')}
+          onSubmit={(comment) => unassignThesisSupervisor(campaignId, unassignTarget.studentId, comment)}
+          onClose={() => setUnassignTarget(null)}
+        />
+      )}
     </>
   );
 };

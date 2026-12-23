@@ -1,11 +1,11 @@
 import { useTranslations } from 'next-intl';
 
+import { getCampaignDescriptionValues } from '@/components/thesis/utils/get-campaign-description-values';
 import { Description, Heading4, Paragraph } from '@/components/typography';
+import { Card } from '@/components/ui/card';
 import { ThesisSupervisedCampaign } from '@/types/models/thesis';
 
-import { campaignParams } from '../utils/campaign-params';
 import { ApplicationsList } from './applications-list';
-import { Panel } from './panel';
 import { WorkSummaryTable } from './work-summary-table';
 
 interface Props {
@@ -20,10 +20,10 @@ export const SupervisionSection = ({ supervision }: Props) => {
   return (
     <>
       {supervision.map(({ campaign, quota, assigned, free, works, applications }) => (
-        <Panel key={campaign.id} className="mb-6">
+        <Card key={campaign.id} className="mb-6 rounded-2xl bg-white p-4 shadow-sm sm:p-6">
           <Heading4 className="mt-0 mb-1">{t('title')}</Heading4>
           <Description className="mt-0 mb-4">
-            {t('subtitle', { ...campaignParams(campaign, tLevel), quota, assigned, free })}
+            {t('subtitle', { ...getCampaignDescriptionValues(campaign, tLevel), quota, assigned, free })}
           </Description>
           {applications.length > 0 && (
             <ApplicationsList campaignId={campaign.id} applications={applications} free={free} />
@@ -33,7 +33,7 @@ export const SupervisionSection = ({ supervision }: Props) => {
           ) : (
             <WorkSummaryTable campaign={campaign} works={works} />
           )}
-        </Panel>
+        </Card>
       ))}
     </>
   );

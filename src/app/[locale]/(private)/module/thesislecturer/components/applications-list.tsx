@@ -4,6 +4,8 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { acceptThesisApplication, declineThesisApplication } from '@/actions/thesis.actions';
+import { CommentDialog } from '@/components/thesis/comment-dialog';
+import { useThesisAction } from '@/components/thesis/hooks';
 import { Description, Heading5, Paragraph } from '@/components/typography';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -11,9 +13,7 @@ import { EMPTY_VALUE } from '@/lib/constants/common';
 import { formatDate } from '@/lib/utils';
 import { ThesisIncomingApplication } from '@/types/models/thesis';
 
-import { useThesisAction } from '../hooks';
 import { daysSince } from '../utils/days-since';
-import { CommentDialog } from './comment-dialog';
 
 interface Props {
   campaignId: number;
@@ -25,11 +25,11 @@ interface Props {
 /** The students' applications to the supervisor, above their list of students (FR-21). */
 export const ApplicationsList = ({ campaignId, applications, free }: Props) => {
   const t = useTranslations('private.thesislecturer.applications');
-  const { run, pending, pendingKey } = useThesisAction();
+  const { runAction, pending, isPending } = useThesisAction();
   const [declining, setDeclining] = useState<ThesisIncomingApplication | null>(null);
 
-  const accept = (application: ThesisIncomingApplication) =>
-    run(() => acceptThesisApplication(campaignId, application.studentId), {
+  const handleAccept = (application: ThesisIncomingApplication) =>
+    runAction(() => acceptThesisApplication(campaignId, application.studentId), {
       key: String(application.studentId),
       success: t('accepted', { student: application.fullName }),
     });
@@ -72,8 +72,8 @@ export const ApplicationsList = ({ campaignId, applications, free }: Props) => {
                   <Button
                     size="small"
                     disabled={free === 0 || pending}
-                    loading={pendingKey === String(application.studentId)}
-                    onClick={() => accept(application)}
+                    loading={isPending(String(application.studentId))}
+                    onClick={() => handleAccept(application)}
                   >
                     {t('accept')}
                   </Button>
@@ -86,15 +86,16 @@ export const ApplicationsList = ({ campaignId, applications, free }: Props) => {
           ))}
         </TableBody>
       </Table>
-      <CommentDialog
-        open={!!declining}
-        title={t('decline-title')}
-        description={declining ? t('decline-description', { student: declining.fullName }) : ''}
-        submit={t('decline')}
-        done={t('declined')}
-        onSubmit={(comment) => declineThesisApplication(campaignId, declining!.studentId, comment)}
-        onClose={() => setDeclining(null)}
-      />
+      {declining && (
+        <CommentDialog
+          title={t('decline-title')}
+          description={t('decline-description', { student: declining.fullName })}
+          submit={t('decline')}
+          done={t('declined')}
+          onSubmit={(comment) => declineThesisApplication(campaignId, declining.studentId, comment)}
+          onClose={() => setDeclining(null)}
+        />
+      )}
     </div>
   );
 };

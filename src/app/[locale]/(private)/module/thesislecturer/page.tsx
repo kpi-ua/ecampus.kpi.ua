@@ -8,6 +8,7 @@ import {
 } from '@/actions/thesis.actions';
 import { SubLayout } from '@/app/[locale]/(private)/sub-layout';
 import { Description, Heading2 } from '@/components/typography';
+import { Card } from '@/components/ui/card';
 import { TabsContent, TabsList, TabSheetTrigger } from '@/components/ui/tabs';
 import { Show } from '@/components/utils/show';
 import { LocaleProps } from '@/types/locale-props';
@@ -15,7 +16,6 @@ import { LocaleProps } from '@/types/locale-props';
 import { CampaignForm } from './components/campaign-form';
 import { CampaignsTable } from './components/campaigns-table';
 import { CuratorSection } from './components/curator-section';
-import { Panel } from './components/panel';
 import { SupervisionSection } from './components/supervision-section';
 import { UrlTabs } from './components/url-tabs';
 
@@ -63,13 +63,15 @@ export default async function ThesisLecturerPage() {
         </div>
         <UrlTabs tabs={views}>
           <Show when={views.length > 1}>
-            <TabsList className="mb-4 h-auto justify-start rounded-none border-0 bg-transparent p-0" size="small">
-              {views.map((view) => (
-                <TabSheetTrigger key={view} value={view}>
-                  {t(`views.${view}`)}
-                </TabSheetTrigger>
-              ))}
-            </TabsList>
+            <div className="mb-4 overflow-x-auto">
+              <TabsList className="h-auto justify-start rounded-none border-0 bg-transparent p-0" size="small">
+                {views.map((view) => (
+                  <TabSheetTrigger key={view} value={view}>
+                    {t(`views.${view}`)}
+                  </TabSheetTrigger>
+                ))}
+              </TabsList>
+            </div>
           </Show>
           <TabsContent value="supervision" className="mt-0">
             <SupervisionSection supervision={supervision} />
@@ -81,9 +83,9 @@ export default async function ThesisLecturerPage() {
             <Show when={managed.length > 0}>
               <CampaignForm departments={managed} />
             </Show>
-            <Panel>
+            <Card className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
               <CampaignsTable campaigns={campaigns} managedDepartmentIds={managed.map((department) => department.id)} />
-            </Panel>
+            </Card>
           </TabsContent>
         </UrlTabs>
       </div>

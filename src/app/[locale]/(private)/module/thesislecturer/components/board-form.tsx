@@ -2,11 +2,12 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
 import { saveThesisBoard } from '@/actions/thesis.actions';
+import { useThesisFormSubmit } from '@/components/thesis/hooks';
 import { Heading5, Paragraph } from '@/components/typography';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -18,7 +19,6 @@ import { formatDate } from '@/lib/utils';
 import { ThesisBoard } from '@/types/models/thesis';
 
 import { MAX_BOARD_MEMBERS_LENGTH, MAX_BOARD_NUMBER_LENGTH } from '../constants';
-import { useThesisFormSubmit } from '../hooks';
 
 interface Props {
   campaignId: number;
@@ -29,7 +29,7 @@ interface Props {
   onDone: () => void;
 }
 
-const valuesOf = (board: ThesisBoard | null) => ({
+const getFormValues = (board: ThesisBoard | null) => ({
   number: board?.number ?? '',
   members: board?.members ?? '',
   dates: board?.dates ?? [],
@@ -38,7 +38,7 @@ const valuesOf = (board: ThesisBoard | null) => ({
 export const BoardForm = ({ campaignId, studyYear, board, onDone }: Props) => {
   const t = useTranslations('private.thesislecturer.boards');
   const tErrors = useTranslations('private.thesislecturer.errors');
-  const [day, setDay] = useState('');
+  const [newDate, setNewDate] = useState('');
 
   const formSchema = z.object({
     number: z
@@ -54,13 +54,8 @@ export const BoardForm = ({ campaignId, studyYear, board, onDone }: Props) => {
   });
   type FormValues = z.infer<typeof formSchema>;
 
-  const form = useForm<FormValues>({ resolver: zodResolver(formSchema), defaultValues: valuesOf(board) });
+  const form = useForm<FormValues>({ resolver: zodResolver(formSchema), defaultValues: getFormValues(board) });
   const [number, dates] = useWatch({ control: form.control, name: ['number', 'dates'] });
-
-  useEffect(() => {
-    form.reset(valuesOf(board));
-    setDay('');
-  }, [board, form]);
 
   const handleSubmit = useThesisFormSubmit(
     form,
@@ -73,18 +68,24 @@ export const BoardForm = ({ campaignId, studyYear, board, onDone }: Props) => {
     t('saved'),
     () => {
       if (!board) {
-        form.reset(valuesOf(null));
+        form.reset(getFormValues(null));
       }
       onDone();
     },
   );
 
-  const addDay = () => {
-    if (day && !dates.includes(day)) {
-      form.setValue('dates', [...dates, day].sort());
+  const handleDateAdd = () => {
+    if (newDate && !dates.includes(newDate)) {
+      form.setValue('dates', [...dates, newDate].sort());
     }
-    setDay('');
+    setNewDate('');
   };
+
+  const handleDateRemove = (date: string) =>
+    form.setValue(
+      'dates',
+      dates.filter((candidate) => candidate !== date),
+    );
 
   return (
     <Form {...form}>
@@ -132,12 +133,7 @@ export const BoardForm = ({ campaignId, studyYear, board, onDone }: Props) => {
                 <button
                   type="button"
                   className="ml-1"
-                  onClick={() =>
-                    form.setValue(
-                      'dates',
-                      dates.filter((candidate) => candidate !== date),
-                    )
-                  }
+                  onClick={() => handleDateRemove(date)}
                   aria-label={t('remove-date', { date: formatDate(date) })}
                 >
                   ×
@@ -150,10 +146,10 @@ export const BoardForm = ({ campaignId, studyYear, board, onDone }: Props) => {
               className="w-44"
               min={`${studyYear}-09-01`}
               max={`${studyYear + 1}-08-31`}
-              value={day}
-              onChange={(e) => setDay(e.target.value)}
+              value={newDate}
+              onChange={(e) => setNewDate(e.target.value)}
             />
-            <Button type="button" variant="secondary" size="small" disabled={!day} onClick={addDay}>
+            <Button type="button" variant="secondary" size="small" disabled={!newDate} onClick={handleDateAdd}>
               {t('add-date')}
             </Button>
           </div>

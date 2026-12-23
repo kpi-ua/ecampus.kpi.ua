@@ -1,10 +1,16 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { toggle } from 'radash';
 import { useMemo, useState } from 'react';
 
 import { setThesisMarks } from '@/actions/thesis.actions';
+import { AdmissionBadge } from '@/components/thesis/admission-badge';
+import { MARK_BADGE } from '@/components/thesis/constants';
+import { useGetItemName, useThesisAction } from '@/components/thesis/hooks';
+import { MarkMenu } from '@/components/thesis/mark-menu';
+import { ReturnMarkDialog } from '@/components/thesis/return-mark-dialog';
+import { getAvailableMarkStates } from '@/components/thesis/utils/get-available-mark-states';
+import { findMark, getMarkState, indexMarks } from '@/components/thesis/utils/marks';
 import { Description, Paragraph } from '@/components/typography';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -23,17 +29,15 @@ import {
   ThesisWorkSummary,
 } from '@/types/models/thesis';
 
-import { MARK_BADGE } from '../constants';
-import { useItemName, useThesisAction } from '../hooks';
-import { PAGE_PARAMS } from '../search-params';
-import { markOptions } from '../utils/mark-options';
-import { findMark, indexMarks } from '../utils/marks';
-import { AdmissionBadge } from './admission-badge';
-import { MarkMenu } from './mark-menu';
+import { useStudentSelection } from '../hooks';
 import { StudentCell } from './work-cells';
 
 const BULK_STATES = ['Done', 'NotDone', 'NotNeeded'] as const satisfies readonly ThesisMarkState[];
 type BulkState = (typeof BULK_STATES)[number];
+
+/** Only its supervisor marks a supervisor's item done, so the coordinator is not offered that. */
+const getBulkStates = (item: ThesisCampaignItem | undefined): readonly BulkState[] =>
+  item?.markedBy === 'Supervisor' ? BULK_STATES.filter((state) => state !== 'Done') : BULK_STATES;
 
 interface Props {
   campaignId: number;
@@ -44,42 +48,54 @@ interface Props {
   canManage: boolean;
 }
 
-/** The tab «Допуск»: the marks of the admission items, a column per item. */
+/** The marks of the admission items, a column per item. */
 export const AdmissionTable = ({ campaignId, items, works, marks, canManage }: Props) => {
   const t = useTranslations('private.thesislecturer.admission');
   const tMark = useTranslations('private.thesislecturer.mark');
-  const itemName = useItemName();
-  const { run, pending: applying } = useThesisAction();
-  const { paginatedItems, page } = usePagination(PAGE_SIZE_DEFAULT, works, PAGE_PARAMS.admission);
-  const [selected, setSelected] = useState<number[]>([]);
-  const [bulkItem, setBulkItem] = useState('');
+  const getItemName = useGetItemName();
+  const { runAction, pending: applying } = useThesisAction();
+  const { paginatedItems, page } = usePagination(PAGE_SIZE_DEFAULT, works);
+  const { selectedIds, isPageSelected, togglePage, toggleStudent, clearSelection } = useStudentSelection(
+    paginatedItems.map((work) => work.studentId),
+  );
+  const [bulkItemKey, setBulkItemKey] = useState('');
   const [bulkState, setBulkState] = useState<BulkState | ''>('');
+  const [markToReturn, setMarkToReturn] = useState<{ work: ThesisWorkSummary; item: ThesisCampaignItem } | null>(null);
 
-  const admission = useMemo(() => items.filter((item) => item.section === 'Admission'), [items]);
+  const admissionItems = useMemo(() => items.filter((item) => item.section === 'Admission'), [items]);
   const markIndex = useMemo(() => indexMarks(marks), [marks]);
 
-  // The coordinator marks their own items; a supervisor's item only gets «not needed» from them.
-  const cardItem = (work: ThesisWorkSummary, item: ThesisCampaignItem): ThesisCardItem => ({
+  const bulkStates = getBulkStates(admissionItems.find((item) => item.key === bulkItemKey));
+
+  const getCardItem = (work: ThesisWorkSummary, item: ThesisCampaignItem): ThesisCardItem => ({
     item,
     mark: findMark(markIndex, work.studentId, item.key),
     canMark: canManage && item.markedBy === 'Coordinator',
   });
 
-  if (admission.length === 0 || works.length === 0) {
+  if (admissionItems.length === 0 || works.length === 0) {
     return <Paragraph className="my-0 py-12 text-center text-sm text-neutral-600">{t('empty')}</Paragraph>;
   }
 
   const offset = (page - 1) * PAGE_SIZE_DEFAULT;
 
-  const applyBulk = async () => {
-    if (!bulkItem || !bulkState) {
+  const handleBulkItemChange = (key: string) => {
+    setBulkItemKey(key);
+    const states = getBulkStates(admissionItems.find((item) => item.key === key));
+    if (bulkState && !states.includes(bulkState)) {
+      setBulkState('');
+    }
+  };
+
+  const handleBulkApply = async () => {
+    if (!bulkItemKey || !bulkState) {
       return;
     }
-    const applied = await run(() => setThesisMarks(campaignId, bulkItem, bulkState, selected), {
+    const applied = await runAction(() => setThesisMarks(campaignId, bulkItemKey, bulkState, selectedIds), {
       success: ({ marked, skipped }) => t('applied', { count: marked, skipped }),
     });
     if (applied) {
-      setSelected([]);
+      clearSelection();
     }
   };
 
@@ -87,14 +103,14 @@ export const AdmissionTable = ({ campaignId, items, works, marks, canManage }: P
     <div className="flex flex-col gap-4">
       <Show when={canManage}>
         <div className="flex flex-wrap items-end gap-2">
-          <Select value={bulkItem} onValueChange={setBulkItem}>
+          <Select value={bulkItemKey} onValueChange={handleBulkItemChange}>
             <SelectTrigger variant="small" className="w-64">
               <SelectValue placeholder={t('item')} />
             </SelectTrigger>
             <SelectContent>
-              {admission.map((item) => (
+              {admissionItems.map((item) => (
                 <SelectItem key={item.key} value={item.key}>
-                  {itemName(item)}
+                  {getItemName(item)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -104,7 +120,7 @@ export const AdmissionTable = ({ campaignId, items, works, marks, canManage }: P
               <SelectValue placeholder={t('state')} />
             </SelectTrigger>
             <SelectContent>
-              {BULK_STATES.map((state) => (
+              {bulkStates.map((state) => (
                 <SelectItem key={state} value={state}>
                   {tMark(`state.${state}`)}
                 </SelectItem>
@@ -114,10 +130,10 @@ export const AdmissionTable = ({ campaignId, items, works, marks, canManage }: P
           <Button
             size="small"
             loading={applying}
-            disabled={!bulkItem || !bulkState || selected.length === 0}
-            onClick={applyBulk}
+            disabled={!bulkItemKey || !bulkState || selectedIds.length === 0}
+            onClick={handleBulkApply}
           >
-            {t('apply', { count: selected.length })}
+            {t('apply', { count: selectedIds.length })}
           </Button>
         </div>
       </Show>
@@ -127,19 +143,17 @@ export const AdmissionTable = ({ campaignId, items, works, marks, canManage }: P
             <Show when={canManage}>
               <TableHead className="w-10">
                 <Checkbox
-                  checked={works.length > 0 && selected.length === works.length}
-                  onCheckedChange={(checked) =>
-                    setSelected(checked === true ? works.map((work) => work.studentId) : [])
-                  }
+                  checked={isPageSelected}
+                  onCheckedChange={(checked) => togglePage(checked === true)}
                   aria-label={t('select-all')}
                 />
               </TableHead>
             </Show>
             <TableHead className="w-12">#</TableHead>
             <TableHead>{t('student')}</TableHead>
-            {admission.map((item) => (
+            {admissionItems.map((item) => (
               <TableHead key={item.key} className="text-center whitespace-normal">
-                {itemName(item)}
+                {getItemName(item)}
                 {item.required && ' *'}
               </TableHead>
             ))}
@@ -152,29 +166,28 @@ export const AdmissionTable = ({ campaignId, items, works, marks, canManage }: P
               <Show when={canManage}>
                 <TableCell>
                   <Checkbox
-                    checked={selected.includes(work.studentId)}
-                    onCheckedChange={() => setSelected((current) => toggle(current, work.studentId))}
+                    checked={selectedIds.includes(work.studentId)}
+                    onCheckedChange={() => toggleStudent(work.studentId)}
                     aria-label={work.fullName}
                   />
                 </TableCell>
               </Show>
               <TableCell>{offset + index + 1}</TableCell>
               <StudentCell campaignId={campaignId} work={work} />
-              {admission.map((item) => {
-                const cell = cardItem(work, item);
-                const state = cell.mark?.state ?? 'NotDone';
-                const options = markOptions(cell, canManage);
+              {admissionItems.map((item) => {
+                const cardItem = getCardItem(work, item);
+                const state = getMarkState(cardItem.mark);
+                const availableStates = getAvailableMarkStates(cardItem, canManage);
                 return (
                   <TableCell key={item.key} className="text-center">
-                    {options.length > 0 ? (
+                    {availableStates.length > 0 ? (
                       <MarkMenu
                         campaignId={campaignId}
                         studentId={work.studentId}
                         itemKey={item.key}
-                        options={options}
+                        states={availableStates}
                         label={tMark(`short.${state}`)}
-                        studentName={work.fullName}
-                        itemName={itemName(item)}
+                        onReturn={() => setMarkToReturn({ work, item })}
                       />
                     ) : (
                       <Badge variant={MARK_BADGE[state]} title={tMark(`state.${state}`)}>
@@ -190,14 +203,17 @@ export const AdmissionTable = ({ campaignId, items, works, marks, canManage }: P
         </TableBody>
       </Table>
       <Show when={works.length > PAGE_SIZE_DEFAULT}>
-        <PaginationWithLinks
-          page={page}
-          pageSize={PAGE_SIZE_DEFAULT}
-          totalCount={works.length}
-          pageSearchParam={PAGE_PARAMS.admission}
-        />
+        <PaginationWithLinks page={page} pageSize={PAGE_SIZE_DEFAULT} totalCount={works.length} />
       </Show>
       <Description className="my-0">{t('legend')}</Description>
+      {markToReturn && (
+        <ReturnMarkDialog
+          campaignId={campaignId}
+          work={markToReturn.work}
+          item={markToReturn.item}
+          onClose={() => setMarkToReturn(null)}
+        />
+      )}
     </div>
   );
 };

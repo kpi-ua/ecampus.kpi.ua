@@ -4,12 +4,12 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { applyToThesisSupervisor, cancelThesisApplication } from '@/actions/thesis.actions';
-import { CommentDialog } from '@/app/[locale]/(private)/module/thesislecturer/components/comment-dialog';
-import { Panel } from '@/app/[locale]/(private)/module/thesislecturer/components/panel';
-import { useThesisAction } from '@/app/[locale]/(private)/module/thesislecturer/hooks';
+import { CommentDialog } from '@/components/thesis/comment-dialog';
+import { useThesisAction } from '@/components/thesis/hooks';
 import { Description, Heading4, Paragraph } from '@/components/typography';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { EMPTY_VALUE } from '@/lib/constants/common';
 import { formatDate } from '@/lib/utils';
@@ -23,14 +23,14 @@ interface Props {
 export const ChoiceSection = ({ choice }: Props) => {
   const t = useTranslations('private.thesis.choice');
   const tApply = useTranslations('private.thesis.apply');
-  const { run, pending: cancelling } = useThesisAction();
+  const { runAction, pending: cancelling } = useThesisAction();
   const [applyingTo, setApplyingTo] = useState<ThesisChoiceSupervisor | null>(null);
   const { campaign, application, declined } = choice;
 
-  const cancel = () => run(cancelThesisApplication, { success: t('cancelled') });
+  const handleCancel = () => runAction(cancelThesisApplication, { success: t('cancelled') });
 
   return (
-    <Panel>
+    <Card className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
       <Heading4 className="mt-0 mb-1">{t('title')}</Heading4>
       <Description className="mt-0 mb-4">
         {t(`state.${choice.state}`, {
@@ -62,7 +62,7 @@ export const ChoiceSection = ({ choice }: Props) => {
             </Paragraph>
           )}
           <div>
-            <Button variant="secondary" size="small" loading={cancelling} onClick={cancel}>
+            <Button variant="secondary" size="small" loading={cancelling} onClick={handleCancel}>
               {t('cancel')}
             </Button>
           </div>
@@ -106,19 +106,20 @@ export const ChoiceSection = ({ choice }: Props) => {
           </Table>
         ))}
 
-      <CommentDialog
-        open={!!applyingTo}
-        title={tApply('title')}
-        description={applyingTo ? tApply('description', { name: applyingTo.fullName }) : ''}
-        label={tApply('message')}
-        placeholder={tApply('placeholder')}
-        rows={4}
-        required={false}
-        submit={tApply('submit')}
-        done={tApply('done')}
-        onSubmit={(message) => applyToThesisSupervisor(applyingTo!.userAccountId, message || null)}
-        onClose={() => setApplyingTo(null)}
-      />
-    </Panel>
+      {applyingTo && (
+        <CommentDialog
+          title={tApply('title')}
+          description={tApply('description', { name: applyingTo.fullName })}
+          label={tApply('message')}
+          placeholder={tApply('placeholder')}
+          rows={4}
+          required={false}
+          submit={tApply('submit')}
+          done={tApply('done')}
+          onSubmit={(message) => applyToThesisSupervisor(applyingTo.userAccountId, message || null)}
+          onClose={() => setApplyingTo(null)}
+        />
+      )}
+    </Card>
   );
 };

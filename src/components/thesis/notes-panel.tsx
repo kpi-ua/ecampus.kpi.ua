@@ -10,8 +10,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { formatDate } from '@/lib/utils';
 import { ThesisNote } from '@/types/models/thesis';
 
-import { MAX_NOTE_LENGTH } from '../constants';
-import { useThesisAction } from '../hooks';
+import { MAX_NOTE_LENGTH } from './constants';
+import { useThesisAction } from './hooks';
 
 interface Props {
   campaignId: number;
@@ -20,14 +20,43 @@ interface Props {
   canWrite: boolean;
 }
 
+const isTooLong = (text: string) => text.trim().length > MAX_NOTE_LENGTH;
+
 /** The supervisor's notes on the work: only their author reads them. */
 export const NotesPanel = ({ campaignId, studentId, notes, canWrite }: Props) => {
   const t = useTranslations('private.thesislecturer.notes');
-  const { run, pending: busy } = useThesisAction();
+  const { runAction, pending, isPending } = useThesisAction();
   const [draft, setDraft] = useState('');
   const [editing, setEditing] = useState<{ id: number; text: string } | null>(null);
 
-  const tooLong = (text: string) => text.trim().length > MAX_NOTE_LENGTH;
+  const handleAdd = async () => {
+    const added = await runAction(() => addThesisNote(campaignId, studentId, draft.trim()), {
+      key: 'add',
+      success: t('added'),
+    });
+    if (added) {
+      setDraft('');
+    }
+  };
+
+  const handleSave = async () => {
+    if (!editing) {
+      return;
+    }
+    const saved = await runAction(() => updateThesisNote(campaignId, studentId, editing.id, editing.text.trim()), {
+      key: 'save',
+      success: t('saved'),
+    });
+    if (saved) {
+      setEditing(null);
+    }
+  };
+
+  const handleDelete = (noteId: number) =>
+    runAction(() => deleteThesisNote(campaignId, studentId, noteId), {
+      key: `delete-${noteId}`,
+      success: t('deleted'),
+    });
 
   return (
     <div className="flex flex-col gap-4">
@@ -37,8 +66,14 @@ export const NotesPanel = ({ campaignId, studentId, notes, canWrite }: Props) =>
       </div>
       {canWrite && (
         <div className="flex flex-col gap-2">
-          <Textarea rows={3} value={draft} placeholder={t('placeholder')} onChange={(e) => setDraft(e.target.value)} />
-          {tooLong(draft) && (
+          <Textarea
+            rows={3}
+            value={draft}
+            placeholder={t('placeholder')}
+            disabled={isPending('add')}
+            onChange={(e) => setDraft(e.target.value)}
+          />
+          {isTooLong(draft) && (
             <Paragraph className="my-0 text-sm text-status-danger-300">
               {t('too-long', { max: MAX_NOTE_LENGTH })}
             </Paragraph>
@@ -46,13 +81,9 @@ export const NotesPanel = ({ campaignId, studentId, notes, canWrite }: Props) =>
           <div>
             <Button
               size="small"
-              loading={busy && !editing}
-              disabled={!draft.trim() || tooLong(draft) || busy}
-              onClick={async () => {
-                if (await run(() => addThesisNote(campaignId, studentId, draft.trim()), { success: t('added') })) {
-                  setDraft('');
-                }
-              }}
+              loading={isPending('add')}
+              disabled={!draft.trim() || isTooLong(draft) || pending}
+              onClick={handleAdd}
             >
               {t('add')}
             </Button>
@@ -74,26 +105,19 @@ export const NotesPanel = ({ campaignId, studentId, notes, canWrite }: Props) =>
                   <Textarea
                     rows={3}
                     value={editing.text}
+                    disabled={isPending('save')}
                     onChange={(e) => setEditing({ id: note.id, text: e.target.value })}
                   />
                   <div className="flex gap-2">
                     <Button
                       size="small"
-                      loading={busy}
-                      disabled={!editing.text.trim() || tooLong(editing.text)}
-                      onClick={async () => {
-                        const saved = await run(
-                          () => updateThesisNote(campaignId, studentId, note.id, editing.text.trim()),
-                          { success: t('saved') },
-                        );
-                        if (saved) {
-                          setEditing(null);
-                        }
-                      }}
+                      loading={isPending('save')}
+                      disabled={!editing.text.trim() || isTooLong(editing.text) || pending}
+                      onClick={handleSave}
                     >
                       {t('save')}
                     </Button>
-                    <Button size="small" variant="secondary" disabled={busy} onClick={() => setEditing(null)}>
+                    <Button size="small" variant="secondary" disabled={pending} onClick={() => setEditing(null)}>
                       {t('cancel')}
                     </Button>
                   </div>
@@ -106,7 +130,7 @@ export const NotesPanel = ({ campaignId, studentId, notes, canWrite }: Props) =>
                       <Button
                         size="small"
                         variant="tertiary"
-                        disabled={busy}
+                        disabled={pending}
                         onClick={() => setEditing({ id: note.id, text: note.text })}
                       >
                         {t('edit')}
@@ -114,10 +138,9 @@ export const NotesPanel = ({ campaignId, studentId, notes, canWrite }: Props) =>
                       <Button
                         size="small"
                         variant="tertiary"
-                        disabled={busy}
-                        onClick={() =>
-                          run(() => deleteThesisNote(campaignId, studentId, note.id), { success: t('deleted') })
-                        }
+                        loading={isPending(`delete-${note.id}`)}
+                        disabled={pending}
+                        onClick={() => handleDelete(note.id)}
                       >
                         {t('delete')}
                       </Button>

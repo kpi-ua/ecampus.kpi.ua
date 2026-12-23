@@ -1,10 +1,11 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { sum } from 'radash';
+import { omit, sum } from 'radash';
 import { useState } from 'react';
 
 import { removeThesisSupervisor, setThesisDefaultQuota, setThesisQuota } from '@/actions/thesis.actions';
+import { useThesisAction } from '@/components/thesis/hooks';
 import { Heading4, Paragraph } from '@/components/typography';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,8 +16,6 @@ import { Show } from '@/components/utils/show';
 import { useToast } from '@/hooks/use-toast';
 import { ThesisStaffMember, ThesisSupervisor } from '@/types/models/thesis';
 
-import { useThesisAction } from '../hooks';
-
 interface Props {
   campaignId: number;
   defaultQuota: number | null;
@@ -25,65 +24,82 @@ interface Props {
   staff: ThesisStaffMember[] | null;
 }
 
-/** A plan of places typed in a field: a whole number of 0 or more, or nothing. */
-const parsePlan = (value: string): number | null | undefined => {
+/** The number of places typed in a field: null for an empty one, undefined unless it is a whole number of 0 or more. */
+const parseQuota = (value: string): number | null | undefined => {
   if (value.trim() === '') {
     return null;
   }
-  const plan = Number(value);
-  return Number.isInteger(plan) && plan >= 0 ? plan : undefined;
+  const quota = Number(value);
+  return Number.isInteger(quota) && quota >= 0 ? quota : undefined;
 };
 
 export const SupervisorsPanel = ({ campaignId, defaultQuota, supervisors, staff }: Props) => {
   const t = useTranslations('private.thesislecturer.distribution');
   const { toast } = useToast();
-  const { run, pendingKey } = useThesisAction();
+  const { runAction, isPending } = useThesisAction();
   const canManage = staff !== null;
 
-  const [defaultPlan, setDefaultPlan] = useState(defaultQuota === null ? '' : String(defaultQuota));
+  const [defaultQuotaInput, setDefaultQuotaInput] = useState(defaultQuota === null ? '' : String(defaultQuota));
   const [newSupervisorId, setNewSupervisorId] = useState('');
-  const [newPlan, setNewPlan] = useState(defaultQuota === null ? '' : String(defaultQuota));
-  const [plans, setPlans] = useState<Record<number, string>>({});
+  const [newQuotaInput, setNewQuotaInput] = useState(defaultQuota === null ? '' : String(defaultQuota));
+  /** What is typed over the saved quotas, by supervisor. */
+  const [quotaDrafts, setQuotaDrafts] = useState<Record<number, string>>({});
 
-  const invalidPlan = () => toast({ title: t('invalid-plan'), variant: 'destructive' });
+  const showInvalidQuotaToast = () => toast({ title: t('invalid-plan'), variant: 'destructive' });
 
-  const saveDefaultPlan = async () => {
-    const plan = parsePlan(defaultPlan);
-    if (plan === undefined) {
-      invalidPlan();
+  const removeDraft = (supervisorId: number) => setQuotaDrafts((current) => omit(current, [supervisorId]));
+
+  const handleDefaultQuotaSave = async () => {
+    const quota = parseQuota(defaultQuotaInput);
+    if (quota === undefined) {
+      showInvalidQuotaToast();
       return;
     }
-    await run(() => setThesisDefaultQuota(campaignId, plan), { key: 'default', success: t('default-saved') });
+    await runAction(() => setThesisDefaultQuota(campaignId, quota), { key: 'default', success: t('default-saved') });
   };
 
-  const addSupervisor = async () => {
-    const plan = parsePlan(newPlan);
-    if (plan === undefined || !newSupervisorId) {
-      invalidPlan();
+  const handleSupervisorAdd = async () => {
+    const quota = parseQuota(newQuotaInput);
+    if (quota === undefined || !newSupervisorId) {
+      showInvalidQuotaToast();
       return;
     }
-    if (
-      await run(() => setThesisQuota(campaignId, Number(newSupervisorId), plan), { key: 'add', success: t('added') })
-    ) {
+    const added = await runAction(() => setThesisQuota(campaignId, Number(newSupervisorId), quota), {
+      key: 'add',
+      success: t('added'),
+    });
+    if (added) {
       setNewSupervisorId('');
     }
   };
 
-  const savePlan = async (supervisor: ThesisSupervisor) => {
-    const plan = parsePlan(plans[supervisor.userAccountId] ?? String(supervisor.quota));
-    if (plan === undefined || plan === null) {
-      invalidPlan();
+  const handleQuotaSave = async (supervisor: ThesisSupervisor) => {
+    const quota = parseQuota(quotaDrafts[supervisor.userAccountId] ?? String(supervisor.quota));
+    if (quota === undefined || quota === null) {
+      showInvalidQuotaToast();
       return;
     }
-    await run(() => setThesisQuota(campaignId, supervisor.userAccountId, plan), {
-      key: `plan-${supervisor.userAccountId}`,
+    const saved = await runAction(() => setThesisQuota(campaignId, supervisor.userAccountId, quota), {
+      key: `quota-${supervisor.userAccountId}`,
       success: t('saved'),
     });
+    if (saved) {
+      removeDraft(supervisor.userAccountId);
+    }
   };
 
-  const candidates = staff?.filter(
-    (member) => !supervisors.some((supervisor) => supervisor.userAccountId === member.userAccountId),
-  );
+  const handleSupervisorRemove = async (supervisorId: number) => {
+    const removed = await runAction(() => removeThesisSupervisor(campaignId, supervisorId), {
+      key: `remove-${supervisorId}`,
+      success: t('removed'),
+    });
+    if (removed) {
+      removeDraft(supervisorId);
+    }
+  };
+
+  const supervisorIds = new Set(supervisors.map((supervisor) => supervisor.userAccountId));
+  const candidates = staff?.filter((member) => !supervisorIds.has(member.userAccountId));
   const total = {
     quota: sum(supervisors, (supervisor) => supervisor.quota),
     assigned: sum(supervisors, (supervisor) => supervisor.assigned),
@@ -95,18 +111,18 @@ export const SupervisorsPanel = ({ campaignId, defaultQuota, supervisors, staff 
       <Show when={canManage}>
         <div className="grid items-end gap-4 md:grid-cols-[1fr_auto]">
           <div className="flex flex-col gap-1">
-            <Label htmlFor="thesis-default-plan">{t('default-plan')}</Label>
+            <Label htmlFor="thesis-default-quota">{t('default-plan')}</Label>
             <Input
-              id="thesis-default-plan"
+              id="thesis-default-quota"
               size="small"
               type="number"
               min={0}
-              value={defaultPlan}
-              onChange={(event) => setDefaultPlan(event.target.value)}
+              value={defaultQuotaInput}
+              onChange={(event) => setDefaultQuotaInput(event.target.value)}
             />
             <Paragraph className="my-0 text-xs text-neutral-600">{t('default-plan-hint')}</Paragraph>
           </div>
-          <Button size="small" variant="secondary" loading={pendingKey === 'default'} onClick={saveDefaultPlan}>
+          <Button size="small" variant="secondary" loading={isPending('default')} onClick={handleDefaultQuotaSave}>
             {t('save')}
           </Button>
         </div>
@@ -129,17 +145,17 @@ export const SupervisorsPanel = ({ campaignId, defaultQuota, supervisors, staff 
               </Select>
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor="thesis-new-plan">{t('plan')}</Label>
+              <Label htmlFor="thesis-new-quota">{t('plan')}</Label>
               <Input
-                id="thesis-new-plan"
+                id="thesis-new-quota"
                 size="small"
                 type="number"
                 min={0}
-                value={newPlan}
-                onChange={(event) => setNewPlan(event.target.value)}
+                value={newQuotaInput}
+                onChange={(event) => setNewQuotaInput(event.target.value)}
               />
             </div>
-            <Button size="small" loading={pendingKey === 'add'} disabled={!newSupervisorId} onClick={addSupervisor}>
+            <Button size="small" loading={isPending('add')} disabled={!newSupervisorId} onClick={handleSupervisorAdd}>
               {t('add')}
             </Button>
           </div>
@@ -172,9 +188,9 @@ export const SupervisorsPanel = ({ campaignId, defaultQuota, supervisors, staff 
                       type="number"
                       min={0}
                       aria-label={t('plan')}
-                      value={plans[supervisor.userAccountId] ?? String(supervisor.quota)}
+                      value={quotaDrafts[supervisor.userAccountId] ?? String(supervisor.quota)}
                       onChange={(event) =>
-                        setPlans((current) => ({ ...current, [supervisor.userAccountId]: event.target.value }))
+                        setQuotaDrafts((current) => ({ ...current, [supervisor.userAccountId]: event.target.value }))
                       }
                     />
                   </Show>
@@ -186,8 +202,8 @@ export const SupervisorsPanel = ({ campaignId, defaultQuota, supervisors, staff 
                     <Button
                       variant="secondary"
                       size="small"
-                      loading={pendingKey === `plan-${supervisor.userAccountId}`}
-                      onClick={() => savePlan(supervisor)}
+                      loading={isPending(`quota-${supervisor.userAccountId}`)}
+                      onClick={() => handleQuotaSave(supervisor)}
                     >
                       {t('save')}
                     </Button>
@@ -196,13 +212,8 @@ export const SupervisorsPanel = ({ campaignId, defaultQuota, supervisors, staff 
                         variant="tertiary"
                         size="small"
                         className="ml-2"
-                        loading={pendingKey === `remove-${supervisor.userAccountId}`}
-                        onClick={() =>
-                          run(() => removeThesisSupervisor(campaignId, supervisor.userAccountId), {
-                            key: `remove-${supervisor.userAccountId}`,
-                            success: t('removed'),
-                          })
-                        }
+                        loading={isPending(`remove-${supervisor.userAccountId}`)}
+                        onClick={() => handleSupervisorRemove(supervisor.userAccountId)}
                       >
                         {t('remove')}
                       </Button>

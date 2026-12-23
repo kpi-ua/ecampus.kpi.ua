@@ -6,15 +6,14 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { createThesisCampaign } from '@/actions/thesis.actions';
+import { useThesisFormSubmit } from '@/components/thesis/hooks';
+import { formatAcademicYear, getAcademicYearOptions } from '@/components/thesis/utils/academic-year';
 import { Heading4, Paragraph } from '@/components/typography';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { THESIS_LEVELS, ThesisDepartment } from '@/types/models/thesis';
-
-import { useThesisFormSubmit } from '../hooks';
-import { academicYearLabel, academicYearOptions } from '../utils/academic-year';
-import { Panel } from './panel';
 
 interface Props {
   departments: ThesisDepartment[];
@@ -23,7 +22,7 @@ interface Props {
 export const CampaignForm = ({ departments }: Props) => {
   const t = useTranslations('private.thesislecturer.form');
   const tLevel = useTranslations('private.thesislecturer.level');
-  const years = academicYearOptions();
+  const years = getAcademicYearOptions();
 
   const formSchema = z.object({
     departmentId: z.string().min(1, { message: t('validation.department-required') }),
@@ -53,7 +52,7 @@ export const CampaignForm = ({ departments }: Props) => {
   );
 
   return (
-    <Panel className="mb-6">
+    <Card className="mb-6 rounded-2xl bg-white p-4 shadow-sm sm:p-6">
       <Heading4 className="mt-0 mb-4">{t('title')}</Heading4>
       <Form {...form}>
         <form onSubmit={handleSubmit} className="grid items-end gap-4 md:grid-cols-[2fr_1fr_1fr_auto]">
@@ -96,7 +95,7 @@ export const CampaignForm = ({ departments }: Props) => {
                   <SelectContent>
                     {years.map((year) => (
                       <SelectItem key={year} value={String(year)}>
-                        {academicYearLabel(year)}
+                        {formatAcademicYear(year)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -139,6 +138,6 @@ export const CampaignForm = ({ departments }: Props) => {
           )}
         </form>
       </Form>
-    </Panel>
+    </Card>
   );
 };

@@ -17,18 +17,21 @@ import { FormDialog } from './form-dialog';
 
 interface Props {
   campaignId: number;
-  work: ThesisWorkSummary | null;
+  work: ThesisWorkSummary;
   supervisors: ThesisSupervisor[];
   onClose: () => void;
 }
 
 export const AssignDialog = ({ campaignId, work, supervisors, onClose }: Props) => {
   const t = useTranslations('private.thesislecturer.assign');
-  const changes = work?.assignmentState === 'Assigned';
+  const isReassignment = work.assignmentState === 'Assigned';
 
   const formSchema = z
-    .object({ supervisorId: z.string().min(1, { message: t('validation.supervisor-required') }), comment: z.string() })
-    .refine((values) => !changes || values.comment.trim().length > 0, {
+    .object({
+      supervisorId: z.string().min(1, { message: t('validation.supervisor-required') }),
+      comment: z.string().trim(),
+    })
+    .refine((values) => !isReassignment || values.comment.length > 0, {
       path: ['comment'],
       message: t('validation.comment-required'),
     });
@@ -39,19 +42,17 @@ export const AssignDialog = ({ campaignId, work, supervisors, onClose }: Props) 
     defaultValues: { supervisorId: '', comment: '' },
   });
 
-  const candidates = supervisors.filter((supervisor) => supervisor.userAccountId !== work?.supervisorId);
+  const candidates = supervisors.filter((supervisor) => supervisor.userAccountId !== work.supervisorId);
 
   return (
     <FormDialog
-      open={!!work}
       form={form}
-      values={{ supervisorId: '', comment: '' }}
-      title={changes ? t('title-change') : t('title')}
-      description={work && t('description', { student: work.fullName, group: work.groupName })}
+      title={isReassignment ? t('title-change') : t('title')}
+      description={t('description', { student: work.fullName, group: work.groupName })}
       submit={t('submit')}
       done={t('done')}
       onSubmit={(values) =>
-        assignThesisSupervisor(campaignId, work!.studentId, Number(values.supervisorId), values.comment.trim() || null)
+        assignThesisSupervisor(campaignId, work.studentId, Number(values.supervisorId), values.comment || null)
       }
       onClose={onClose}
     >
@@ -91,7 +92,7 @@ export const AssignDialog = ({ campaignId, work, supervisors, onClose }: Props) 
         name="comment"
         render={({ field }) => (
           <FormItem className="gap-1">
-            <FormLabel>{changes ? t('comment-required') : t('comment')}</FormLabel>
+            <FormLabel>{isReassignment ? t('comment-required') : t('comment')}</FormLabel>
             <FormControl>
               <Textarea rows={3} {...field} />
             </FormControl>

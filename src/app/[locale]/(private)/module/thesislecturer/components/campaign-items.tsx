@@ -1,20 +1,20 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useForm } from 'react-hook-form';
 
 import { setThesisItems } from '@/actions/thesis.actions';
-import { Description } from '@/components/typography';
+import { useGetItemName, useThesisFormSubmit } from '@/components/thesis/hooks';
+import { Description, Paragraph } from '@/components/typography';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Form, FormField } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Show } from '@/components/utils/show';
 import { EMPTY_VALUE } from '@/lib/constants/common';
 import { formatDate } from '@/lib/utils';
-import { ThesisCampaignItem, ThesisItemSettings } from '@/types/models/thesis';
-
-import { useItemName, useThesisAction } from '../hooks';
+import { ThesisCampaignItem } from '@/types/models/thesis';
 
 interface Props {
   campaignId: number;
@@ -23,85 +23,108 @@ interface Props {
   canManage: boolean;
 }
 
-const settingsOf = (item: ThesisCampaignItem): ThesisItemSettings => ({
-  key: item.key,
-  deadline: item.deadline ? formatDate(item.deadline) : null,
-  required: item.required,
-});
+/** In the order of the campaign's items. */
+interface FormValues {
+  settings: { deadline: string; required: boolean }[];
+}
 
-/** The tab «Кампанія»: the items' deadlines and the flag «required for admission». The list itself is fixed. */
+/** The items' deadlines and the flag «required for admission». The list itself is fixed. */
 export const CampaignItems = ({ campaignId, items, canManage }: Props) => {
   const t = useTranslations('private.thesislecturer.items');
   const tCard = useTranslations('private.thesislecturer.card');
-  const itemName = useItemName();
-  const { run, pending: saving } = useThesisAction();
-  const [settings, setSettings] = useState<ThesisItemSettings[]>(() => items.map(settingsOf));
+  const getItemName = useGetItemName();
 
-  const original = new Map(items.map((item) => [item.key, settingsOf(item)]));
-  const changed = settings.filter((setting) => {
-    const before = original.get(setting.key);
-    return before?.deadline !== setting.deadline || before?.required !== setting.required;
+  const form = useForm<FormValues>({
+    defaultValues: {
+      settings: items.map((item) => ({
+        deadline: item.deadline ? formatDate(item.deadline) : '',
+        required: item.required,
+      })),
+    },
   });
+  const { dirtyFields, errors, isSubmitting } = form.formState;
 
-  const update = (key: string, patch: Partial<ThesisItemSettings>) =>
-    setSettings((current) => current.map((setting) => (setting.key === key ? { ...setting, ...patch } : setting)));
+  const isChanged = (index: number) => {
+    const dirty = dirtyFields.settings?.[index];
+    return !!dirty?.deadline || !!dirty?.required;
+  };
+  const changedCount = items.filter((_, index) => isChanged(index)).length;
 
-  const save = () => run(() => setThesisItems(campaignId, changed), { success: t('saved') });
+  const handleSubmit = useThesisFormSubmit(
+    form,
+    ({ settings }) =>
+      setThesisItems(
+        campaignId,
+        items.flatMap(({ key }, index) =>
+          isChanged(index)
+            ? [{ key, deadline: settings[index].deadline || null, required: settings[index].required }]
+            : [],
+        ),
+      ),
+    t('saved'),
+    (values) => form.reset(values),
+  );
 
   return (
-    <div className="flex flex-col gap-4">
-      <Description className="my-0">{t('hint')}</Description>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>{t('item')}</TableHead>
-            <TableHead>{t('section')}</TableHead>
-            <TableHead>{t('marked-by')}</TableHead>
-            <TableHead>{t('deadline')}</TableHead>
-            <TableHead>{t('required')}</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {items.map((item) => {
-            const setting = settings.find((candidate) => candidate.key === item.key)!;
-            return (
+    <Form {...form}>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <Description className="my-0">{t('hint')}</Description>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t('item')}</TableHead>
+              <TableHead>{t('section')}</TableHead>
+              <TableHead>{t('marked-by')}</TableHead>
+              <TableHead>{t('deadline')}</TableHead>
+              <TableHead>{t('required')}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {items.map((item, index) => (
               <TableRow key={item.key}>
-                <TableCell>{itemName(item)}</TableCell>
+                <TableCell>{getItemName(item)}</TableCell>
                 <TableCell>{tCard(`section.${item.section}`)}</TableCell>
                 <TableCell>{tCard(`marked-by.${item.markedBy}`)}</TableCell>
                 <TableCell>
                   {canManage ? (
-                    <Input
-                      type="date"
-                      className="w-44"
-                      value={setting.deadline ?? ''}
-                      onChange={(e) => update(item.key, { deadline: e.target.value || null })}
-                      aria-label={t('deadline')}
+                    <FormField
+                      control={form.control}
+                      name={`settings.${index}.deadline`}
+                      render={({ field }) => (
+                        <Input type="date" className="w-44" aria-label={t('deadline')} {...field} />
+                      )}
                     />
                   ) : (
-                    formatDate(setting.deadline) || EMPTY_VALUE
+                    formatDate(item.deadline) || EMPTY_VALUE
                   )}
                 </TableCell>
                 <TableCell>
-                  <Checkbox
-                    checked={setting.required}
-                    disabled={!canManage}
-                    onCheckedChange={(checked) => update(item.key, { required: checked === true })}
-                    aria-label={t('required')}
+                  <FormField
+                    control={form.control}
+                    name={`settings.${index}.required`}
+                    render={({ field }) => (
+                      <Checkbox
+                        checked={field.value}
+                        disabled={!canManage}
+                        onCheckedChange={(checked) => field.onChange(checked === true)}
+                        aria-label={t('required')}
+                      />
+                    )}
                   />
                 </TableCell>
               </TableRow>
-            );
-          })}
-        </TableBody>
-      </Table>
-      <Show when={canManage}>
-        <div>
-          <Button size="small" loading={saving} disabled={changed.length === 0} onClick={save}>
-            {t('save', { count: changed.length })}
-          </Button>
-        </div>
-      </Show>
-    </div>
+            ))}
+          </TableBody>
+        </Table>
+        {errors.root && <Paragraph className="my-0 text-sm text-status-danger-300">{errors.root.message}</Paragraph>}
+        <Show when={canManage}>
+          <div>
+            <Button type="submit" size="small" loading={isSubmitting} disabled={changedCount === 0}>
+              {t('save', { count: changedCount })}
+            </Button>
+          </div>
+        </Show>
+      </form>
+    </Form>
   );
 };

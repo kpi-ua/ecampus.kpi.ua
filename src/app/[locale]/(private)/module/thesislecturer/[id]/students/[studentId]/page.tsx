@@ -2,10 +2,10 @@ import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
 import { getThesisCard, getThesisDepartments, getThesisSupervisors } from '@/actions/thesis.actions';
-import { WorkCard } from '@/app/[locale]/(private)/module/thesislecturer/components/work-card';
 import { THESIS_LECTURER_PATH } from '@/app/[locale]/(private)/module/thesislecturer/constants';
-import { campaignParams } from '@/app/[locale]/(private)/module/thesislecturer/utils/campaign-params';
 import { SubLayout } from '@/app/[locale]/(private)/sub-layout';
+import { getCampaignDescriptionValues } from '@/components/thesis/utils/get-campaign-description-values';
+import { WorkCard } from '@/components/thesis/work-card';
 import { Description, Heading2 } from '@/components/typography';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Show } from '@/components/utils/show';
@@ -50,7 +50,7 @@ export default async function ThesisWorkCardPage({ params }: PageProps) {
           <Description>
             {t('card.subtitle', {
               group: work.groupName,
-              ...campaignParams(campaign, (level) => t(`level.${level}`)),
+              ...getCampaignDescriptionValues(campaign, (level) => t(`level.${level}`)),
             })}
           </Description>
         </div>

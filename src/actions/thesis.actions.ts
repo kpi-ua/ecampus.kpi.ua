@@ -31,6 +31,8 @@ import {
 
 // The route of the staff module, so that its nested campaign pages are revalidated too.
 const THESIS_LECTURER_ROUTE = '/[locale]/(private)/module/thesislecturer';
+/** The supervisor's private notes are shown on the student's card only. */
+const THESIS_CARD_ROUTE = `${THESIS_LECTURER_ROUTE}/[id]/students/[studentId]`;
 const THESIS_STUDENT_ROUTE = '/[locale]/(private)/module/thesis';
 
 /** The campaign is unknown or the user may not see it. */
@@ -233,15 +235,31 @@ export const setThesisItems = async (campaignId: number, items: ThesisItemSettin
   send('PUT', `thesis/campaigns/${campaignId}/items`, 'Failed to save the items of the campaign', { items });
 
 export const addThesisNote = async (campaignId: number, studentId: number, text: string) =>
-  send('POST', `thesis/campaigns/${campaignId}/students/${studentId}/notes`, 'Failed to add the note', { text });
+  send(
+    'POST',
+    `thesis/campaigns/${campaignId}/students/${studentId}/notes`,
+    'Failed to add the note',
+    { text },
+    THESIS_CARD_ROUTE,
+  );
 
 export const updateThesisNote = async (campaignId: number, studentId: number, noteId: number, text: string) =>
-  send('PUT', `thesis/campaigns/${campaignId}/students/${studentId}/notes/${noteId}`, 'Failed to save the note', {
-    text,
-  });
+  send(
+    'PUT',
+    `thesis/campaigns/${campaignId}/students/${studentId}/notes/${noteId}`,
+    'Failed to save the note',
+    { text },
+    THESIS_CARD_ROUTE,
+  );
 
 export const deleteThesisNote = async (campaignId: number, studentId: number, noteId: number) =>
-  send('DELETE', `thesis/campaigns/${campaignId}/students/${studentId}/notes/${noteId}`, 'Failed to delete the note');
+  send(
+    'DELETE',
+    `thesis/campaigns/${campaignId}/students/${studentId}/notes/${noteId}`,
+    'Failed to delete the note',
+    undefined,
+    THESIS_CARD_ROUTE,
+  );
 
 /** Creates the board without a `boardId`, otherwise changes it. */
 export const saveThesisBoard = async (campaignId: number, boardId: number | null, payload: ThesisBoardPayload) =>
