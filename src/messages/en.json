@@ -1564,6 +1564,7 @@
         "outdatedTitle": "This report can no longer be previewed",
         "outdatedDescription": "The saved report data is in an outdated format. Generate the report again to view it.",
         "outdatedPausedDescription": "The saved report data is in an outdated format. K-7 report generation is temporarily paused: once it resumes, generate the report again to view it.",
+        "outdatedFileWarning": "The new report replaces the current file, and if it cannot be generated, the current file is no longer available. Download it first if you need it.",
         "regenerate": "Generate again",
         "back": "Back",
         "pageHeading": "K-7 Report · {rate} FTE · {category}",
