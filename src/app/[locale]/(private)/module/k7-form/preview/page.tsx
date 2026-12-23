@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
-import { getK7FormPreview, getK7FormRequests } from '@/actions/k7-form.actions';
+import { getK7FormFilters, getK7FormPreview, getK7FormRequests } from '@/actions/k7-form.actions';
 import { SubLayout } from '@/app/[locale]/(private)/sub-layout';
 import { K7_REPORT_REQUEST_STATUS } from '@/types/models/k7-form';
 
@@ -38,6 +38,12 @@ export default async function K7PreviewPage({ searchParams }: Props) {
   ]);
   const request = requests.find((item) => item.k7ReportRequestId === requestId);
   const pdfReady = request?.status === K7_REPORT_REQUEST_STATUS.Ready && Boolean(request.s3StorageKey);
+  // Only the outdated screen offers to generate, so only it needs to know whether generation is paused.
+  const generationEnabled =
+    preview !== null ||
+    (await getK7FormFilters()
+      .then((filters) => filters.generationEnabled)
+      .catch(() => true));
 
   return (
     <SubLayout pageTitle={t('preview.title')} breadcrumbs={[[backHref, t('title')]]}>
@@ -45,7 +51,7 @@ export default async function K7PreviewPage({ searchParams }: Props) {
         {preview ? (
           <K7PreviewContent preview={preview} pdfReady={pdfReady} backHref={backHref} />
         ) : (
-          <OutdatedPreview requestId={requestId} backHref={backHref} />
+          <OutdatedPreview requestId={requestId} backHref={backHref} generationEnabled={generationEnabled} />
         )}
       </div>
     </SubLayout>

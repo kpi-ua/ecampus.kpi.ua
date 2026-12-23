@@ -13,14 +13,16 @@ import { useRouter } from '@/i18n/routing';
 interface Props {
   requestId: string;
   backHref: string;
+  generationEnabled: boolean;
 }
 
-export const OutdatedPreview = ({ requestId, backHref }: Props) => {
+export const OutdatedPreview = ({ requestId, backHref, generationEnabled }: Props) => {
   const t = useTranslations('private.k-7');
   const { toast } = useToast();
   const { errorToast } = useServerErrorToast();
   const router = useRouter();
   const [isRegenerating, setIsRegenerating] = useState(false);
+  const [isPaused, setIsPaused] = useState(!generationEnabled);
 
   const handleRegenerate = async () => {
     setIsRegenerating(true);
@@ -28,7 +30,7 @@ export const OutdatedPreview = ({ requestId, backHref }: Props) => {
     try {
       const result = await retryK7FormRequest(requestId);
       if (result.outcome === 'paused') {
-        toast({ title: t('generation.pausedTitle'), description: t('generation.pausedDescription') });
+        setIsPaused(true);
         return;
       }
       if (result.outcome === 'throttled') {
@@ -51,10 +53,14 @@ export const OutdatedPreview = ({ requestId, backHref }: Props) => {
   return (
     <Alert>
       <AlertTitle>{t('preview.outdatedTitle')}</AlertTitle>
-      <AlertDescription>{t('preview.outdatedDescription')}</AlertDescription>
-      <Button size="medium" className="mt-4" loading={isRegenerating} onClick={handleRegenerate}>
-        {t('preview.regenerate')}
-      </Button>
+      <AlertDescription>
+        {t(isPaused ? 'preview.outdatedPausedDescription' : 'preview.outdatedDescription')}
+      </AlertDescription>
+      {!isPaused && (
+        <Button size="medium" className="mt-4" loading={isRegenerating} onClick={handleRegenerate}>
+          {t('preview.regenerate')}
+        </Button>
+      )}
     </Alert>
   );
 };
