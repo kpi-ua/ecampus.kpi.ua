@@ -4,6 +4,7 @@ import qs from 'query-string';
 
 import { GROUP_COLUMNS, REPORT_COLUMNS, INTL_NAMESPACE } from '@/app/[locale]/(private)/module/deans-office/constants';
 import { loadDeansOfficeSearchParams } from '@/app/[locale]/(private)/module/deans-office/search-params';
+import { getReportCells } from '@/app/[locale]/(private)/module/deans-office/utils/get-report-cells';
 import { DEFAULT_LOCALE, LOCALE } from '@/i18n/routing';
 import { campusFetch } from '@/lib/client';
 import { createCsvResponse } from '@/lib/csv-response';
@@ -17,6 +18,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const { facultyId, groupId, semester, periodTypeId } = loadDeansOfficeSearchParams(query);
   const locale = query.get('locale') === LOCALE.EN ? LOCALE.EN : DEFAULT_LOCALE;
   const t = await getTranslations({ locale, namespace: INTL_NAMESPACE });
+  const tEnums = await getTranslations({ locale, namespace: 'global.enums' });
   const filename = `deans-office-${kind}-${formatDate(new Date())}.csv`;
 
   const badRequest = () => new Response(null, { status: 400 });
@@ -56,7 +58,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
               { skipNull: true },
             ),
             REPORT_COLUMNS.map(([, label]) => t(label)),
-            (row) => REPORT_COLUMNS.map(([key]) => row[key]),
+            (row) => getReportCells(row, tEnums).map(({ value }) => value),
           )
         : badRequest();
 
