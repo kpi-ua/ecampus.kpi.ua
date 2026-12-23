@@ -32,9 +32,13 @@ export default async function K7PreviewPage({ searchParams }: Props) {
   // The preview itself only needs the captured data, but the download button must wait for the
   // rendered file, and the details payload carries no status — so the request is looked up in the
   // grid data. A failed lookup keeps the preview readable and merely withholds the button.
+  // A lecturer may follow an administrator's link to their own report: the administered list is
+  // refused to them, but the report is in their own one.
   const [preview, requests] = await Promise.all([
     getK7FormPreview(requestId),
-    getK7FormRequests({ all: all === 'true' }).catch(() => []),
+    getK7FormRequests({ all: all === 'true' })
+      .catch(() => (all === 'true' ? getK7FormRequests({}) : []))
+      .catch(() => []),
   ]);
   const request = requests.find((item) => item.k7ReportRequestId === requestId);
   const pdfReady = request?.status === K7_REPORT_REQUEST_STATUS.Ready && Boolean(request.s3StorageKey);
@@ -56,6 +60,7 @@ export default async function K7PreviewPage({ searchParams }: Props) {
             backHref={backHref}
             generationEnabled={generationEnabled}
             fileYear={pdfReady ? request?.year : undefined}
+            isFileUnknown={!request}
           />
         )}
       </div>
