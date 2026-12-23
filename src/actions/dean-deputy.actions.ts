@@ -15,12 +15,10 @@ import {
   DeputyDeanEmployeeActivity,
   DeputyDeanDepartmentStatistics,
   DeputyDeanDepartmentSummary,
-  DeputyDeanCourseIndicators,
   DeputyDeanDepartment,
 } from '@/app/[locale]/(private)/module/dean-deputy/types';
 import { campusFetch } from '@/lib/client';
 import { PAGE_SIZE_DEFAULT } from '@/lib/constants/common';
-import { EducationLevel } from '@/types/enums/education-level';
 import { type StudentRecord, type StudentGradeJournal } from '@/types/models/dean';
 
 const getReport = async <T>(url: string): Promise<T> => {
@@ -104,34 +102,10 @@ export const getDeputyDeanDepartmentStatistics = async (departmentId: number) =>
     qs.stringifyUrl({ url: '/deputy-dean/department-statistics', query: { departmentId } }),
   );
 
-const educationLevels = {
-  bachelor: EducationLevel.Bachelor,
-  master: EducationLevel.Master,
-  phd: EducationLevel.DoctorOfPhilosophy,
-} as const;
-
-type CourseIndicatorsResponse = Omit<DeputyDeanCourseIndicators, 'educationLevel'> & {
-  educationLevel: keyof typeof educationLevels;
-};
-
-const mapCourseIndicators = (item: CourseIndicatorsResponse): DeputyDeanCourseIndicators => ({
-  ...item,
-  educationLevel: educationLevels[item.educationLevel],
-});
-
-export const getDeputyDeanDepartmentSummary = async (departmentId?: number): Promise<DeputyDeanDepartmentSummary> => {
-  const report = await getReport<DeputyDeanDepartmentSummary<CourseIndicatorsResponse>>(
+export const getDeputyDeanDepartmentSummary = async (departmentId?: number) =>
+  getReport<DeputyDeanDepartmentSummary>(
     qs.stringifyUrl({ url: '/deputy-dean/department-summary', query: { departmentId } }),
   );
-  return {
-    ...report,
-    departments: report.departments.map((department) => ({
-      ...department,
-      curriculum: department.curriculum.map(mapCourseIndicators),
-      outwardTeaching: department.outwardTeaching.map(mapCourseIndicators),
-    })),
-  };
-};
 
 export const getDeputyDeanDepartments = async () =>
   getReport<DeputyDeanDepartment[]>('/deputy-dean/monitoring/departments');

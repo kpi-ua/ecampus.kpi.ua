@@ -138,17 +138,17 @@ export interface DeputyDeanCourseIndicators {
   filledSheetCount: number;
 }
 
-export interface DeputyDeanDepartmentIndicators<TCourse = DeputyDeanCourseIndicators> {
+export interface DeputyDeanDepartmentIndicators {
   faculty: string;
   department: EntityIdName;
-  curriculum: TCourse[];
-  outwardTeaching: TCourse[];
+  curriculum: DeputyDeanCourseIndicators[];
+  outwardTeaching: DeputyDeanCourseIndicators[];
 }
 
-export interface DeputyDeanDepartmentSummary<TCourse = DeputyDeanCourseIndicators> {
+export interface DeputyDeanDepartmentSummary {
   yearId: number;
   semester: number;
-  departments: DeputyDeanDepartmentIndicators<TCourse>[];
+  departments: DeputyDeanDepartmentIndicators[];
 }
 
 export type DeputyDeanDepartment = Pick<Department, 'id' | 'name' | 'faculty'>;
