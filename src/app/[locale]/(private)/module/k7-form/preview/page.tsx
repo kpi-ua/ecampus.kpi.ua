@@ -51,7 +51,12 @@ export default async function K7PreviewPage({ searchParams }: Props) {
         {preview ? (
           <K7PreviewContent preview={preview} pdfReady={pdfReady} backHref={backHref} />
         ) : (
-          <OutdatedPreview requestId={requestId} backHref={backHref} generationEnabled={generationEnabled} />
+          <OutdatedPreview
+            requestId={requestId}
+            backHref={backHref}
+            generationEnabled={generationEnabled}
+            fileYear={pdfReady ? request?.year : undefined}
+          />
         )}
       </div>
     </SubLayout>

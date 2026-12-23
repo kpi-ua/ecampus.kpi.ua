@@ -30,6 +30,7 @@ interface Props {
 export const K7ReportErrorDialog = ({ generationEnabled, report, onClose }: Props) => {
   const t = useTranslations('private.k-7.errorDialog');
   const tGeneration = useTranslations('private.k-7.generation');
+  const tErrors = useTranslations('private.k-7.errors');
   const { toast } = useToast();
   const { errorToast } = useServerErrorToast();
   const router = useRouter();
@@ -46,6 +47,13 @@ export const K7ReportErrorDialog = ({ generationEnabled, report, onClose }: Prop
       const result = await retryK7FormRequest(report.k7ReportRequestId);
       if (result.outcome === 'paused') {
         toast({ title: tGeneration('pausedTitle'), description: tGeneration('pausedDescription') });
+      }
+      if (result.outcome === 'throttled') {
+        toast({
+          variant: 'destructive',
+          title: tErrors('throttledTitle'),
+          description: result.message ?? tErrors('throttledDescription'),
+        });
       }
       onClose();
       router.refresh();
