@@ -11,7 +11,7 @@ interface Curator {
 
 export interface Group {
   id: string;
-  name: string;
+  group: string;
   faculty: string;
   cathedra?: Cathedra;
   curator?: Curator;
