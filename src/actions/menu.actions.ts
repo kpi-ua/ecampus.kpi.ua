@@ -1,13 +1,10 @@
 'use server';
 
 import { getTranslations } from 'next-intl/server';
-import { cookies } from 'next/headers';
 import { group } from 'radash';
 
-import { TOKEN_COOKIE_NAME } from '@/lib/constants/common';
 import { MODULES } from '@/lib/constants/modules';
-import { getJWTPayload } from '@/lib/jwt';
-import { CampusJwtPayload } from '@/types/campus-jwt-payload';
+import { getUserModules } from '@/lib/session/session';
 import { ProfileArea } from '@/types/enums/profile-area';
 import { MenuGroup } from '@/types/menu-item-meta';
 import { Module } from '@/types/module';
@@ -61,16 +58,9 @@ const getMenuGroupComposer = (translation: Translation) => (modules: Module[], p
 
 export const getModuleMenuSection = async (): Promise<MenuGroup[]> => {
   try {
-    const resolvedCookies = await cookies();
-    const jwt = resolvedCookies.get(TOKEN_COOKIE_NAME)?.value;
+    const modules = await getUserModules();
 
-    if (!jwt) {
-      return [];
-    }
-
-    const jwtPayload = getJWTPayload<CampusJwtPayload>(jwt);
-
-    if (!jwtPayload) {
+    if (!modules.length) {
       return [];
     }
 
@@ -83,7 +73,7 @@ export const getModuleMenuSection = async (): Promise<MenuGroup[]> => {
     const t = await getTranslations('global.modules');
     const profileArea = userDetails.studentProfile ? ProfileArea.Student : ProfileArea.Employee;
     const isEmployee = profileArea === ProfileArea.Employee;
-    const availableModules = MODULES.filter((module) => jwtPayload.modules.includes(module.name));
+    const availableModules = MODULES.filter((module) => modules.includes(module.name));
     const groups = group(availableModules, (module) => module.group || module.name);
 
     const composeMenuGroup = getMenuGroupComposer(t);
@@ -111,7 +101,7 @@ export const getModuleMenuSection = async (): Promise<MenuGroup[]> => {
       ];
     }, []);
 
-    if (isEmployee && LMS_SYNC_ENABLED && jwtPayload.modules.includes('studysheet')) {
+    if (isEmployee && LMS_SYNC_ENABLED && modules.includes('studysheet')) {
       menuItems.push({ name: 'lms-sync', title: t('lms-sync'), url: '/module/studysheet/lms-sync' });
     }
 
