@@ -21,6 +21,8 @@ import { useToast } from '@/hooks/use-toast';
 import { useRouter } from '@/i18n/routing';
 import { K7ReportRequest } from '@/types/models/k7-form';
 
+import { DownloadPdfButton } from '../preview/components/download-pdf-button';
+
 interface Props {
   generationEnabled: boolean;
   report?: K7ReportRequest;
@@ -30,6 +32,7 @@ interface Props {
 export const K7ReportErrorDialog = ({ generationEnabled, report, onClose }: Props) => {
   const t = useTranslations('private.k-7.errorDialog');
   const tGeneration = useTranslations('private.k-7.generation');
+  const tErrors = useTranslations('private.k-7.errors');
   const { toast } = useToast();
   const { errorToast } = useServerErrorToast();
   const router = useRouter();
@@ -43,9 +46,16 @@ export const K7ReportErrorDialog = ({ generationEnabled, report, onClose }: Prop
     setIsRetrying(true);
 
     try {
-      const request = await retryK7FormRequest(report.k7ReportRequestId);
-      if (request === null) {
+      const result = await retryK7FormRequest(report.k7ReportRequestId);
+      if (result.outcome === 'paused') {
         toast({ title: tGeneration('pausedTitle'), description: tGeneration('pausedDescription') });
+      }
+      if (result.outcome === 'throttled') {
+        toast({
+          variant: 'destructive',
+          title: tErrors('throttledTitle'),
+          description: result.message ?? tErrors('throttledDescription'),
+        });
       }
       onClose();
       router.refresh();
@@ -79,6 +89,13 @@ export const K7ReportErrorDialog = ({ generationEnabled, report, onClose }: Prop
             {report?.errorMessage || t('description')}
           </DialogDescription>
         </DialogHeader>
+
+        {report?.s3StorageKey && (
+          <div className="mt-4 flex items-center justify-between gap-3 text-sm text-neutral-600">
+            {t('previousFile')}
+            <DownloadPdfButton requestId={report.k7ReportRequestId} year={report.year} />
+          </div>
+        )}
 
         <DialogFooter className="mt-6 grid grid-cols-2 gap-3 sm:grid sm:grid-cols-2">
           <DialogClose asChild>

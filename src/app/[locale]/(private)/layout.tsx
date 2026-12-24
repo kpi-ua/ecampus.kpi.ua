@@ -7,7 +7,7 @@ import { Footer } from '@/components/app-sidebar/footer';
 import { PermissionProvider } from '@/components/permission-provider';
 import { PrivacyConsentDialog } from '@/components/privacy-consent-dialog';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
-import { getUserModules } from '@/lib/jwt';
+import { getUserModules } from '@/lib/session/session';
 
 import { Header } from './header';
 

@@ -23,14 +23,14 @@ Electronic Campus (eCampus) for Igor Sikorsky Kyiv Polytechnic Institute - a ful
 
 ## Tech Stack
 
-- **Framework**: Next.js 15.4.7 (App Router with Turbopack)
+- **Framework**: Next.js 16.4.6 (App Router with Turbopack)
 - **React**: 19.1.0 with Server Components
 - **Language**: TypeScript 5+ (strict mode)
 - **Styling**: Tailwind CSS 4.1.10
 - **UI Components**: shadcn/ui (Radix UI primitives)
 - **Forms**: React Hook Form + Zod validation
 - **i18n**: next-intl (Ukrainian default, English)
-- **Backend**: External Campus API (REST with JWT auth)
+- **Backend**: External Campus API (REST; ecampus signs a short-lived ES256 token per request)
 
 ## Quick Commands
 
@@ -96,7 +96,7 @@ Strict mode enabled with:
 
 ```typescript
 import { campusFetch } from '@/lib/client';
-// Automatically injects JWT from cookies
+// Sends the session's ES256 user token (src/lib/session/) to the Campus API
 ```
 
 ### Translations
@@ -116,12 +116,22 @@ import iconUrl from './icon.svg?url'; // As URL string
 Required in `.env.development` / `.env.production`:
 
 - `CAMPUS_API_BASE_PATH` - Backend API URL
-- `MAIN_COOKIE_DOMAIN`, `ROOT_COOKIE_DOMAIN` - Cookie domains
+- `ROOT_COOKIE_DOMAIN` - domain of the `SID` cookie
 - `OLD_CAMPUS_URL` - Legacy campus URL
 - `NEXT_PUBLIC_RECAPTCHA_KEY` - reCAPTCHA v3 key
 - `APP_ENV` - `development` or `production`; in development, legacy modules open inside eCampus
 - `KPI_ID_URL` - KPI ID server URL
 - `KPI_ID_APP_ID` - KPI ID OAuth app ID
+- `KPI_ID_APP_SECRET` - secret of that KPI ID client; ecampus redeems the authorization code itself
+- `BASE_URL` - the public origin of ecampus (`https://ecampus.kpi.ua`, `https://ecampus.cloud.kpi.ua`); Better Auth
+  builds the KPI ID redirect URI from it. `BETTER_AUTH_URL`, which the cluster still sets, wins when both are set
+- `BETTER_AUTH_SECRET` - at least 32 random bytes; Better Auth encrypts and signs the session cookies with it, so
+  changing it signs everyone out
+- `BFF_SIGNING_KEY` - ECDSA P-256 private key, PKCS#8 PEM, that signs the tokens for the Campus API; optional
+  `BFF_PREVIOUS_PUBLIC_KEY` (SPKI PEM) keeps the key before a rotation in the JWKS
+
+`KPI_ID_APP_SECRET`, `BETTER_AUTH_SECRET` and `BFF_SIGNING_KEY` are secrets: in the cluster they come from Secrets Manager (`ecs/ecampus`,
+`ecs/ecampus-dev`), locally from a `.env.local` that is never committed.
 
 The server-only variables above are read at runtime and can be configured with Docker `-e` variables.
 `NEXT_PUBLIC_RECAPTCHA_KEY` remains a build-time value and cannot be overridden when the container starts.
@@ -130,9 +140,38 @@ New per-environment values must stay server-only (no `NEXT_PUBLIC_` prefix), sin
 
 ## Authentication
 
-- JWT stored in cookies
-- Middleware handles auth checks (`src/middleware/`)
-- Multiple account types: student, lecturer, curator, admin
+ecampus is a backend-for-frontend; Better Auth (`src/lib/auth/`) keeps its sessions, without a database for now
+(KBX-1789; a DynamoDB store shared by the projects is to follow). It is set up by the shared `createAuth` of `@kpi-ua/ui`
+(kpi-ua/ui-library); what is specific to ecampus is in plugins. The package comes from GitHub Packages, which
+wants a `read:packages` token even to read: see "Run project locally" and "Build container" in `README.md`.
+
+- **Session**: in encrypted cookies only: `ecampus.session_token` (signed) and `ecampus.session_data` (JWE with the
+  Campus accounts, split into chunks when large), `__Secure-` prefixed in production. Idle lifetime 1 h (the data
+  cookie; the proxy writes it again at most every 5 min), absolute 24 h (fixed at sign-in). Better Auth's
+  per-process memory database only holds a sign-in while it runs (`forgetSignIn`).
+- **One session per person**: a KPI ID sign-in holds all of the person's Campus accounts. With several, `/login/kpi-id`
+  lists them (cookie `kpi-id-accounts`) and the chosen one starts a new sign-in, which KPI ID answers without asking
+  again; that account is active. A password sign-in holds one account; `admin:user` signs an administrator in on
+  behalf of the user and keeps the administrator as `actor`.
+- **Campus API calls**: `campusFetch` and `fileUpload` sign an ES256 user token for the active account (5 min, reused
+  until 30 s before expiry; claims `iss=ecampus`, `aud=core-api`, `token_use=user`, `id`, `sub`, `sid`, `act`). The
+  public keys are at `GET /.well-known/jwks.json`. `internal/auth/*` (password check, accounts of a KPI ID person) take
+  a service token (`src/lib/session/core-auth.ts`).
+- **Sign-in**: KPI ID through Better Auth's `genericOAuth` (state, nonce and PKCE; the code redeemed with
+  `KPI_ID_APP_SECRET`, the identity token checked against KPI ID's keys). `/api/kpi-id` starts it, Better
+  Auth serves the registered redirect URI `/api/auth/callback/kpi-id`, and the after-hook of the plugin
+  `kpi-id-accounts-plugin.ts` reads the Campus accounts of `student_ids` / `employee_ids`. Every failure, Better Auth's
+  or ours, ends on `/login/kpi-id-failed?error=<code>`, which shows only the codes listed in `src/lib/kpi-id.ts`.
+  Passwords through the plugin
+  `campus-password-plugin.ts` (server-only endpoint) and `internal/auth/password`, with the Campus API's lockout. The
+  routes of Better Auth are served under `/api/auth` (`src/app/api/auth/[...all]/route.ts`).
+- **Rights**: the proxy (`src/proxy/`, Node.js runtime) requires a live session and opens `/module/<name>` only when
+  the active account's cached `modules` hold it; the Campus API checks the rights again on every call.
+- **Ending sessions**: logout deletes this browser's cookies; a copy of them stays valid until it expires, since there
+  is no store to revoke it in, and a password change or reset ends no session either. A 401 with `account_disabled`
+  drops this browser's cookies.
+- **Old campus**: the `SID` cookie on `ROOT_COOKIE_DOMAIN` still carries the Campus API's legacy session id of the
+  active account for campus.kpi.ua.
 - Code of honor acceptance required for new users
 
 ## Locales
@@ -247,7 +286,7 @@ export const ThingsTable = memo(function ThingsTable({ items, totalCount }: Prop
 
 - File location: `src/actions/<domain>.actions.ts`. The `.actions.ts` suffix is required.
 - First line: `'use server';`.
-- HTTP via `campusFetch<T>(url, init?)` from `@/lib/client` — it injects JWT and base path. Do not write `fetch()` directly.
+- HTTP via `campusFetch<T>(url, init?)` from `@/lib/client` — it adds the session's user token and base path. Do not write `fetch()` directly.
 - After mutations, call `revalidatePath('/module/<name>')` (or `'layout'` granularity when shared layout data changes). See `certificates.actions.ts` and `announcement.actions.ts`.
 - Error handling has two flavors in the codebase:
   - **Throw** on non-OK (`certificates.actions.ts`) — caller wraps in try/catch with `useServerErrorToast`.
@@ -285,8 +324,8 @@ The codebase has two coexisting styles:
 // Older modules (rating, studysheet, msg, certificates) — function declaration
 export function ThingsTable({ items }: Props) { ... }
 
-// Newer / Izvarin-authored components (auth, validate-certificate, account-selector,
-// announcements-card, announcementseditor) — arrow + const
+// Newer / Izvarin-authored components (auth, validate-certificate, announcements-card,
+// announcementseditor) — arrow + const
 export const ThingsTable = ({ items }: Props) => { ... };
 ```
 

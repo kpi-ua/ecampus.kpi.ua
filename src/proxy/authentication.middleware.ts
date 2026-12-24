@@ -1,31 +1,37 @@
-import dayjs from 'dayjs';
 import { NextRequest } from 'next/server';
+
+import { auth } from '@/lib/auth/better-auth';
+import { AuthSession, toSession } from '@/lib/session/session';
 
 import { codeOfHonorProxy } from './code-of-honor.proxy';
 import { PUBLIC_PATHS } from './contants';
 import { intlProxy } from './intl.proxy';
-import { getAuthInfo, gotoLogin, matchesAnyUrl } from './utils';
+import { gotoLogin, matchesAnyUrl, withCookies } from './utils';
 
-const isAuthenticated = (request: NextRequest) => {
-  const payload = getAuthInfo(request);
+// Through auth.handler, not auth.api: the nextCookies plugin skips the idle refresh for an RSC request, which every
+// client-side navigation is, and only the proxy can write that refresh.
+const readSession = async (request: NextRequest) => {
+  const response = await auth.handler(
+    new Request(new URL('/api/auth/get-session', request.url), { headers: request.headers }),
+  );
+  const authSession: AuthSession | null = response.ok ? await response.json() : null;
 
-  if (!payload) {
-    return false;
-  }
-
-  return payload.exp && payload.exp > dayjs().unix();
+  return { headers: response.headers, authSession };
 };
 
-export const authenticationProxy = (request: NextRequest) => {
-  const userAuthenticated = isAuthenticated(request);
+// Server Components cannot write the cookies of Better Auth, so they are passed on here: the refresh of a live session,
+// the removal of an ended one.
+export const authenticationProxy = async (request: NextRequest) => {
+  const { headers, authSession } = await readSession(request);
+  const session = authSession ? toSession(authSession) : null;
 
-  if (userAuthenticated) {
-    return codeOfHonorProxy(request);
+  if (session) {
+    return withCookies(await codeOfHonorProxy(request, session), headers);
   }
 
   if (matchesAnyUrl(request, PUBLIC_PATHS, false)) {
-    return intlProxy(request);
+    return withCookies(intlProxy(request), headers);
   }
 
-  return gotoLogin(request);
+  return withCookies(gotoLogin(request), headers);
 };

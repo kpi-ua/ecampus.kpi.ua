@@ -113,6 +113,10 @@
         "Master": "Master",
         "DoctorOfPhilosophy": "Doctor of Philosophy"
       },
+      "master-program-type": {
+        "Professional": "Professional Master",
+        "Scientific": "Scientific Master"
+      },
       "academic-degree": {
         "none": "Not specified",
         "candidate-of-sciences": "Candidate of Sciences",
@@ -233,7 +237,8 @@
       "field": {
         "username": "Email address or username",
         "password": "Password",
-        "error": "Invalid credentials"
+        "error": "Invalid credentials",
+        "locked-out": "Too many failed sign-in attempts. Try again later"
       },
       "button": {
         "login": "Sign in",
@@ -1618,7 +1623,7 @@
       },
       "generation": {
         "pausedTitle": "K-7 report generation is temporarily paused",
-        "pausedDescription": "You can still view and download existing reports while the source data is being corrected.",
+        "pausedDescription": "You can still download existing reports while the source data is being corrected. Some of them can be previewed only after they are generated again.",
         "queuedTitle": "Report request created",
         "queuedDescription": "The request status updates in the table below. The preview becomes available as soon as the data is ready.",
         "alreadyQueuedTitle": "The report is already being generated",
@@ -1627,6 +1632,7 @@
       "errorDialog": {
         "title": "Failed to generate report",
         "description": "An error occurred while collecting data. Please try again.",
+        "previousFile": "The earlier file is still available.",
         "close": "Close",
         "retry": "Try again"
       },
@@ -1647,6 +1653,14 @@
       "preview": {
         "title": "Report preview",
         "snapshotAt": "Data as of {date}",
+        "outdatedTitle": "This report can no longer be previewed",
+        "outdatedDescription": "The saved report data is in an outdated format. Generate the report again to view it.",
+        "outdatedPausedDescription": "The saved report data is in an outdated format. K-7 report generation is temporarily paused: once it resumes, generate the report again to view it.",
+        "outdatedFileNotice": "The current file stays available until the new one replaces it.",
+        "generatingTitle": "This report is being generated",
+        "generatingDescription": "The preview becomes available as soon as the data is ready. Refresh the page in a few minutes.",
+        "generatingFileNotice": "Until then you can download the earlier file.",
+        "regenerate": "Generate again",
         "back": "Back",
         "pageHeading": "K-7 Report · {rate} FTE · {category}",
         "section": "Section {number}. — {title}",
@@ -1665,6 +1679,7 @@
         },
         "educationLevel": {
           "bachelor": "bachelor's students",
+          "master": "master's students",
           "masterProfessional": "master's students (professional)",
           "masterScientific": "master's students (scientific)",
           "phd": "PhD students",
