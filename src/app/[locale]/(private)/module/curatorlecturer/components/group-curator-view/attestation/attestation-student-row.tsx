@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Fragment, useState } from 'react';
+import { Fragment } from 'react';
 
 import { CuratorStudentAttestation } from '@/app/[locale]/(private)/module/curatorlecturer/types';
 import { Badge } from '@/components/ui/badge';
@@ -10,16 +10,18 @@ import { TableExpandButton } from '@/components/ui/table-expand-button';
 import { Show } from '@/components/utils/show';
 import { EMPTY_VALUE } from '@/lib/constants/common';
 
+import { AttestationMarkLecturers } from './attestation-mark-lecturers';
 import { AttestationResultCells } from './attestation-result-cells';
 
 interface Props {
   showRepeated: boolean;
   student: CuratorStudentAttestation;
+  expanded: boolean;
+  onToggle: () => void;
 }
 
-export const AttestationStudentRow = ({ student, showRepeated }: Props) => {
+export const AttestationStudentRow = ({ student, showRepeated, expanded, onToggle }: Props) => {
   const t = useTranslations('private.curatorlecturer.group-curator.results');
-  const [expanded, setExpanded] = useState(false);
 
   return (
     <Fragment>
@@ -35,7 +37,7 @@ export const AttestationStudentRow = ({ student, showRepeated }: Props) => {
         <AttestationResultCells totals={student} />
         <TableCell className="w-12 text-right">
           <Show when={student.disciplines.length > 0}>
-            <TableExpandButton expanded={expanded} onToggle={() => setExpanded((current) => !current)} />
+            <TableExpandButton expanded={expanded} onToggle={onToggle} />
           </Show>
         </TableCell>
       </TableRow>
@@ -47,6 +49,7 @@ export const AttestationStudentRow = ({ student, showRepeated }: Props) => {
           >
             <TableCell className="pl-6">
               {discipline.lecturerName} — {discipline.name}
+              <AttestationMarkLecturers results={discipline.results} />
             </TableCell>
             <Show when={showRepeated}>
               <TableCell>

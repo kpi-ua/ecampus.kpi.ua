@@ -1385,9 +1385,18 @@
           "survey-count": "Кількість пройдених опитувань",
           "expand-surveys": "Показати опитування студента",
           "collapse-surveys": "Сховати опитування студента",
-          "empty": "Результатів поки немає"
+          "empty": "Результатів поки немає",
+          "attestation": "Атестація",
+          "result": "Результат",
+          "expand-all-disciplines": "Розгорнути всі",
+          "collapse-all-disciplines": "Згорнути всі",
+          "entered-by": "Хто виставив оцінку",
+          "entered-by-other": "{count, plural, one {Оцінку виставив інший викладач} other {Оцінки виставили інші викладачі}}: {lecturers}"
         },
         "export": "Завантажити excel",
+        "export-menu": "Завантажити",
+        "export-summary": "Зведення за студентами",
+        "export-marks": "Усі оцінки",
         "administration": {
           "validation": {
             "required": "Укажіть дату початку та дату завершення.",
@@ -1788,6 +1797,7 @@
       "details": "Опис навчальної групи",
       "discipline": "Дисципліна",
       "empty": "Дані відсутні",
+      "entered-by": "Хто виставив оцінку",
       "export": "Завантажити CSV",
       "facultyId": "Факультет",
       "first-semester": "Перше",
