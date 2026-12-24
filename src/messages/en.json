@@ -1825,8 +1825,7 @@
         "not-admitted": "Not admitted",
         "not-graded": "Not graded",
         "no": "No",
-        "agreed": "Agreed {date}",
-        "agreed-without-date": "Agreed",
+        "agreed": "Agreed",
         "not-agreed": "Not agreed",
         "part-0": "Main sheet",
         "part-1": "First additional sheet",
@@ -1864,7 +1863,6 @@
         "open": "Open"
       },
       "export": "Export to Excel",
-      "unknown": "No data",
       "allDepartments": "All departments",
       "allCourses": "All years",
       "total": "Total",

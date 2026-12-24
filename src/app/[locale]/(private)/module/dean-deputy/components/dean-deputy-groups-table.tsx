@@ -185,20 +185,12 @@ export const DeputyDeanGroupsTable = ({ groups }: Props) => {
                                     </TableCell>
                                     <TableCell className="break-words">{student.status}</TableCell>
                                     <TableCell className="break-words">
-                                      {student.hasAgreement == null ? (
-                                        <Badge variant="neutral" className="border">
-                                          {t('unknown')}
-                                        </Badge>
-                                      ) : (
-                                        <Badge
-                                          className="border whitespace-nowrap"
-                                          variant={student.hasAgreement ? 'success' : 'error'}
-                                        >
-                                          {student.hasAgreement
-                                            ? t('values.agreed-without-date')
-                                            : t('values.not-agreed')}
-                                        </Badge>
-                                      )}
+                                      <Badge
+                                        className="border whitespace-nowrap"
+                                        variant={student.acceptedAt ? 'success' : 'error'}
+                                      >
+                                        {student.acceptedAt ? t('values.agreed') : t('values.not-agreed')}
+                                      </Badge>
                                     </TableCell>
                                     <TableCell>
                                       {student.acceptedAt

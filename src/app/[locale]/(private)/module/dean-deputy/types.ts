@@ -34,7 +34,6 @@ export interface DeputyDeanAgreement {
   status: string;
   group: EntityIdName;
   department: string;
-  hasAgreement: boolean | null;
   acceptedAt: string | null;
 }
 
