@@ -1,6 +1,10 @@
 import { getTranslations } from 'next-intl/server';
 
-import { DeputyDeanExamStatus, DeputyDeanMarkStatus } from '@/app/[locale]/(private)/module/dean-deputy/constants';
+import {
+  DeputyDeanExamStatus,
+  DeputyDeanMarkStatus,
+  EXAM_RESULT_COLUMNS,
+} from '@/app/[locale]/(private)/module/dean-deputy/constants';
 import { DeputyDeanExamResult } from '@/app/[locale]/(private)/module/dean-deputy/types';
 import { Paragraph } from '@/components/typography';
 import { Table, TableBody, TableCell, TableEmptyRow, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -29,7 +33,7 @@ export const DeputyDeanResultsTable = async ({ results }: Props) => {
     <Table>
       <TableHeader>
         <TableRow>
-          {(['discipline', 'controlForm', 'examiner', 'eventDate', 'mark'] as const).map((column) => (
+          {EXAM_RESULT_COLUMNS.map((column) => (
             <TableHead key={column}>{t(`columns.${column}`)}</TableHead>
           ))}
         </TableRow>
@@ -70,7 +74,7 @@ export const DeputyDeanResultsTable = async ({ results }: Props) => {
           </TableRow>
         ))}
         <Show when={!results.length}>
-          <TableEmptyRow colSpan={5}>
+          <TableEmptyRow colSpan={EXAM_RESULT_COLUMNS.length}>
             <Paragraph className="my-0 py-10 text-center text-sm text-muted-foreground">{t('noResults')}</Paragraph>
           </TableEmptyRow>
         </Show>

@@ -9,7 +9,11 @@ import {
 } from '@/actions/dean-deputy.actions';
 import { DeputyDeanPageLayout } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-page-layout';
 import { DeputyDeanReportHeader } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-report-header';
-import { DeputyDeanView } from '@/app/[locale]/(private)/module/dean-deputy/constants';
+import {
+  DeputyDeanView,
+  STUDENT_RECORD_TABS,
+  STUDENT_TABS,
+} from '@/app/[locale]/(private)/module/dean-deputy/constants';
 import { StudentAttestationTable } from '@/app/[locale]/(private)/module/dean/(directory)/students/[studentId]/components/student-attestation-table';
 import { StudentSummary } from '@/app/[locale]/(private)/module/dean/(directory)/students/[studentId]/components/student-summary';
 import { StudentSurveyTable } from '@/app/[locale]/(private)/module/dean/(directory)/students/[studentId]/components/student-survey-table';
@@ -71,7 +75,7 @@ export default async function StudentResultsPage({ params, searchParams }: Props
       <Tabs defaultValue="surveys" className="min-w-0">
         <div className="overflow-x-auto">
           <TabsList size="small">
-            {['surveys', 'calendar', 'monitoring', 'session'].map((tab) => (
+            {STUDENT_TABS.map((tab) => (
               <TabsTrigger key={tab} value={tab}>
                 {t(`studentTabs.${tab}`)}
               </TabsTrigger>
@@ -91,7 +95,7 @@ export default async function StudentResultsPage({ params, searchParams }: Props
             </TabsContent>
           </>
         ) : (
-          ['surveys', 'calendar', 'monitoring'].map((tab) => (
+          STUDENT_RECORD_TABS.map((tab) => (
             <TabsContent key={tab} value={tab}>
               <Paragraph className="my-0 py-12 text-center text-muted-foreground">{t(recordError)}</Paragraph>
             </TabsContent>

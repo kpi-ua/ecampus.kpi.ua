@@ -24,6 +24,11 @@ export const MONITORING_VIEWS = [
   DeputyDeanView.Summary,
 ] as const;
 
+export const STUDENT_RECORD_TABS = ['surveys', 'calendar', 'monitoring'] as const;
+export const STUDENT_TABS = [...STUDENT_RECORD_TABS, 'session'] as const;
+
+export const EXAM_RESULT_COLUMNS = ['discipline', 'controlForm', 'examiner', 'eventDate', 'mark'] as const;
+
 export const DEPUTY_DEAN_PATH = '/module/dean-deputy';
 
 export enum DeputyDeanExamStatus {
