@@ -5,7 +5,8 @@ import { redirect } from 'next/navigation';
 
 import { campusFetch } from '@/lib/client';
 import { USER_PROFILE_CACHE_TAG } from '@/lib/constants/common';
-import { Contact, ContactType } from '@/types/models/contact';
+import { ContactType } from '@/types/enums/contact-type';
+import { Contact } from '@/types/models/contact';
 
 export async function getContacts() {
   try {
@@ -17,21 +18,11 @@ export async function getContacts() {
   }
 }
 
-export async function getContactTypes() {
-  try {
-    const response = await campusFetch<ContactType[]>('profile/contacts/types');
-
-    return response.json();
-  } catch (error) {
-    return [];
-  }
-}
-
-export async function createContact(typeId: number, value: string) {
+export async function createContact(type: ContactType, value: string) {
   try {
     await campusFetch('profile/contacts', {
       method: 'POST',
-      body: JSON.stringify({ typeId, value }),
+      body: JSON.stringify({ type, value }),
     });
 
     updateTag(USER_PROFILE_CACHE_TAG);
@@ -40,11 +31,11 @@ export async function createContact(typeId: number, value: string) {
   }
 }
 
-export async function updateContact(id: number, typeId: number, value: string) {
+export async function updateContact(id: number, type: ContactType, value: string) {
   try {
     await campusFetch(`profile/contacts/${id}`, {
       method: 'PUT',
-      body: JSON.stringify({ typeId, value }),
+      body: JSON.stringify({ type, value }),
     });
 
     updateTag(USER_PROFILE_CACHE_TAG);

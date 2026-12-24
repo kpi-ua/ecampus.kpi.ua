@@ -11,13 +11,19 @@ import {
   K7_ACHIEVEMENT_WORK_TYPE,
   K7FormFilters,
   K7FormLecturer,
+  K7FormPreviewResult,
   K7HtmlPreview,
   K7ReportRequest,
   K7ReportRequestFilter,
   K7ReportRequestDetails,
+  RetryK7FormRequestResult,
 } from '@/types/models/k7-form';
 
+const GONE = 410;
+const CONFLICT = 409;
 const TOO_MANY_REQUESTS = 429;
+const SERVICE_UNAVAILABLE = 503;
+const GENERATION_ENABLED_HEADER = 'K7-Generation-Enabled';
 
 export const getK7FormLecturers = async (departmentId: number): Promise<K7FormLecturer[]> => {
   const url = qs.stringifyUrl({ url: '/k7-form/lecturers', query: { departmentId } });
@@ -86,13 +92,16 @@ const normalizeK7FormPreview = (response: K7ReportRequestDetails): K7HtmlPreview
 
 export const getK7FormFilters = async (targetAccountId?: number): Promise<K7FormFilters> => {
   const url = qs.stringifyUrl({ url: '/k7-form/filters', query: { targetAccountId } });
-  const response = await campusFetch<K7FormFilters>(url);
+  const response = await campusFetch<Omit<K7FormFilters, 'generationEnabled'>>(url);
 
   if (!response.ok) {
     throw new Error(`Failed to fetch K-7 filters: ${response.status} ${response.statusText}`);
   }
 
-  return response.json();
+  return {
+    ...(await response.json()),
+    generationEnabled: response.headers.get(GENERATION_ENABLED_HEADER) !== 'false',
+  };
 };
 
 export const getK7FormRequests = async ({
@@ -109,6 +118,19 @@ export const getK7FormRequests = async ({
   return response.json();
 };
 
+// The backend allows one report per lecturer every few minutes; it answers 429 with a message
+// that is ready to show and a Retry-After header.
+const readThrottled = async (response: Response) => {
+  const retryAfter = Number(response.headers.get('Retry-After'));
+  const body = (await response.json().catch(() => null)) as { message?: string } | null;
+
+  return {
+    outcome: 'throttled' as const,
+    message: body?.message ?? null,
+    retryAfterSeconds: Number.isFinite(retryAfter) ? retryAfter : null,
+  };
+};
+
 export const createK7FormRequest = async (input: CreateK7ReportRequestInput): Promise<CreateK7FormRequestResult> => {
   const response = await campusFetch<K7ReportRequest>('/k7-form/requests', {
     method: 'POST',
@@ -116,17 +138,12 @@ export const createK7FormRequest = async (input: CreateK7ReportRequestInput): Pr
     body: JSON.stringify(input),
   });
 
-  // The backend allows one report per lecturer every few minutes; it answers 429 with a message
-  // that is ready to show and a Retry-After header.
-  if (response.status === TOO_MANY_REQUESTS) {
-    const retryAfter = Number(response.headers.get('Retry-After'));
-    const body = (await response.json().catch(() => null)) as { message?: string } | null;
+  if (response.status === SERVICE_UNAVAILABLE && response.headers.get(GENERATION_ENABLED_HEADER) === 'false') {
+    return { outcome: 'paused' };
+  }
 
-    return {
-      outcome: 'throttled',
-      message: body?.message ?? null,
-      retryAfterSeconds: Number.isFinite(retryAfter) ? retryAfter : null,
-    };
+  if (response.status === TOO_MANY_REQUESTS) {
+    return readThrottled(response);
   }
 
   if (!response.ok) {
@@ -140,28 +157,44 @@ export const createK7FormRequest = async (input: CreateK7ReportRequestInput): Pr
   return { outcome: 'created', request };
 };
 
-export const retryK7FormRequest = async (requestId: string): Promise<K7ReportRequest> => {
+export const retryK7FormRequest = async (requestId: string): Promise<RetryK7FormRequestResult> => {
   const response = await campusFetch<K7ReportRequest>(`/k7-form/requests/${requestId}/retry`, { method: 'POST' });
 
-  if (!response.ok) {
+  if (response.status === SERVICE_UNAVAILABLE && response.headers.get(GENERATION_ENABLED_HEADER) === 'false') {
+    return { outcome: 'paused' };
+  }
+
+  if (response.status === TOO_MANY_REQUESTS) {
+    return readThrottled(response);
+  }
+
+  // 409 means the request is already waiting in the queue, which is what a retry asks for.
+  if (!response.ok && response.status !== CONFLICT) {
     throw new Error(`Failed to retry K-7 request: ${response.status} ${response.statusText}`);
   }
 
-  const request = await response.json();
   // The dashboard scopes are separate pages under the same route layout.
   revalidatePath('/[locale]/(private)/module/k7-form', 'layout');
 
-  return request;
+  return { outcome: 'queued' };
 };
 
-export const getK7FormPreview = async (requestId: string): Promise<K7HtmlPreview> => {
+export const getK7FormPreview = async (requestId: string): Promise<K7FormPreviewResult> => {
   const response = await campusFetch<K7ReportRequestDetails>(`/k7-form/requests/${requestId}`);
+
+  if (response.status === GONE) {
+    return { outcome: 'outdated' };
+  }
+
+  if (response.status === CONFLICT) {
+    return { outcome: 'notReady' };
+  }
 
   if (!response.ok) {
     throw new Error(`Failed to fetch K-7 preview: ${response.status} ${response.statusText}`);
   }
 
-  return normalizeK7FormPreview(await response.json());
+  return { outcome: 'available', preview: normalizeK7FormPreview(await response.json()) };
 };
 
 export const getK7FormPdf = async (requestId: string): Promise<Blob> => {

@@ -1,4 +1,5 @@
 import { EducationLevel } from '@/types/enums/education-level';
+import { MasterProgramType } from '@/types/enums/master-program-type';
 
 import { EntityIdName } from './entity-id-name';
 
@@ -23,6 +24,7 @@ export interface K7FormCathedra extends EntityIdName {
 }
 
 export interface K7FormFilters {
+  generationEnabled: boolean;
   years: number[];
   profiles: K7FormLecturerProfile[];
   lecturers: K7FormLecturer[];
@@ -67,7 +69,18 @@ export interface K7ReportRequestFilter {
 
 export type CreateK7FormRequestResult =
   | { outcome: 'created'; request: K7ReportRequest }
+  | { outcome: 'paused' }
   | { outcome: 'throttled'; message: string | null; retryAfterSeconds: number | null };
+
+export type RetryK7FormRequestResult =
+  | { outcome: 'queued' }
+  | Exclude<CreateK7FormRequestResult, { outcome: 'created' }>;
+
+/** `outdated`: the stored data can no longer be read and the report has to be generated again. */
+export type K7FormPreviewResult =
+  | { outcome: 'available'; preview: K7HtmlPreview }
+  | { outcome: 'outdated' }
+  | { outcome: 'notReady' };
 
 export interface CreateK7ReportRequestInput {
   targetUserAccountId?: number;
@@ -113,6 +126,9 @@ export const K7_EMPLOYEE_CATEGORY = {
 
 export type K7EmployeeCategory = (typeof K7_EMPLOYEE_CATEGORY)[keyof typeof K7_EMPLOYEE_CATEGORY];
 
+// Sent in educationLevel, without masterProgramType, by a core-api older than KBX-1798.
+export type K7LegacyEducationLevel = 'MasterProfessional' | 'MasterScientific' | 'PhD' | 'Other';
+
 export interface K7OtherEducationalActivity {
   employeeCategory: K7EmployeeCategory;
   employeeId: number;
@@ -120,7 +136,8 @@ export interface K7OtherEducationalActivity {
   position: string;
   salary: number;
   workType: string;
-  educationLevel: EducationLevel;
+  educationLevel: EducationLevel | K7LegacyEducationLevel | null;
+  masterProgramType?: MasterProgramType | null;
   course: number | null;
   groupCodesSem1: string | null;
   studentCountSem1: number;

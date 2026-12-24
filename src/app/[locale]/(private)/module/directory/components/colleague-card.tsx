@@ -5,18 +5,16 @@ import Link from 'next/link';
 import { Paragraph } from '@/components/typography';
 import { Card, CardContent, CardTitle } from '@/components/ui/card';
 import { ColleagueContact } from '@/types/models/colleague-contact';
-import { ContactType } from '@/types/models/contact';
 
 import { ContactList } from './contact-list';
 import { useSplitContacts } from './use-split-contacts';
 
 interface ColleagueCardProps {
   colleague: ColleagueContact;
-  contactTypes: ContactType[];
 }
 
-export function ColleagueCard({ colleague, contactTypes }: ColleagueCardProps) {
-  const { academicContacts, otherContacts } = useSplitContacts(colleague.contacts, contactTypes);
+export function ColleagueCard({ colleague }: ColleagueCardProps) {
+  const { academicContacts, otherContacts } = useSplitContacts(colleague.contacts);
 
   return (
     <Card className="w-full">

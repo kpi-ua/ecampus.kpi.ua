@@ -10,9 +10,18 @@ The information system "Electronic Campus of Igor Sikorsky Kyiv Polytechnic Inst
 ## Environment variables
 
 - CAMPUS_API_BASE_PATH - Campus API URL. Dev value: `https://dev-api.campus.cloud.kpi.ua`
-- MAIN_COOKIE_DOMAIN - Main site cookie domain name (for ecampus-token). Dev value: `localhost`
 - ROOT_COOKIE_DOMAIN - Root site cookie domain name (for SID). Dev value: `localhost`
 - NEXT_PUBLIC_RECAPTCHA_KEY - Google ReCaptcha v3 public key. Dev value: `6LeMy30qAAAAAIC6KUhNfReP-Us5wkrkp3FLfOgl`
+- APP_ENV - `development` or `production`; in development, legacy modules open inside eCampus. Dev value: `development`
+- KPI_ID_URL - KPI ID server URL. Dev value: `https://auth.cloud.kpi.ua`
+- KPI_ID_APP_ID - KPI ID OAuth app ID. Dev value: `db7424d3-518d-4676-8df8-e6c5d77b67a6`
+- KPI_ID_APP_SECRET - secret of the KPI ID client (secret; put it in `.env.local`)
+- BASE_URL - the public origin of ecampus; Better Auth reads it, and `BETTER_AUTH_URL` wins when both are set. Dev value: `http://localhost:3000`
+- BETTER_AUTH_SECRET - secret of the session cookies (secret; put it in `.env.local`, e.g. from `openssl rand -base64 32`)
+- BFF_SIGNING_KEY - ECDSA P-256 private key (PKCS#8 PEM) that signs the tokens for the Campus API (secret; put it in
+  `.env.local`, e.g. from `openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256`)
+
+The same Docker image is used for every environment: set the variables without the `NEXT_PUBLIC_` prefix when the container starts, not as build arguments. `NEXT_PUBLIC_*` values are embedded at build time.
 
 ## Run project locally
 
@@ -20,6 +29,13 @@ Use Node.js 24 and pnpm 12.5.1 (pinned in `package.json`). Install pnpm first if
 
 ```shell
 npm install --global pnpm@12.5.1
+```
+
+The UI kit `@kpi-ua/ui` comes from GitHub Packages, which wants a token even to read. Create a GitHub token (classic)
+with the `read:packages` scope and give it to pnpm once; it is kept in your user configuration, not in the project:
+
+```shell
+pnpm config set //npm.pkg.github.com/:_authToken <token>
 ```
 
 ```shell
@@ -49,8 +65,10 @@ pnpm run storybook
 
 ### Build container
 
+The build reads the GitHub token from the variable `GITHUB_PACKAGES_TOKEN`; it does not stay in the image.
+
 ```shell
-docker build ./ --file ./Dockerfile --tag kpiua/ecampus.kpi.ua:latest
+docker build ./ --file ./Dockerfile --secret id=github_packages_token,env=GITHUB_PACKAGES_TOKEN --tag kpiua/ecampus.kpi.ua:latest
 ```
 
 ### Run
@@ -72,7 +90,6 @@ or
 ```shell
 docker run --rm -it \
   -e CAMPUS_API_BASE_PATH=https://dev-api.campus.cloud.kpi.ua \
-  -e MAIN_COOKIE_DOMAIN=localhost \
   -e ROOT_COOKIE_DOMAIN=localhost \
   -e NEXT_PUBLIC_RECAPTCHA_KEY=6LeMy30qAAAAAIC6KUhNfReP-Us5wkrkp3FLfOgl \
   -p 3000:3000/tcp kpiua/ecampus.kpi.ua:latest

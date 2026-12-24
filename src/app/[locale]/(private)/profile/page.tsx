@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 
 import { getUserDetails } from '@/actions/auth.actions';
-import { getContacts, getContactTypes } from '@/actions/profile.actions';
+import { getContacts } from '@/actions/profile.actions';
 import { CodeOfHonor } from '@/app/[locale]/(private)/profile/components/code-of-honor';
 import { Contacts } from '@/app/[locale]/(private)/profile/components/contacts';
 import { InfoBlock } from '@/app/[locale]/(private)/profile/components/info-block';
@@ -26,7 +26,6 @@ export default async function Page() {
   const user = await getUserDetails();
 
   const contacts = await getContacts();
-  const contactTypes = await getContactTypes();
 
   if (!user) {
     return null;
@@ -41,7 +40,7 @@ export default async function Page() {
           <InfoBlock user={user} className="h-fit w-full" />
           <Card className="h-fit w-full">
             <CardContent className="flex flex-col gap-6 space-y-1.5 p-9">
-              <Contacts corporateEmail={user.corporateEmail} contacts={contacts} contactTypes={contactTypes} />
+              <Contacts corporateEmail={user.corporateEmail} contacts={contacts} />
               {user.intellectProfile && <IntellectPublicationInfo user={user} />}
               <CodeOfHonor user={user} />
             </CardContent>

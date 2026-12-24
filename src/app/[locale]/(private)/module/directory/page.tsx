@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
-import { getColleagueContacts, getColleagueContactTypes } from '@/actions/colleague-contacts.actions';
+import { getColleagueContacts } from '@/actions/colleague-contacts.actions';
 import { Description } from '@/components/typography';
 import { Heading2 } from '@/components/typography/headers';
 import { LocaleProps } from '@/types/locale-props';
@@ -27,15 +27,14 @@ export default async function DirectoryPage({ params }: LocaleProps) {
 
   const t = await getTranslations(INTL_NAMESPACE);
 
-  // Fetch both in parallel to reduce load time
-  const [colleagues, contactTypes] = await Promise.all([getColleagueContacts(), getColleagueContactTypes()]);
+  const colleagues = await getColleagueContacts();
 
   return (
     <SubLayout pageTitle={t('title')}>
       <div className="col-span-12">
         <Heading2>{t('title')}</Heading2>
         <Description>{t('subtitle')}</Description>
-        <ColleagueContactsList colleagues={colleagues} contactTypes={contactTypes} />
+        <ColleagueContactsList colleagues={colleagues} />
       </div>
     </SubLayout>
   );

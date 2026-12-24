@@ -3,9 +3,6 @@ import { trim } from 'radash';
 import UrlPattern from 'url-pattern';
 
 import { LOCALES } from '@/i18n/routing';
-import { TOKEN_COOKIE_NAME } from '@/lib/constants/common';
-import { getJWTPayload } from '@/lib/jwt';
-import { CampusJwtPayload } from '@/types/campus-jwt-payload';
 
 import { LOGIN_PATH, NOT_FOUND_PATH, ROOT_PATH } from './contants';
 
@@ -55,18 +52,17 @@ export const matchesUrl = (request: NextRequest, url: string, strict = true) => 
 export const matchesAnyUrl = (request: NextRequest, urls: string[], strict = true) =>
   urls.some((url) => matchesUrl(request, url, strict));
 
-export const getAuthInfo = (request: NextRequest) => {
-  const token = request.cookies.get(TOKEN_COOKIE_NAME)?.value;
+const getCookieName = (cookie: string) => cookie.slice(0, cookie.indexOf('='));
 
-  if (!token) {
-    return undefined;
-  }
+// Passes on the cookies Better Auth has written. One that the response already sets wins: the session dropped after
+// account_disabled must not come back with a refresh made in the same request.
+export const withCookies = (response: NextResponse, headers: Headers) => {
+  const written = new Set(response.headers.getSetCookie().map(getCookieName));
 
-  try {
-    const payload = getJWTPayload<CampusJwtPayload>(token);
+  headers
+    .getSetCookie()
+    .filter((cookie) => !written.has(getCookieName(cookie)))
+    .forEach((cookie) => response.headers.append('set-cookie', cookie));
 
-    return payload ?? undefined;
-  } catch (error) {
-    return undefined;
-  }
+  return response;
 };

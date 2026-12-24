@@ -2,6 +2,7 @@ name: Build PR ecampus.kpi.ua
 
 permissions:
   contents: read
+  packages: read
 
 on:
   pull_request:
@@ -27,9 +28,14 @@ jobs:
         with:
           runtime: node@24
           cache: true
+          install: false # it would run without the token
 
       - name: Install Dependencies
-        run: pnpm install --frozen-lockfile
+        run: |
+          echo '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' > ~/.npmrc
+          pnpm install --frozen-lockfile
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Lint
         run: pnpm run lint
