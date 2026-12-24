@@ -10,14 +10,13 @@ The information system "Electronic Campus of Igor Sikorsky Kyiv Polytechnic Inst
 ## Environment variables
 
 - CAMPUS_API_BASE_PATH - Campus API URL. Dev value: `https://dev-api.campus.cloud.kpi.ua`
-- MAIN_COOKIE_DOMAIN - Main site cookie domain name (only to delete the old ecampus-token cookie). Dev value: `localhost`
 - ROOT_COOKIE_DOMAIN - Root site cookie domain name (for SID). Dev value: `localhost`
 - NEXT_PUBLIC_RECAPTCHA_KEY - Google ReCaptcha v3 public key. Dev value: `6LeMy30qAAAAAIC6KUhNfReP-Us5wkrkp3FLfOgl`
 - APP_ENV - `development` or `production`; in development, legacy modules open inside eCampus. Dev value: `development`
 - KPI_ID_URL - KPI ID server URL. Dev value: `https://auth.cloud.kpi.ua`
 - KPI_ID_APP_ID - KPI ID OAuth app ID. Dev value: `db7424d3-518d-4676-8df8-e6c5d77b67a6`
 - KPI_ID_APP_SECRET - secret of the KPI ID client (secret; put it in `.env.local`)
-- BETTER_AUTH_URL - the public origin of ecampus. Dev value: `http://localhost:3000`
+- BASE_URL - the public origin of ecampus; Better Auth reads it, and `BETTER_AUTH_URL` wins when both are set. Dev value: `http://localhost:3000`
 - BETTER_AUTH_SECRET - secret of the session cookies (secret; put it in `.env.local`, e.g. from `openssl rand -base64 32`)
 - BFF_SIGNING_KEY - ECDSA P-256 private key (PKCS#8 PEM) that signs the tokens for the Campus API (secret; put it in
   `.env.local`, e.g. from `openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256`)
@@ -91,7 +90,6 @@ or
 ```shell
 docker run --rm -it \
   -e CAMPUS_API_BASE_PATH=https://dev-api.campus.cloud.kpi.ua \
-  -e MAIN_COOKIE_DOMAIN=localhost \
   -e ROOT_COOKIE_DOMAIN=localhost \
   -e NEXT_PUBLIC_RECAPTCHA_KEY=6LeMy30qAAAAAIC6KUhNfReP-Us5wkrkp3FLfOgl \
   -p 3000:3000/tcp kpiua/ecampus.kpi.ua:latest

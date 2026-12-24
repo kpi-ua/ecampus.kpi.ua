@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 
 import { DEFAULT_LOCALE, LOCALES } from '@/i18n/routing';
+import { auth } from '@/lib/auth/better-auth';
 import { getClientAddress } from '@/lib/auth/utils';
 import { getSessionUserToken, isAccountDisabledResponse } from '@/lib/session/session';
 import { Session } from '@/types/models/session';
@@ -9,7 +10,7 @@ import { User } from '@/types/models/user';
 import { authorizationProxy } from './authorization.proxy';
 import { CODE_OF_HONOR_PATH } from './contants';
 import { intlProxy } from './intl.proxy';
-import { dropStaleCookies, gotoLogin, gotoRoot, matchesUrl, redirectWithIntl } from './utils';
+import { gotoLogin, gotoRoot, matchesUrl, redirectWithIntl, withCookies } from './utils';
 
 // The proxy cannot use campusFetch, which reads the request through next/headers: it calls the Campus API itself.
 const fetchProfile = async (request: NextRequest, session: Session) => {
@@ -32,7 +33,9 @@ export const codeOfHonorProxy = async (request: NextRequest, session: Session) =
     const response = await fetchProfile(request, session);
 
     if (await isAccountDisabledResponse(response)) {
-      return dropStaleCookies(request, gotoLogin(request));
+      const { headers } = await auth.api.signOut({ headers: request.headers, returnHeaders: true });
+
+      return withCookies(gotoLogin(request), headers);
     }
 
     if (!response.ok) {

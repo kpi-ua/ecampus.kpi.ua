@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error('KPI ID login could not start:', error);
 
-    redirect({ href: { pathname: KPIID_FAILED_PATH, query: { reason: 'network' } }, locale: await getLocale() });
+    redirect({ href: { pathname: KPIID_FAILED_PATH, query: { error: 'network' } }, locale: await getLocale() });
     return;
   }
 }
