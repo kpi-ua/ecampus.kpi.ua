@@ -1,16 +1,14 @@
 'use server';
 
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
-import { TOKEN_COOKIE_NAME } from './constants/common';
+import { endCurrentSession, getSession, getSessionUserToken } from '@/lib/session/session';
 
 const FileUpload = (basePath: string) => {
   return async (url: string | URL, formData: FormData) => {
-    const resolvedCookies = await cookies();
-    const jwt = resolvedCookies.get(TOKEN_COOKIE_NAME)?.value;
+    const session = await getSession();
 
-    if (!jwt) {
+    if (!session) {
       redirect('/');
     }
 
@@ -21,12 +19,12 @@ const FileUpload = (basePath: string) => {
       cache: 'no-cache',
       body: formData,
       headers: {
-        Authorization: `Bearer ${jwt}`,
+        Authorization: `Bearer ${await getSessionUserToken(session)}`,
       },
     });
 
     if (response.status === 401) {
-      resolvedCookies.delete(TOKEN_COOKIE_NAME);
+      await endCurrentSession();
       redirect('/');
     }
 
