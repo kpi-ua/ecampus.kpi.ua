@@ -35,117 +35,126 @@ export function AddStudentSearch({ group, groups }: Props) {
   const t = useTranslations(INTL_NAMESPACE);
   const { toast } = useToast();
 
-  const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState('');
-  const [selected, setSelected] = useState<DeansOfficeStudentSearchResult | null>(null);
-  const [targetId, setTargetId] = useState(group.id);
+  const [isDialogOpen, setDialogOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedStudent, setSelectedStudent] = useState<DeansOfficeStudentSearchResult | null>(null);
+  const [destinationGroupId, setDestinationGroupId] = useState(group.id);
 
   const groupsById = useMemo(() => new Map(groups.map((item) => [item.id, item])), [groups]);
-  const destinations = useMemo(() => getSelectOptions(groups, selected?.groupId), [groups, selected?.groupId]);
-  const target = targetId === selected?.groupId ? group : (groupsById.get(targetId) ?? group);
+  const destinationOptions = useMemo(
+    () => getSelectOptions(groups, selectedStudent?.groupId),
+    [groups, selectedStudent?.groupId],
+  );
+  const destinationGroup =
+    destinationGroupId === selectedStudent?.groupId ? group : (groupsById.get(destinationGroupId) ?? group);
 
-  const [studentName, currentGroup] = selected?.name.split(' — ') ?? [];
-  const previous = selected?.groupId
-    ? (currentGroup ?? groupsById.get(selected.groupId)?.name ?? t('unknownGroup'))
+  const [studentName, groupNameFromResult] = selectedStudent?.name.split(' — ') ?? [];
+  const currentGroupName = selectedStudent?.groupId
+    ? (groupNameFromResult ?? groupsById.get(selectedStudent.groupId)?.name ?? t('unknownGroup'))
     : t('noGroup');
 
-  const trimmedQuery = query.trim();
-  const term = useDebounce(trimmedQuery, 300);
-  const ready = term === trimmedQuery && term.length >= 2;
+  const trimmedQuery = searchQuery.trim();
+  const debouncedQuery = useDebounce(trimmedQuery, 300);
+  const isSearchQueryReady = debouncedQuery === trimmedQuery && debouncedQuery.length >= 2;
 
-  const search = useQuery({
-    queryKey: ['deans-office', 'students', group.id, term],
-    queryFn: () => searchDeansOfficeStudents(group.id, term),
-    enabled: open && !selected && ready,
+  const studentSearch = useQuery({
+    queryKey: ['deans-office', 'students', group.id, debouncedQuery],
+    queryFn: () => searchDeansOfficeStudents(group.id, debouncedQuery),
+    enabled: isDialogOpen && !selectedStudent && isSearchQueryReady,
     gcTime: 0,
     retry: false,
   });
 
-  const results = ready ? search.data : undefined;
+  const matchingStudents = isSearchQueryReady ? studentSearch.data : undefined;
 
-  const handleClose = () => {
-    setTargetId(group.id);
-    setOpen(false);
-    setQuery('');
-    setSelected(null);
+  const closeAndResetDialog = () => {
+    setDestinationGroupId(group.id);
+    setDialogOpen(false);
+    setSearchQuery('');
+    setSelectedStudent(null);
   };
 
-  const assignment = useMutation({
+  const assignStudentMutation = useMutation({
     mutationFn: (student: DeansOfficeStudentSearchResult) =>
-      setDeansOfficeStudentGroup(student.id, target.id, student.groupId),
+      setDeansOfficeStudentGroup(student.id, destinationGroup.id, student.groupId),
     onSuccess: (_, student) => {
-      toast({ title: t('studentAdded', { student: student.name.split(' — ')[0], group: target.name }) });
-      handleClose();
+      toast({ title: t('studentAdded', { student: student.name.split(' — ')[0], group: destinationGroup.name }) });
+      closeAndResetDialog();
     },
   });
 
-  const handleOpenChange = (next: boolean) => {
-    if (assignment.isPending) {
+  const handleDialogOpenChange = (shouldOpen: boolean) => {
+    if (assignStudentMutation.isPending) {
       return;
     }
 
-    assignment.reset();
+    assignStudentMutation.reset();
 
-    if (next) {
-      setOpen(true);
+    if (shouldOpen) {
+      setDialogOpen(true);
     } else {
-      handleClose();
+      closeAndResetDialog();
     }
   };
 
-  const handleQueryChange = (event: ChangeEvent<HTMLInputElement>) => {
-    setQuery(event.target.value);
-    assignment.reset();
+  const handleSearchQueryChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setSearchQuery(event.target.value);
+    assignStudentMutation.reset();
   };
 
-  const handleSelect = (student: DeansOfficeStudentSearchResult | null) => {
-    setSelected(student);
-    setTargetId(group.id);
-    assignment.reset();
+  const handleStudentSelect = (student: DeansOfficeStudentSearchResult | null) => {
+    setSelectedStudent(student);
+    setDestinationGroupId(group.id);
+    assignStudentMutation.reset();
   };
 
-  const handleClear = () => handleSelect(null);
+  const handleClearStudent = () => handleStudentSelect(null);
 
-  const handleTargetChange = (id: number | null) => {
-    setTargetId(id ?? group.id);
-    assignment.reset();
+  const handleDestinationGroupChange = (groupId: number | null) => {
+    setDestinationGroupId(groupId ?? group.id);
+    assignStudentMutation.reset();
   };
 
-  const handleAdd = () => {
-    if (selected && selected.groupId !== target.id) {
-      assignment.mutate(selected);
+  const handleAssignStudent = () => {
+    if (selectedStudent && selectedStudent.groupId !== destinationGroup.id) {
+      assignStudentMutation.mutate(selectedStudent);
     }
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <Dialog open={isDialogOpen} onOpenChange={handleDialogOpenChange}>
       <DialogTrigger asChild>
         <Button size="small">{t('addStudent')}</Button>
       </DialogTrigger>
 
       <DialogContent overlayClassName="bg-black/8" className="max-h-[90dvh] overflow-y-auto sm:max-w-[700px]">
         <DialogHeader>
-          <DialogTitle>{t('addTitle', { group: target.name })}</DialogTitle>
+          <DialogTitle>{t('addTitle', { group: destinationGroup.name })}</DialogTitle>
           <DialogDescription className="text-neutral-700">
-            {selected
-              ? t(selected.groupId ? 'moveHint' : 'assignHint', {
+            {selectedStudent
+              ? t(selectedStudent.groupId ? 'moveHint' : 'assignHint', {
                   student: studentName,
-                  group: previous,
-                  target: target.name,
+                  group: currentGroupName,
+                  target: destinationGroup.name,
                 })
               : t('searchHint')}
           </DialogDescription>
         </DialogHeader>
 
-        {selected ? (
+        {selectedStudent ? (
           <>
             <div className="flex items-center justify-between gap-3 rounded-lg border px-4 py-2 text-sm">
               <div>
                 {studentName}
-                <div className="text-muted-foreground">{previous}</div>
+                <div className="text-muted-foreground">{currentGroupName}</div>
               </div>
 
-              <Button size="small" variant="tertiary" disabled={assignment.isPending} onClick={handleClear}>
+              <Button
+                size="small"
+                variant="tertiary"
+                disabled={assignStudentMutation.isPending}
+                onClick={handleClearStudent}
+              >
                 {t('clearStudent')}
               </Button>
             </div>
@@ -153,16 +162,16 @@ export function AddStudentSearch({ group, groups }: Props) {
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="grid gap-2 text-sm">
                 {t('from')}
-                <Input size="small" value={previous} readOnly />
+                <Input size="small" value={currentGroupName} readOnly />
               </label>
 
               <FilterSelect
                 className="grid gap-2"
                 label={t('to')}
-                value={target.id}
-                options={destinations}
-                disabled={assignment.isPending}
-                onChange={handleTargetChange}
+                value={destinationGroup.id}
+                options={destinationOptions}
+                disabled={assignStudentMutation.isPending}
+                onChange={handleDestinationGroupChange}
               />
             </div>
           </>
@@ -171,16 +180,16 @@ export function AddStudentSearch({ group, groups }: Props) {
             <Input
               size="small"
               maxLength={100}
-              value={query}
-              disabled={assignment.isPending}
+              value={searchQuery}
+              disabled={assignStudentMutation.isPending}
               placeholder={t('searchStudent')}
-              onChange={handleQueryChange}
+              onChange={handleSearchQueryChange}
             />
 
             <div className="h-[min(300px,35dvh)] min-w-0 overflow-y-auto">
-              {results?.length ? (
+              {matchingStudents?.length ? (
                 <div className="divide-y rounded-lg border">
-                  {results.map((student) => {
+                  {matchingStudents.map((student) => {
                     const [name, groupName] = student.name.split(' — ');
 
                     return (
@@ -197,8 +206,8 @@ export function AddStudentSearch({ group, groups }: Props) {
                         <Button
                           size="small"
                           variant="secondary"
-                          disabled={assignment.isPending}
-                          onClick={() => handleSelect(student)}
+                          disabled={assignStudentMutation.isPending}
+                          onClick={() => handleStudentSelect(student)}
                         >
                           {t('choose')}
                         </Button>
@@ -206,13 +215,13 @@ export function AddStudentSearch({ group, groups }: Props) {
                     );
                   })}
                 </div>
-              ) : ready && search.isError ? (
+              ) : isSearchQueryReady && studentSearch.isError ? (
                 <OfficeError message={t('searchError')} />
               ) : (
                 <div role="status" className="grid h-full place-items-center text-center text-sm text-muted-foreground">
                   {trimmedQuery.length < 2
                     ? t('minLetters')
-                    : !ready || search.isFetching
+                    : !isSearchQueryReady || studentSearch.isFetching
                       ? t('searching')
                       : t('noResults')}
                 </div>
@@ -221,18 +230,20 @@ export function AddStudentSearch({ group, groups }: Props) {
           </>
         )}
 
-        {assignment.isError && <OfficeError message={t(selected?.groupId ? 'transferError' : 'groupError')} />}
+        {assignStudentMutation.isError && (
+          <OfficeError message={t(selectedStudent?.groupId ? 'transferError' : 'groupError')} />
+        )}
 
         <DialogFooter className="mt-4 gap-3">
-          <Button variant="secondary" disabled={assignment.isPending} onClick={handleClose}>
+          <Button variant="secondary" disabled={assignStudentMutation.isPending} onClick={closeAndResetDialog}>
             {t('cancel')}
           </Button>
           <Button
-            loading={assignment.isPending}
-            disabled={!selected || selected.groupId === target.id}
-            onClick={handleAdd}
+            loading={assignStudentMutation.isPending}
+            disabled={!selectedStudent || selectedStudent.groupId === destinationGroup.id}
+            onClick={handleAssignStudent}
           >
-            {t('addTo', { group: target.name })}
+            {t('addTo', { group: destinationGroup.name })}
           </Button>
         </DialogFooter>
       </DialogContent>

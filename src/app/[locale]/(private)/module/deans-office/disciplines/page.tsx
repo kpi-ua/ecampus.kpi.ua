@@ -19,11 +19,13 @@ export default async function DisciplineSettingsPage({ searchParams }: { searchP
 
   const programs = departmentId ? await getDeansOfficePrograms(departmentId) : [];
   const programId = programs.find((program) => program.id === params.programId)?.id;
-  const department = options.departments.find((item) => item.id === departmentId)?.name;
-  const filters = departmentId && programId ? { departmentId, programId } : null;
-  const [rows, missingRows] = await Promise.all([
-    filters ? getDeansOfficeDisciplines(filters) : null,
-    filters && periodTypeId ? getDeansOfficeDisciplines({ ...filters, semester, periodTypeId }) : null,
+  const departmentName = options.departments.find((item) => item.id === departmentId)?.name;
+  const disciplineFilters = departmentId && programId ? { departmentId, programId } : null;
+  const [disciplines, disciplinesMissingAttestation] = await Promise.all([
+    disciplineFilters ? getDeansOfficeDisciplines(disciplineFilters) : null,
+    disciplineFilters && periodTypeId
+      ? getDeansOfficeDisciplines({ ...disciplineFilters, semester, periodTypeId })
+      : null,
   ]);
 
   return (
@@ -43,13 +45,13 @@ export default async function DisciplineSettingsPage({ searchParams }: { searchP
           </TabsList>
         </div>
         <TabsContent value="all" className="mt-6 min-w-0">
-          <DisciplineTable rows={rows} department={department} />
+          <DisciplineTable rows={disciplines} department={departmentName} />
         </TabsContent>
         <TabsContent value="missing" className="mt-6 min-w-0">
           <div className="mb-6 grid items-end gap-4 sm:grid-cols-2">
             <AttestationFilters semester={semester} periodTypeId={periodTypeId} periodTypes={options.periodTypes} />
           </div>
-          <DisciplineTable rows={missingRows} department={department} />
+          <DisciplineTable rows={disciplinesMissingAttestation} department={departmentName} />
         </TabsContent>
       </Tabs>
     </>

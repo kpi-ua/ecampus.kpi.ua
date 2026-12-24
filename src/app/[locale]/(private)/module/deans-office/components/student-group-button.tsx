@@ -26,74 +26,79 @@ import { OfficeError } from './office-error';
 interface Props {
   group: EntityIdName;
   student: EntityIdName;
-  destinations?: { value: number; label: string }[];
+  destinationOptions?: { value: number; label: string }[];
 }
 
-export function StudentGroupButton({ student, group, destinations }: Props) {
+export function StudentGroupButton({ student, group, destinationOptions }: Props) {
   const t = useTranslations(INTL_NAMESPACE);
   const { toast } = useToast();
-  const [open, setOpen] = useState(false);
-  const [id, setId] = useState<number | null>(null);
+  const [isDialogOpen, setDialogOpen] = useState(false);
+  const [destinationGroupId, setDestinationGroupId] = useState<number | null>(null);
 
-  const destination =
-    id === null ? destinations?.[0] : (destinations?.find((item) => item.value === id) ?? destinations?.[0]);
+  const destinationOption =
+    destinationGroupId === null
+      ? destinationOptions?.[0]
+      : (destinationOptions?.find((item) => item.value === destinationGroupId) ?? destinationOptions?.[0]);
 
-  const change = useMutation({
+  const changeGroupMutation = useMutation({
     mutationFn: () => {
-      if (destinations && !destination) {
+      if (destinationOptions && !destinationOption) {
         throw new Error('Missing destination group');
       }
-      return setDeansOfficeStudentGroup(student.id, destination?.value ?? null, group.id);
+      return setDeansOfficeStudentGroup(student.id, destinationOption?.value ?? null, group.id);
     },
     onSuccess: () => {
-      setOpen(false);
+      setDialogOpen(false);
       toast({
-        title: t(destination ? 'studentAdded' : 'studentRemoved', {
+        title: t(destinationOption ? 'studentAdded' : 'studentRemoved', {
           student: student.name,
-          group: destination?.label ?? group.name,
+          group: destinationOption?.label ?? group.name,
         }),
       });
     },
   });
-  const handleOpenChange = (next: boolean) => {
-    if (!change.isPending) {
-      setOpen(next);
-      setId(null);
-      change.reset();
+  const handleDialogOpenChange = (shouldOpen: boolean) => {
+    if (!changeGroupMutation.isPending) {
+      setDialogOpen(shouldOpen);
+      setDestinationGroupId(null);
+      changeGroupMutation.reset();
     }
   };
 
-  const handleCancel = () => handleOpenChange(false);
-  const handleDestinationChange = (value: number | null) => {
-    change.reset();
-    setId(value);
+  const handleCancelGroupChange = () => handleDialogOpenChange(false);
+  const handleDestinationGroupChange = (groupId: number | null) => {
+    changeGroupMutation.reset();
+    setDestinationGroupId(groupId);
   };
 
-  const handleSubmit = () => change.mutate();
+  const handleConfirmGroupChange = () => changeGroupMutation.mutate();
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <Dialog open={isDialogOpen} onOpenChange={handleDialogOpenChange}>
       <DialogTrigger asChild>
         <Button
           size="small"
           variant="secondary"
-          disabled={!!destinations && !destination}
-          className={destinations ? undefined : 'border-red-200 text-red-600 hover:border-red-600'}
+          disabled={!!destinationOptions && !destinationOption}
+          className={destinationOptions ? undefined : 'border-red-200 text-red-600 hover:border-red-600'}
         >
-          {t(destinations ? 'change' : 'remove')}
+          {t(destinationOptions ? 'change' : 'remove')}
         </Button>
       </DialogTrigger>
-      <DialogContent overlayClassName="bg-black/8" className={destination ? 'sm:max-w-[700px]' : 'sm:max-w-[400px]'}>
+      <DialogContent
+        overlayClassName="bg-black/8"
+        className={destinationOption ? 'sm:max-w-[700px]' : 'sm:max-w-[400px]'}
+      >
         <DialogHeader>
-          <DialogTitle>{destination ? t('changeTitle') : t('confirmRemove', { group: group.name })}</DialogTitle>
+          <DialogTitle>{destinationOption ? t('changeTitle') : t('confirmRemove', { group: group.name })}</DialogTitle>
           <DialogDescription className="text-neutral-700">
-            {t(destination ? 'transferInfo' : 'removeInfo', {
+            {t(destinationOption ? 'transferInfo' : 'removeInfo', {
               student: student.name,
               group: group.name,
-              target: destination?.label ?? '',
+              target: destinationOption?.label ?? '',
             })}
           </DialogDescription>
         </DialogHeader>
-        {destination && destinations && (
+        {destinationOption && destinationOptions && (
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="grid gap-2 text-sm">
               {t('from')}
@@ -102,24 +107,26 @@ export function StudentGroupButton({ student, group, destinations }: Props) {
             <FilterSelect
               className="grid gap-2"
               label={t('to')}
-              value={destination.value}
-              onChange={handleDestinationChange}
-              disabled={change.isPending}
-              options={destinations}
+              value={destinationOption.value}
+              onChange={handleDestinationGroupChange}
+              disabled={changeGroupMutation.isPending}
+              options={destinationOptions}
             />
           </div>
         )}
-        {change.isError && <OfficeError message={t(destination ? 'transferError' : 'removeError')} />}
+        {changeGroupMutation.isError && (
+          <OfficeError message={t(destinationOption ? 'transferError' : 'removeError')} />
+        )}
         <DialogFooter className="mt-4 gap-3">
-          <Button variant="secondary" disabled={change.isPending} onClick={handleCancel}>
+          <Button variant="secondary" disabled={changeGroupMutation.isPending} onClick={handleCancelGroupChange}>
             {t('cancel')}
           </Button>
           <Button
-            className={destination ? undefined : 'bg-red-600 hover:bg-red-700'}
-            loading={change.isPending}
-            onClick={handleSubmit}
+            className={destinationOption ? undefined : 'bg-red-600 hover:bg-red-700'}
+            loading={changeGroupMutation.isPending}
+            onClick={handleConfirmGroupChange}
           >
-            {destination ? t('transfer', { group: destination.label }) : t('remove')}
+            {destinationOption ? t('transfer', { group: destinationOption.label }) : t('remove')}
           </Button>
         </DialogFooter>
       </DialogContent>

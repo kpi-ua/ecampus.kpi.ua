@@ -16,11 +16,11 @@ export function AttestationSemesterSelect({ id, semester }: Props) {
   const t = useTranslations('private.deans-office');
   const { errorToast } = useServerErrorToast();
   const [isPending, startTransition] = useTransition();
-  const [selection, setSelection] = useOptimistic(String(semester ?? 0));
+  const [selectedSemester, setSelectedSemester] = useOptimistic(String(semester ?? 0));
 
-  const handleValueChange = (value: string) => {
+  const handleSemesterChange = (value: string) => {
     startTransition(async () => {
-      setSelection(value);
+      setSelectedSemester(value);
       try {
         await setDeansOfficeAttestationSemester(id, value === '0' ? null : Number(value));
       } catch {
@@ -30,7 +30,7 @@ export function AttestationSemesterSelect({ id, semester }: Props) {
   };
 
   return (
-    <Select value={selection} disabled={isPending} onValueChange={handleValueChange}>
+    <Select value={selectedSemester} disabled={isPending} onValueChange={handleSemesterChange}>
       <SelectTrigger variant="small" aria-label={t('attestationSemester')}>
         <SelectValue />
       </SelectTrigger>

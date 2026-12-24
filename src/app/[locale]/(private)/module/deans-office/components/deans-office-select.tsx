@@ -26,13 +26,13 @@ export function DeansOfficeSelect({
 }) {
   const [query, setQuery] = useQueryStates(deansOfficeSearchParams, { shallow: false, history: 'push' });
   const selectOptions = useMemo(() => getSelectOptions(options), [options]);
-  const selected = options.find((option) => option.id === query[name]);
+  const selectedOption = options.find((option) => option.id === query[name]);
 
-  const handleValueChange = (next: number | null) => {
+  const handleFilterChange = (filterValue: number | null) => {
     void setQuery({
       ...(name === 'departmentId' && { programId: null, groupId: null }),
       ...(name === 'course' && { groupId: null }),
-      [name]: next,
+      [name]: filterValue,
     });
   };
 
@@ -41,9 +41,9 @@ export function DeansOfficeSelect({
       className={inline ? 'min-w-0' : 'grid gap-2'}
       label={label}
       disabled={!options.length}
-      value={selected?.id ?? value ?? null}
+      value={selectedOption?.id ?? value ?? null}
       options={selectOptions}
-      onChange={handleValueChange}
+      onChange={handleFilterChange}
     />
   );
 }

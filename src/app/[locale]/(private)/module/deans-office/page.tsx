@@ -20,25 +20,25 @@ export default async function RosterPage({ searchParams }: { searchParams: Promi
 
   const { course, groupId } = params;
   const groups = departmentId && course && course <= 6 ? await getDeansOfficeGroups(departmentId, course) : [];
-  const selected = groups.find((group) => group.id === groupId);
-  const students = selected ? await getDeansOfficeStudents(selected.id) : [];
+  const selectedGroup = groups.find((group) => group.id === groupId);
+  const students = selectedGroup ? await getDeansOfficeStudents(selectedGroup.id) : [];
 
   return (
     <>
       <OfficeSummary title={t('roster')}>
-        {selected && (
+        {selectedGroup && (
           <>
-            <AddStudentSearch key={selected.id} group={selected} groups={groups} />
+            <AddStudentSearch key={selectedGroup.id} group={selectedGroup} groups={groups} />
             <ExportButton
-              key={'export-' + selected.id}
+              key={'export-' + selectedGroup.id}
               kind="roster"
               label={t('export')}
-              query={{ groupId: selected.id }}
+              query={{ groupId: selectedGroup.id }}
             />
           </>
         )}
       </OfficeSummary>
-      <RosterTable key={selected?.id} group={selected} groups={groups} students={students}>
+      <RosterTable key={selectedGroup?.id} group={selectedGroup} groups={groups} students={students}>
         <DeansOfficeSelect inline name="departmentId" label={t('graduating')} options={options.departments} />
         <DeansOfficeSelect
           inline

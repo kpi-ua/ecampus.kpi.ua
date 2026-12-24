@@ -21,12 +21,14 @@ interface Props {
 
 export function RosterTable({ group, groups, students, children }: Props) {
   const t = useTranslations(INTL_NAMESPACE);
-  const [search, setSearch] = useState('');
-  const term = search.trim().toLowerCase();
-  const rows = !term ? students : students.filter((student) => student.name.toLowerCase().includes(term));
-  const destinations = useMemo(() => getSelectOptions(groups, group?.id), [groups, group?.id]);
+  const [studentSearch, setStudentSearch] = useState('');
+  const normalizedSearch = studentSearch.trim().toLowerCase();
+  const filteredStudents = !normalizedSearch
+    ? students
+    : students.filter((student) => student.name.toLowerCase().includes(normalizedSearch));
+  const destinationOptions = useMemo(() => getSelectOptions(groups, group?.id), [groups, group?.id]);
 
-  const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => setSearch(event.target.value);
+  const handleStudentSearchChange = (event: ChangeEvent<HTMLInputElement>) => setStudentSearch(event.target.value);
 
   return (
     <>
@@ -36,8 +38,8 @@ export function RosterTable({ group, groups, students, children }: Props) {
           size="small"
           disabled={!group}
           placeholder={t('searchRoster')}
-          value={search}
-          onChange={handleSearchChange}
+          value={studentSearch}
+          onChange={handleStudentSearchChange}
         />
       </div>
 
@@ -53,22 +55,22 @@ export function RosterTable({ group, groups, students, children }: Props) {
           {!group ? (
             <OfficeEmptyRow colSpan={3} title={t('chooseRoster')} description={t('chooseRosterHint')} />
           ) : (
-            rows.length === 0 && (
+            filteredStudents.length === 0 && (
               <OfficeEmptyRow
                 colSpan={3}
-                title={t(term ? 'noResults' : 'empty')}
-                description={t(term ? 'noRosterMatch' : 'emptyRoster', { group: group.name })}
+                title={t(normalizedSearch ? 'noResults' : 'empty')}
+                description={t(normalizedSearch ? 'noRosterMatch' : 'emptyRoster', { group: group.name })}
               />
             )
           )}
           {group &&
-            rows.map((student, index) => (
+            filteredStudents.map((student, index) => (
               <TableRow key={student.id}>
                 <TableCell>{index + 1}</TableCell>
                 <TableCell>{student.name}</TableCell>
                 <TableCell>
                   <div className="flex gap-3">
-                    <StudentGroupButton student={student} group={group} destinations={destinations} />
+                    <StudentGroupButton student={student} group={group} destinationOptions={destinationOptions} />
                     <StudentGroupButton student={student} group={group} />
                   </div>
                 </TableCell>

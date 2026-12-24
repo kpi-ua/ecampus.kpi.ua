@@ -17,14 +17,14 @@ export default async function GroupsPage() {
   if (!options.faculties.length) {
     return <Paragraph>{t('noFaculty')}</Paragraph>;
   }
-  const rows = await getDeansOfficeGroupCounts();
+  const groupCounts = await getDeansOfficeGroupCounts();
   return (
     <>
       <OfficeSummary
         title={t('groups')}
-        counts={{ groups: rows.length, students: sum(rows, (row) => row.studentCount) }}
+        counts={{ groups: groupCounts.length, students: sum(groupCounts, (row) => row.studentCount) }}
       >
-        {rows.length > 0 && <ExportButton kind="groups" label={t('export')} />}
+        {groupCounts.length > 0 && <ExportButton kind="groups" label={t('export')} />}
       </OfficeSummary>
       <Table className="[&_td]:py-[17px] [&_th]:h-10">
         <TableHeader>
@@ -39,12 +39,12 @@ export default async function GroupsPage() {
         </TableHeader>
         <TableBody>
           <Show
-            when={rows.length > 0}
+            when={groupCounts.length > 0}
             fallback={
               <OfficeEmptyRow colSpan={GROUP_COLUMNS.length + 1} title={t('empty')} description={t('noGroups')} />
             }
           >
-            {rows.map((row, index) => (
+            {groupCounts.map((row, index) => (
               <TableRow key={`${row.department}-${row.course}-${row.groupName}`}>
                 <TableCell>{index + 1}</TableCell>
                 {GROUP_COLUMNS.map(([key]) => (

@@ -20,12 +20,12 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     return <Paragraph>{t('noFaculty')}</Paragraph>;
   }
   const tEnums = await getTranslations('global.enums');
-  const rows = periodTypeId ? await getDeansOfficeReport(semester, periodTypeId) : [];
+  const reportRows = periodTypeId ? await getDeansOfficeReport(semester, periodTypeId) : [];
 
   return (
     <>
       <OfficeSummary title={t('reports')}>
-        {rows.length > 0 && (
+        {reportRows.length > 0 && (
           <ExportButton
             key={[semester, periodTypeId].join('-')}
             kind="reports"
@@ -49,12 +49,12 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         </TableHeader>
         <TableBody>
           <Show
-            when={rows.length > 0}
+            when={reportRows.length > 0}
             fallback={
               <OfficeEmptyRow colSpan={REPORT_COLUMNS.length} title={t('noReport')} description={t('noReportHint')} />
             }
           >
-            {rows.map((row) => (
+            {reportRows.map((row) => (
               <TableRow key={`${row.course}-${row.educationLevel}-${row.masterProgramType}`}>
                 {getReportCells(row, tEnums).map(({ key, value }) => (
                   <TableCell key={key} className="text-start">

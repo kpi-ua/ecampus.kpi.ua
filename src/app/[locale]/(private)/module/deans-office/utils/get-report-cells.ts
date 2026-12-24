@@ -25,15 +25,15 @@ export const getReportCells = (
   tEnums: Awaited<ReturnType<typeof getTranslations<'global.enums'>>>,
 ) => {
   const { educationLevel, masterProgramType } = row;
-  const level = educationLevel?.trim() ?? '';
-  const program = masterProgramType?.trim() ?? '';
-  const label = getEducationLevelLabel(tEnums, {
-    educationLevel: educationLevels[level] ?? null,
-    masterProgramType: masterPrograms[program] ?? masterPrograms[level] ?? null,
+  const educationLevelKey = educationLevel?.trim() ?? '';
+  const masterProgramKey = masterProgramType?.trim() ?? '';
+  const educationLevelLabel = getEducationLevelLabel(tEnums, {
+    educationLevel: educationLevels[educationLevelKey] ?? null,
+    masterProgramType: masterPrograms[masterProgramKey] ?? masterPrograms[educationLevelKey] ?? null,
   });
 
   return REPORT_COLUMNS.map(([key]) => ({
     key,
-    value: key === 'educationLevel' ? label : row[key],
+    value: key === 'educationLevel' ? educationLevelLabel : row[key],
   }));
 };

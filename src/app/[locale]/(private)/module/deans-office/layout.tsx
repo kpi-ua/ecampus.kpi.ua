@@ -13,8 +13,8 @@ async function getPageTitle(locale?: string) {
     locale ? getTranslations({ locale, namespace: INTL_NAMESPACE }) : getTranslations(INTL_NAMESPACE),
     loadDeansOfficeOptions(),
   ]);
-  const names = faculties.map(({ name }) => name).join(', ');
-  return names ? `${t('title')} — ${names}` : t('title');
+  const facultyNames = faculties.map(({ name }) => name).join(', ');
+  return facultyNames ? `${t('title')} — ${facultyNames}` : t('title');
 }
 
 export async function generateMetadata({ params }: LocaleProps) {
