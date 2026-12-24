@@ -95,6 +95,8 @@ export interface CuratorAttestationRow extends CuratorStudent {
   discipline: CuratorOption;
   semester: number;
   result: CuratorAttestationResult;
+  resultEmployeeId?: number | null;
+  resultLecturerName?: string | null;
   attestationId: number;
   notAttestedTwice: boolean;
 }
