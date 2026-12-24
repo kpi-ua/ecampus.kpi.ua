@@ -3,7 +3,6 @@ import { trim } from 'radash';
 import UrlPattern from 'url-pattern';
 
 import { LOCALES } from '@/i18n/routing';
-import { LEGACY_TOKEN_COOKIE_NAME } from '@/lib/constants/common';
 
 import { LOGIN_PATH, NOT_FOUND_PATH, ROOT_PATH } from './contants';
 
@@ -53,24 +52,17 @@ export const matchesUrl = (request: NextRequest, url: string, strict = true) => 
 export const matchesAnyUrl = (request: NextRequest, urls: string[], strict = true) =>
   urls.some((url) => matchesUrl(request, url, strict));
 
-const MAIN_COOKIE_DOMAIN = process.env.MAIN_COOKIE_DOMAIN;
-// The Better Auth cookies (prefix `ecampus`, `__Secure-` in production, the data cookie split into chunks), and the
-// cookie of the sessions before Better Auth.
-const SESSION_COOKIE_MARKER = 'ecampus.session_';
-const PREVIOUS_SESSION_COOKIE_MARKER = 'ecampus-session';
+const getCookieName = (cookie: string) => cookie.slice(0, cookie.indexOf('='));
 
-// Without a live session the cookies of a past one are dropped: a session cookie whose session ended, and the Campus
-// API token of the sign-in before server-side sessions, which nothing reads any more.
-export const dropStaleCookies = (request: NextRequest, response: NextResponse) => {
-  request.cookies
-    .getAll()
-    .filter(({ name }) => name.includes(SESSION_COOKIE_MARKER) || name.includes(PREVIOUS_SESSION_COOKIE_MARKER))
-    // A `__Secure-` cookie is only replaced by one with the Secure flag.
-    .forEach(({ name }) => response.cookies.delete({ name, path: '/', secure: name.startsWith('__Secure-') }));
+// Passes on the cookies Better Auth has written. One that the response already sets wins: the session dropped after
+// account_disabled must not come back with a refresh made in the same request.
+export const withCookies = (response: NextResponse, headers: Headers) => {
+  const written = new Set(response.headers.getSetCookie().map(getCookieName));
 
-  if (request.cookies.has(LEGACY_TOKEN_COOKIE_NAME)) {
-    response.cookies.delete({ name: LEGACY_TOKEN_COOKIE_NAME, domain: MAIN_COOKIE_DOMAIN });
-  }
+  headers
+    .getSetCookie()
+    .filter((cookie) => !written.has(getCookieName(cookie)))
+    .forEach((cookie) => response.headers.append('set-cookie', cookie));
 
   return response;
 };

@@ -116,15 +116,15 @@ import iconUrl from './icon.svg?url'; // As URL string
 Required in `.env.development` / `.env.production`:
 
 - `CAMPUS_API_BASE_PATH` - Backend API URL
-- `MAIN_COOKIE_DOMAIN`, `ROOT_COOKIE_DOMAIN` - Cookie domains
+- `ROOT_COOKIE_DOMAIN` - domain of the `SID` cookie
 - `OLD_CAMPUS_URL` - Legacy campus URL
 - `NEXT_PUBLIC_RECAPTCHA_KEY` - reCAPTCHA v3 key
 - `APP_ENV` - `development` or `production`; in development, legacy modules open inside eCampus
 - `KPI_ID_URL` - KPI ID server URL
 - `KPI_ID_APP_ID` - KPI ID OAuth app ID
 - `KPI_ID_APP_SECRET` - secret of that KPI ID client; ecampus redeems the authorization code itself
-- `BETTER_AUTH_URL` - the public origin of ecampus (`https://ecampus.kpi.ua`, `https://ecampus.cloud.kpi.ua`); the
-  KPI ID redirect URI is built from it
+- `BASE_URL` - the public origin of ecampus (`https://ecampus.kpi.ua`, `https://ecampus.cloud.kpi.ua`); Better Auth
+  builds the KPI ID redirect URI from it. `BETTER_AUTH_URL`, which the cluster still sets, wins when both are set
 - `BETTER_AUTH_SECRET` - at least 32 random bytes; Better Auth encrypts and signs the session cookies with it, so
   changing it signs everyone out
 - `BFF_SIGNING_KEY` - ECDSA P-256 private key, PKCS#8 PEM, that signs the tokens for the Campus API; optional
@@ -158,19 +158,19 @@ wants a `read:packages` token even to read: see "Run project locally" and "Build
   public keys are at `GET /.well-known/jwks.json`. `internal/auth/*` (password check, accounts of a KPI ID person) take
   a service token (`src/lib/session/core-auth.ts`).
 - **Sign-in**: KPI ID through Better Auth's `genericOAuth` (state, nonce and PKCE; the code redeemed with
-  `KPI_ID_APP_SECRET`, the identity token checked against KPI ID's keys). `/api/kpi-id` starts it, the registered
-  redirect URI `/api/kpi-id/callback` hands the request to Better Auth, and the after-hook of the plugin
-  `kpi-id-accounts-plugin.ts` reads the Campus accounts of `student_ids` / `employee_ids` and sends every failure to
-  `/login/kpi-id-failed`. Passwords through the plugin
-  `campus-password-plugin.ts` (server-only endpoint) and `internal/auth/password`, with the Campus API's lockout. No
-  Better Auth route is served under `/api/auth`.
+  `KPI_ID_APP_SECRET`, the identity token checked against KPI ID's keys). `/api/kpi-id` starts it, Better
+  Auth serves the registered redirect URI `/api/auth/callback/kpi-id`, and the after-hook of the plugin
+  `kpi-id-accounts-plugin.ts` reads the Campus accounts of `student_ids` / `employee_ids`. Every failure, Better Auth's
+  or ours, ends on `/login/kpi-id-failed?error=<code>`, which shows the code. Passwords through the plugin
+  `campus-password-plugin.ts` (server-only endpoint) and `internal/auth/password`, with the Campus API's lockout. The
+  routes of Better Auth are served under `/api/auth` (`src/app/api/auth/[...all]/route.ts`).
 - **Rights**: the proxy (`src/proxy/`, Node.js runtime) requires a live session and opens `/module/<name>` only when
   the active account's cached `modules` hold it; the Campus API checks the rights again on every call.
 - **Ending sessions**: logout deletes this browser's cookies; a copy of them stays valid until it expires, since there
   is no store to revoke it in, and a password change or reset ends no session either. A 401 with `account_disabled`
   drops this browser's cookies.
 - **Old campus**: the `SID` cookie on `ROOT_COOKIE_DOMAIN` still carries the Campus API's legacy session id of the
-  active account for campus.kpi.ua; the old `ecampus-token` cookie is only deleted.
+  active account for campus.kpi.ua.
 - Code of honor acceptance required for new users
 
 ## Locales

@@ -10,23 +10,22 @@ export const KPIID_ACCOUNTS_COOKIE_NAME = 'kpi-id-accounts';
 // The authorization code lives 5 minutes; this leaves the user time to sign in on KPI ID.
 export const KPIID_COOKIE_MAX_AGE_SECONDS = 15 * 60;
 
+// KPI ID sends the ids as an array even for one value and leaves out a claim without values.
+interface KPIIDClaims extends JWTPayload {
+  student_ids?: string[];
+  employee_ids?: string[];
+}
+
 /**
  * The claims of an identity token that Better Auth has already checked: signature, issuer, audience, lifetime, nonce.
  */
-export const readIdTokenClaims = (idToken: string): JWTPayload | null => {
+export const readIdTokenClaims = (idToken: string): KPIIDClaims | null => {
   try {
-    return decodeJwt(idToken);
+    return decodeJwt<KPIIDClaims>(idToken);
   } catch {
     return null;
   }
 };
-
-// A claim with several values is a JSON array, with one value it may be a bare string or number.
-export const readIds = (value: unknown) =>
-  (Array.isArray(value) ? value : value === undefined || value === null ? [] : [value])
-    .filter((item) => typeof item === 'string' || typeof item === 'number')
-    .map(String)
-    .filter(Boolean);
 
 export const parseKPIIDAccounts = (value: string | undefined): KPIIDAccountSlim[] => {
   if (!value) {

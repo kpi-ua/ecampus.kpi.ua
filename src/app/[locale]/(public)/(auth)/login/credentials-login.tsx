@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import PasswordInput from '@/components/ui/password-input';
 import { useServerErrorToast } from '@/hooks/use-server-error-toast';
 import { Link } from '@/i18n/routing';
+import { INVALID_CREDENTIALS_CODE, LOCKED_OUT_CODE } from '@/lib/session/constants';
 
 export const CredentialsLogin = () => {
   const t = useTranslations('auth.login');
@@ -39,17 +40,23 @@ export const CredentialsLogin = () => {
     form.clearErrors();
 
     try {
-      const result = await loginWithCredentials(data.username, data.password);
+      const errorCode = await loginWithCredentials(data.username, data.password);
 
-      if (result === 'locked-out') {
+      if (errorCode === LOCKED_OUT_CODE) {
         form.setError('root', { message: t('field.locked-out') });
         return;
       }
 
-      if (result !== 'success') {
+      if (errorCode === INVALID_CREDENTIALS_CODE) {
         form.setError('root', { message: t('field.error') });
         return;
       }
+
+      if (errorCode) {
+        errorToast();
+        return;
+      }
+
       router.replace('/');
     } catch (error) {
       errorToast();

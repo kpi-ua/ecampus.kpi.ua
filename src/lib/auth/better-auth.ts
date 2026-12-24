@@ -1,20 +1,18 @@
 import 'server-only';
 import { createAuth } from '@kpi-ua/ui/auth/server';
 
-import { readIdTokenClaims, readIds } from '@/lib/kpi-id';
+import { readIdTokenClaims } from '@/lib/kpi-id';
 import {
   SESSION_ABSOLUTE_SECONDS,
   SESSION_IDLE_SECONDS,
   SESSION_TOUCH_INTERVAL_SECONDS,
 } from '@/lib/session/constants';
-import { KPIID_CALLBACK_PATH, KPIID_FAILED_PATH } from '@/proxy/contants';
+import { KPIID_FAILED_PATH } from '@/proxy/contants';
 
 import { campusPassword } from './campus-password-plugin';
 import { KPIID_PROVIDER_ID, kpiIdAccounts } from './kpi-id-accounts-plugin';
 
 export { KPIID_PROVIDER_ID };
-
-const BASE_URL = process.env.BETTER_AUTH_URL!;
 
 export const auth = createAuth({
   secret: process.env.BETTER_AUTH_SECRET,
@@ -27,7 +25,7 @@ export const auth = createAuth({
   advanced: { cookiePrefix: 'ecampus' },
   // The proxy reads the session on every request through auth.handler, which is rate-limited in production.
   rateLimit: { customRules: { '/get-session': false } },
-  errorURL: new URL(KPIID_FAILED_PATH, BASE_URL).href,
+  errorURL: KPIID_FAILED_PATH,
   userFields: {
     kpiId: { type: 'json', required: false },
     campus: { type: 'json', required: false },
@@ -37,8 +35,6 @@ export const auth = createAuth({
     clientSecret: process.env.KPI_ID_APP_SECRET,
     authentication: 'post',
     discoveryUrl: new URL('.well-known/openid-configuration', process.env.KPI_ID_URL).href,
-    // The redirect URI registered in KPI ID; its route hands the request to Better Auth's callback.
-    redirectURI: new URL(KPIID_CALLBACK_PATH, BASE_URL).href,
     scopes: ['student_ids', 'employee_ids'],
     requireIdTokenVerification: true,
   },
@@ -58,8 +54,8 @@ export const auth = createAuth({
       email: `${subject}@kpi-id.invalid`,
       emailVerified: true,
       name: subject,
-      studentIds: readIds(claims.student_ids),
-      employeeIds: readIds(claims.employee_ids),
+      studentIds: claims.student_ids ?? [],
+      employeeIds: claims.employee_ids ?? [],
     };
   },
   mapProfileToUser: ({ sub, studentIds, employeeIds }) => ({

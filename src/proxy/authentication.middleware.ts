@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 
 import { auth } from '@/lib/auth/better-auth';
 import { AuthSession, toSession } from '@/lib/session/session';
@@ -6,7 +6,7 @@ import { AuthSession, toSession } from '@/lib/session/session';
 import { codeOfHonorProxy } from './code-of-honor.proxy';
 import { PUBLIC_PATHS } from './contants';
 import { intlProxy } from './intl.proxy';
-import { dropStaleCookies, gotoLogin, matchesAnyUrl } from './utils';
+import { gotoLogin, matchesAnyUrl, withCookies } from './utils';
 
 // Through auth.handler, not auth.api: the nextCookies plugin skips the idle refresh for an RSC request, which every
 // client-side navigation is, and only the proxy can write that refresh.
@@ -19,17 +19,8 @@ const readSession = async (request: NextRequest) => {
   return { headers: response.headers, authSession };
 };
 
-// Better Auth writes the session cookie again here when the idle lifetime is due: Server Components cannot. A cookie
-// the proxy has set itself (dropped after account_disabled) is not written back.
-const withCookies = (response: NextResponse, headers: Headers) => {
-  headers
-    .getSetCookie()
-    .filter((cookie) => !response.cookies.has(cookie.slice(0, cookie.indexOf('='))))
-    .forEach((cookie) => response.headers.append('set-cookie', cookie));
-
-  return response;
-};
-
+// Server Components cannot write the cookies of Better Auth, so they are passed on here: the refresh of a live session,
+// the removal of an ended one.
 export const authenticationProxy = async (request: NextRequest) => {
   const { headers, authSession } = await readSession(request);
   const session = authSession ? toSession(authSession) : null;
@@ -39,8 +30,8 @@ export const authenticationProxy = async (request: NextRequest) => {
   }
 
   if (matchesAnyUrl(request, PUBLIC_PATHS, false)) {
-    return dropStaleCookies(request, intlProxy(request));
+    return withCookies(intlProxy(request), headers);
   }
 
-  return dropStaleCookies(request, gotoLogin(request));
+  return withCookies(gotoLogin(request), headers);
 };
