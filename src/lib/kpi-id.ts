@@ -10,6 +10,18 @@ export const KPIID_ACCOUNTS_COOKIE_NAME = 'kpi-id-accounts';
 // The authorization code lives 5 minutes; this leaves the user time to sign in on KPI ID.
 export const KPIID_COOKIE_MAX_AGE_SECONDS = 15 * 60;
 
+// Marks a failed sign-in that runs once more by itself; when that one fails too, the failure page is shown.
+export const KPIID_RETRY_COOKIE_NAME = 'kpi-id-retry';
+// Tells the start of the sign-in that the cookie must be there. Without it the browser keeps no cookies, and every new
+// sign-in would fail the same way.
+export const KPIID_RETRY_PARAM = 'retry';
+
+// The browser sent the callback twice (iPhones do), or the state cookie of the sign-in is gone. A new sign-in
+// works, and KPI ID answers it without asking again while its own session lives.
+const KPIID_RETRYABLE_ERROR_CODES = ['invalid_code', 'state_mismatch'];
+
+export const isRetryableKPIIDError = (code: string | null) => !!code && KPIID_RETRYABLE_ERROR_CODES.includes(code);
+
 // The error codes the failure page may show; any other one is only in the server log.
 const KPIID_ERROR_CODES = [
   // KPI ID (OidcAuthorizationService and ConnectController of kpi-ua/auth.kpi.ua)

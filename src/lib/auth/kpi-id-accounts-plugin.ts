@@ -3,9 +3,15 @@ import type { BetterAuthPlugin } from 'better-auth';
 import { createAuthMiddleware, getOAuthState } from 'better-auth/api';
 import { deleteSessionCookie, setSessionCookie } from 'better-auth/cookies';
 
-import { KPIID_ACCOUNTS_COOKIE_NAME, KPIID_COOKIE_MAX_AGE_SECONDS } from '@/lib/kpi-id';
+import {
+  isRetryableKPIIDError,
+  KPIID_ACCOUNTS_COOKIE_NAME,
+  KPIID_COOKIE_MAX_AGE_SECONDS,
+  KPIID_RETRY_COOKIE_NAME,
+  KPIID_RETRY_PARAM,
+} from '@/lib/kpi-id';
 import { CoreAuthError, getKPIIDAccounts } from '@/lib/session/core-auth';
-import { KPIID_FAILED_PATH, ROOT_PATH } from '@/proxy/contants';
+import { KPIID_FAILED_PATH, KPIID_LOGIN_PATH, ROOT_PATH } from '@/proxy/contants';
 import { CampusSessionData, KPIIDIdentity } from '@/types/models/session';
 
 import { forgetSignIn, getClientAddress, setLegacySessionCookie, toSessionAccount } from './utils';
@@ -23,13 +29,44 @@ const fail = (ctx: AuthHookContext, error: string, details?: unknown) => {
   return ctx.redirect(`${KPIID_FAILED_PATH}?${new URLSearchParams({ error })}`);
 };
 
+const getUsername = async () => (await getOAuthState<{ username?: string }>())?.username;
+
+const retry = async (ctx: AuthHookContext, error: string | null) => {
+  console.warn('KPI ID login is retried:', { error });
+
+  ctx.setCookie(KPIID_RETRY_COOKIE_NAME, '1', {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: KPIID_COOKIE_MAX_AGE_SECONDS,
+    path: ROOT_PATH,
+  });
+
+  const username = await getUsername();
+  const query = new URLSearchParams({ [KPIID_RETRY_PARAM]: '1', ...(username && { username }) });
+
+  return ctx.redirect(`${KPIID_LOGIN_PATH}?${query}`);
+};
+
 // Better Auth signs the person in; the Campus accounts, the picker among several and the failure page are ours.
 const completeKPIIDSignIn = async (ctx: AuthHookContext) => {
   const signedIn = ctx.context.newSession;
+  const isRetry = !!ctx.getCookie(KPIID_RETRY_COOKIE_NAME);
+
+  if (isRetry) {
+    ctx.setCookie(KPIID_RETRY_COOKIE_NAME, '', { path: ROOT_PATH, maxAge: 0 });
+  }
 
   // Better Auth has already redirected to the failure page with its own error code.
   if (!signedIn) {
-    console.error('KPI ID login failed:', ctx.context.responseHeaders?.get('location'));
+    const location = ctx.context.responseHeaders?.get('location') ?? '';
+    const error = new URLSearchParams(location.split('?')[1]).get('error');
+
+    if (!isRetry && isRetryableKPIIDError(error)) {
+      throw await retry(ctx, error);
+    }
+
+    console.error('KPI ID login failed:', location);
     return;
   }
 
@@ -60,7 +97,7 @@ const completeKPIIDSignIn = async (ctx: AuthHookContext) => {
   }
 
   // Client-supplied, but it only picks among the person's own accounts.
-  const username = (await getOAuthState<{ username?: string }>())?.username;
+  const username = await getUsername();
   const active =
     accounts.length === 1 ? accounts[0] : accounts.find((account) => username && account.username === username);
 

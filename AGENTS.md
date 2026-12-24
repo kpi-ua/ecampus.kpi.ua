@@ -162,6 +162,8 @@ wants a `read:packages` token even to read: see "Run project locally" and "Build
   Auth serves the registered redirect URI `/api/auth/callback/kpi-id`, and the after-hook of the plugin
   `kpi-id-accounts-plugin.ts` reads the Campus accounts of `student_ids` / `employee_ids`. Every failure, Better Auth's
   or ours, ends on `/login/kpi-id-failed?error=<code>`, which shows only the codes listed in `src/lib/kpi-id.ts`.
+  `invalid_code` and `state_mismatch` (a callback sent twice, a lost state cookie) first start the sign-in once more
+  (cookie `kpi-id-retry`); the page appears when that one fails too.
   Passwords through the plugin
   `campus-password-plugin.ts` (server-only endpoint) and `internal/auth/password`, with the Campus API's lockout. The
   routes of Better Auth are served under `/api/auth` (`src/app/api/auth/[...all]/route.ts`).
