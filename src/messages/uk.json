@@ -113,10 +113,6 @@
         "Master": "Магістр",
         "DoctorOfPhilosophy": "Доктор філософії"
       },
-      "master-program-type": {
-        "Professional": "Магістр професійний",
-        "Scientific": "Магістр науковий"
-      },
       "academic-degree": {
         "none": "Не вказано",
         "candidate-of-sciences": "Кандидат наук",
