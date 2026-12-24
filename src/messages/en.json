@@ -113,10 +113,6 @@
         "Master": "Master",
         "DoctorOfPhilosophy": "Doctor of Philosophy"
       },
-      "master-program-type": {
-        "Professional": "Professional Master",
-        "Scientific": "Scientific Master"
-      },
       "academic-degree": {
         "none": "Not specified",
         "candidate-of-sciences": "Candidate of Sciences",
