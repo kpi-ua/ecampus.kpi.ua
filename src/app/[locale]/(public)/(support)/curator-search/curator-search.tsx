@@ -65,7 +65,7 @@ export const CuratorSearch = () => {
             {groups.map((group) => (
               <CuratorSearchItem
                 key={group.id}
-                group={group.name}
+                group={group.group}
                 department={group.cathedra?.name || unknownValue}
                 curatorName={group.curator?.fullName || unknownValue}
                 link={group.curator?.profile}

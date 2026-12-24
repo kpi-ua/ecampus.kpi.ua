@@ -49,7 +49,7 @@ export const GroupCuratorView = ({ groups, filters }: Props) => {
           <TabSheetTrigger value="attestation">{t('sections.attestation')}</TabSheetTrigger>
           <TabSheetTrigger value="survey">{t('sections.survey')}</TabSheetTrigger>
         </TabsList>
-        <Card className="rounded-2xl bg-white p-6 shadow-sm sm:p-8">
+        <Card className="rounded-2xl rounded-tl-none bg-white p-6 shadow-sm sm:p-8">
           <TabsContent value="overview" className="mt-0">
             <OverviewTab key={selectedGroup.groupId} group={selectedGroup} />
           </TabsContent>
