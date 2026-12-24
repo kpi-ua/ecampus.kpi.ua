@@ -16,6 +16,8 @@
       "view": "Ознайомитись"
     },
     "combobox": {
+      "toggle": "Відкрити або закрити список варіантів",
+      "remove": "Видалити {item}",
       "placeholder": "Виберіть...",
       "search": "Пошук...",
       "loading": "Завантаження...",
@@ -68,7 +70,7 @@
       "vedomostadmin": "Адміністратор Сесії",
       "zamdekan": "Зам.декан",
       "zavkaf": "Зав.Каф.",
-      "zdekan": "Кабінет декана",
+      "dean": "Кабінет декана",
       "ekk": "ЕКК",
       "bravook": "Браво ВК",
       "yiystat": "Статистичні дані",
@@ -77,7 +79,7 @@
       "useract": "Заявки Браво ВК",
       "viewcontrol": "Перегляд контролів",
       "studbonuspoints": "Додаткові бали",
-      "studbonuspointsrights": "Права: Додаткові бали",
+      "studbonuspointsrights": "Адміністрування: Додаткові бали",
       "k7-form": "Звіт К-7",
       "biblioteka": "Бібліотека",
       "votelecturer": "Результати опитування «Викладач очима студентів»"
@@ -98,13 +100,30 @@
       "administrative-staff": "Адміністративний персонал"
     },
     "enums": {
+      "employment-type": {
+        "Unknown": "Невідомо",
+        "FullTime": "Основне місце роботи",
+        "PartTime": "Сумісництво",
+        "PartTimeInternal": "Внутрішнє сумісництво",
+        "PartTimeExternal": "Зовнішнє сумісництво",
+        "HourlyPay": "Погодинна оплата праці"
+      },
+      "education-level": {
+        "Bachelor": "Бакалавр",
+        "Master": "Магістр",
+        "DoctorOfPhilosophy": "Доктор філософії"
+      },
+      "master-program-type": {
+        "Professional": "Магістр професійний",
+        "Scientific": "Магістр науковий"
+      },
       "academic-degree": {
         "none": "Не вказано",
         "candidate-of-sciences": "Кандидат наук",
         "doctor-of-sciences": "Доктор наук",
-        "ph-d": "Доктор філософії"
+        "doctor-of-philosophy": "Доктор філософії"
       },
-      "academic-status": {
+      "academic-title": {
         "none": "Не вказано",
         "professor": "Професор",
         "senior-research-associate": "Старший науковий співробітник",
@@ -112,7 +131,7 @@
         "senior-researcher": "Старший дослідник"
       },
       "student-status": {
-        "dismissed": "Відрахований",
+        "discontinued": "Відрахований",
         "studying": "Навчається",
         "on-academic-leave": "В академічній відпустці"
       },
@@ -179,6 +198,27 @@
         "in-queue": "У черзі",
         "error": "Помилка",
         "signed": "Підписано"
+      },
+      "contact-type": {
+        "HomePhone": "Телефон домашній",
+        "MobilePhone": "Телефон мобільний",
+        "WorkPhone": "Телефон робочий",
+        "Fax": "Факс",
+        "WebPageDeprecated": "Веб-сторінка",
+        "PhoneFax": "Телефон/Факс",
+        "SkypeDeprecated": "Skype",
+        "IcqDeprecated": "ICQ",
+        "Web": "Вебсайт",
+        "Email": "E-mail",
+        "SocialNetwork": "Сторінка в соціальній мережі",
+        "ReceptionAddress": "Адреса за місцем прийому",
+        "Telegram": "Telegram",
+        "Viber": "Viber",
+        "OrcidId": "Orcid ID",
+        "ScopusId": "Scopus ID",
+        "ResearchId": "Research ID",
+        "GoogleScholar": "Google Scholar",
+        "ResearchGate": "Research Gate"
       }
     },
     "footer": "<paragraph>Розробник: <kbislink>КБІС</kbislink></paragraph><paragraph>© {year} КПІ ім. Ігоря Сікорського</paragraph>"
@@ -197,7 +237,8 @@
       "field": {
         "username": "Логін або електронна пошта",
         "password": "Пароль",
-        "error": "Недійсні облікові дані"
+        "error": "Недійсні облікові дані",
+        "locked-out": "Забагато невдалих спроб входу. Спробуйте пізніше"
       },
       "button": {
         "login": "Увійти",
@@ -319,6 +360,136 @@
     }
   },
   "private": {
+    "dean": {
+      "teachingStaffContacts": "Перелік НПП",
+      "supportStaffContacts": "Перелік НДП (навчально-допоміжний персонал)",
+      "researchStaffContacts": "Перелік НДЧ",
+      "otherStaffContacts": "Інший персонал",
+      "workplace": "Місце роботи",
+      "contract": "Контракт",
+      "sessionLoadError": "Не вдалося завантажити результати сесії.",
+      "allFilterValues": "Усі",
+      "allDepartments": "Усі кафедри",
+      "staffDirectory": "Перелік співробітників",
+      "personnelSource": "Bravo",
+      "allCourses": "Усі курси",
+      "allGroups": "Усі групи",
+      "responsibility": "Відповідальність",
+      "unassigned": "Не призначений",
+      "unassignedOnly": "Показати лише непризначені",
+      "employeeStatuses": {
+        "updated": "Оновлено",
+        "created": "Створено"
+      },
+      "campusDirectory": "Електронний Кампус",
+      "employeeSource": "Джерело даних",
+      "weightedAverage": "Усереднена оцінка по курсу",
+      "personnel": "Відділ кадрів",
+      "personnelUnavailable": "Дані відділу кадрів або відповідність кафедри недоступні.",
+      "document": "Номер наказу",
+      "startsAt": "Дата початку",
+      "endsAt": "Дата завершення",
+      "stake": "Ставка",
+      "contacts": "Контакти",
+      "contactType": "Тип контакту",
+      "contactValue": "Контакт",
+      "lecturerSurveys": "Опитування викладачів",
+      "attestationStatuses": {
+        "attested": "Атестовано",
+        "notAttested": "Не атестовано",
+        "notStudying": "Не вивчає"
+      },
+      "criterion": "Критерій",
+      "responses": "Відповіді",
+      "average": "Середня оцінка",
+      "studentRecord": "Дані студента",
+      "surveys": "Участь в опитуваннях",
+      "attestations": "Календарний контроль",
+      "monitoring": "Поточний контроль",
+      "session": "Сесія",
+      "studyYear": "Навчальний рік",
+      "survey": "Опитування",
+      "semester": "Семестр",
+      "discipline": "Дисципліна",
+      "lecturer": "Викладач",
+      "assessment": "Контрольний захід",
+      "gradeJournal": "Журнал оцінок",
+      "backToMonitoring": "До списку",
+      "grade": "Оцінка",
+      "date": "Дата",
+      "result": "Результат",
+      "sheet": "Відомість",
+      "title": "Кабінет декана",
+      "department": "Кафедра",
+      "employees": "Співробітники",
+      "students": "Студенти",
+      "responsibilities": "Відповідальні",
+      "name": "ПІБ",
+      "position": "Посада",
+      "employment": "Зайнятість",
+      "status": "Статус",
+      "group": "Група",
+      "course": "Курс",
+      "educationLevel": "Рівень освіти",
+      "subsystem": "Підсистема",
+      "responsiblePerson": "Відповідальна особа",
+      "empty": "Записів немає"
+    },
+    "session-administration": {
+      "title": "Адміністратор сесії",
+      "backToSheets": "До списку відомостей",
+      "backToStudents": "До списку студентів",
+      "description": "Моніторинг екзаменаційних відомостей у межах призначених вам факультетів: перегляд відомостей, результатів студентів і навантаження викладачів.",
+      "rowNumber": "№",
+      "all": "Усі",
+      "sheetStatus": "Статус відомості",
+      "actions": "Дії",
+      "points": "Кількість балів",
+      "lecturerName": "ПІБ викладача",
+      "lecturerNotFound": "Не знайдено в ЕК",
+      "lecturerNotAssigned": "Викладача не призначено",
+      "course": "Курс",
+      "courseOption": "{course} курс",
+      "mastersCourse": "{course} курс (магістратура)",
+      "phdCourse": "{course} курс (PhD)",
+      "number": "Номер відомості",
+      "opensAt": "Дата відкриття",
+      "examAt": "Дата проведення",
+      "closesAt": "Дата блокування",
+      "group": "Група",
+      "sheet": "Відомість",
+      "retake": "Тип відомості",
+      "assessment": "Вид контролю",
+      "discipline": "Дисципліна",
+      "lecturer": "Викладач",
+      "status": "Статус",
+      "open": "Відкрита",
+      "closed": "Закрита",
+      "upcoming": "Ще не відкрита",
+      "unscheduled": "Без дати",
+      "allSheetTypes": "Усі типи відомостей",
+      "additionalSheets": "Додаткові відомості",
+      "educationForm": "Форма навчання",
+      "allForms": "Усі форми навчання",
+      "count": "Кількість відомостей у списку: {visible} / {total}",
+      "view": "Переглянути",
+      "main": "Основна",
+      "retakeOption": "Перездача №{number}",
+      "empty": "Записів немає",
+      "name": "ПІБ",
+      "mark": "Оцінка",
+      "attendance": "Статус явки",
+      "notes": "Коментар",
+      "studentMarks": "Оцінки студента",
+      "attendanceValues": {
+        "Attended": "З’явився",
+        "Absent": "Не з’явився",
+        "NotAdmitted": "Не допущений",
+        "Removed": "Усунено"
+      },
+      "groupSearchPlaceholder": "Пошук за назвою групи",
+      "lecturerSearchPlaceholder": "Пошук за ПІБ викладача"
+    },
     "yiystat": {
       "title": "Статистичні дані",
       "retry": "Спробувати ще раз",
@@ -687,22 +858,21 @@
       }
     },
     "studbonuspointsrights": {
-      "title": "Права: Додаткові бали",
-      "subtitle": "Видавайте та відкликайте права на адміністрування пунктів модуля «Додаткові бали».",
-      "scope": {
-        "faculty": "Факультет",
-        "university": "Університет"
-      },
+      "title": "Адміністрування: Додаткові бали",
+      "subtitle": "Видавайте та відкликайте права на адміністрування пунктів модуля «Додаткові бали». Права діють, доки їх не відкликано.",
       "table": {
-        "load": "Пункт",
-        "created": "Видано",
-        "actions": "Дії"
+        "person": "ПІБ",
+        "level": "Рівень доступу",
+        "rightsCount": "Доступних пунктів",
+        "actions": "Дії",
+        "university": "КПІ",
+        "expand": "Показати пункти",
+        "collapse": "Сховати пункти",
+        "loading": "Завантаження…",
+        "loadError": "Не вдалося завантажити пункти. Спробуйте ще раз."
       },
       "filters": {
         "searchPlaceholder": "Пошук за ПІБ",
-        "year": "Навчальний рік",
-        "allYears": "Усі роки",
-        "currentSuffix": "поточний",
         "subdivision": "Підрозділ",
         "allSubdivisions": "Усі підрозділи",
         "load": "Пункт",
@@ -731,8 +901,6 @@
         "scopeUniversity": "Університет",
         "subdivision": "Підрозділ",
         "subdivisionPlaceholder": "Виберіть факультет",
-        "year": "Навчальний рік",
-        "yearPlaceholder": "Виберіть рік",
         "loads": "Пункти",
         "loadsSelected": "Обрано пунктів: {count}",
         "loadsNotFound": "Пункти не знайдено.",
@@ -742,7 +910,6 @@
         "cancel": "Скасувати",
         "errors": {
           "userRequired": "Виберіть користувача.",
-          "yearRequired": "Виберіть навчальний рік.",
           "loadsRequired": "Виберіть щонайменше один пункт.",
           "subdivisionRequired": "Виберіть факультет."
         },
@@ -754,7 +921,7 @@
       "revoke": {
         "trigger": "Відкликати право",
         "title": "Відкликати право?",
-        "description": "{user} втратить право адмініструвати пункт «{load}» для {subdivision} ({year}).",
+        "description": "{user} втратить право адмініструвати пункт «{load}» для {subdivision}.",
         "confirm": "Відкликати",
         "cancel": "Скасувати",
         "success": {
@@ -772,6 +939,93 @@
           "title": "Готово",
           "description": "Усі права користувача відкликано."
         }
+      },
+      "tabs": {
+        "rights": "Права",
+        "periods": "Періоди"
+      },
+      "periods": {
+        "periodLabel": "{year}, {semester} семестр",
+        "phases": {
+          "Planned": "Заплановано",
+          "Submission": "Подача",
+          "SubmissionAndReview": "Подача й перевірка",
+          "Review": "Перевірка",
+          "Appeal": "Апеляція",
+          "Leftover": "Залишки",
+          "Archive": "Архів"
+        },
+        "table": {
+          "year": "Навчальний рік",
+          "semester": "Семестр",
+          "submission": "Подача",
+          "review": "Робота деканатів",
+          "appeal": "Апеляція",
+          "export": "Експорт з",
+          "phase": "Фаза",
+          "records": "Записів",
+          "actions": "Дії",
+          "edit": "Редагувати",
+          "delete": "Видалити",
+          "empty": "Періодів ще немає"
+        },
+        "actions": {
+          "title": "Періоди збору додаткових балів",
+          "add": "Додати період",
+          "saved": "Період збережено",
+          "deleted": "Період видалено",
+          "deleteTitle": "Видалити період {period}?",
+          "deleteDescription": "Період зникне зі списку, і модуль «Додаткові бали» перестане його використовувати.",
+          "cancel": "Скасувати",
+          "confirmDelete": "Видалити"
+        },
+        "form": {
+          "add": "Додати період",
+          "edit": "Редагувати період",
+          "description": "Вкажіть навчальний рік, семестр і дати за наказом про збір додаткових балів.",
+          "recordsNote": "У періоді вже є записи, тому навчальний рік і семестр змінити не можна.",
+          "currentNote": "Період уже почався: навчальний рік, семестр і початок подачі змінити не можна. Інші дати можна перенести на сьогодні або пізніше.",
+          "year": "Навчальний рік",
+          "yearPlaceholder": "Оберіть навчальний рік",
+          "semester": "Семестр",
+          "firstSemester": "1 семестр",
+          "secondSemester": "2 семестр",
+          "studentDateStart": "Початок подачі",
+          "studentDateEnd": "Кінець подачі",
+          "operatorDateStart": "Початок роботи деканатів",
+          "operatorDateEnd": "Кінець роботи деканатів",
+          "dateExport": "Дата експорту",
+          "dateExportHint": "Апеляції тривають до попереднього дня включно.",
+          "summary": {
+            "submission": "Подача: {from}–{to}",
+            "review": "Перевірка: {from}–{to}",
+            "appeal": "Апеляція: {from}–{to}",
+            "export": "Експорт з {date}"
+          },
+          "noAppealWarning": "Дата експорту — наступний день після кінця роботи деканатів, тому апеляції не буде.",
+          "cancel": "Скасувати",
+          "save": "Зберегти"
+        },
+        "errors": {
+          "year": "Оберіть навчальний рік.",
+          "R1": "Кінець подачі не може бути раніше за її початок.",
+          "R2": "Кінець роботи деканатів не може бути раніше за її початок.",
+          "R3": "Робота деканатів не може початися раніше за подачу.",
+          "R4": "Робота деканатів не може закінчитися раніше за подачу.",
+          "R5": "Дата експорту має бути пізніше за день кінця роботи деканатів.",
+          "R6": "Дата експорту не може бути в минулому.",
+          "R7": "Період для цього навчального року й семестру вже є.",
+          "R8": "Період перетинається з періодом {period}.",
+          "R9": "Період має починатися після періоду {period} і перед наступними за порядком.",
+          "R10": "Вкажіть дату.",
+          "E1": "Навчальний рік і семестр не можна змінити: період уже почався або має записи.",
+          "E2": "Початок подачі вже настав, його не можна змінити.",
+          "E3": "Дату поточного періоду можна перенести лише на сьогодні або пізніше.",
+          "E4": "Період після дати експорту лише для перегляду.",
+          "E5": "Видалити можна лише майбутній період без записів."
+        },
+        "loading": "Завантаження…",
+        "loadError": "Не вдалося завантажити періоди. Оновіть сторінку."
       }
     },
     "profile": {
@@ -1053,9 +1307,18 @@
           "survey-count": "Кількість пройдених опитувань",
           "expand-surveys": "Показати опитування студента",
           "collapse-surveys": "Сховати опитування студента",
-          "empty": "Результатів поки немає"
+          "empty": "Результатів поки немає",
+          "attestation": "Атестація",
+          "result": "Результат",
+          "expand-all-disciplines": "Розгорнути всі",
+          "collapse-all-disciplines": "Згорнути всі",
+          "entered-by": "Хто виставив оцінку",
+          "entered-by-other": "{count, plural, one {Оцінку виставив інший викладач} other {Оцінки виставили інші викладачі}}: {lecturers}"
         },
         "export": "Завантажити excel",
+        "export-menu": "Завантажити",
+        "export-summary": "Зведення за студентами",
+        "export-marks": "Усі оцінки",
         "administration": {
           "validation": {
             "required": "Укажіть дату початку та дату завершення.",
@@ -1109,13 +1372,6 @@
             "educationLevel": "Рівень освіти",
             "studyForm": "Форма навчання",
             "options": {
-              "educationLevel": {
-                "Bachelor": "Бакалавр",
-                "MasterProfessional": "Магістр ОПП",
-                "MasterScientific": "Магістр ОНП",
-                "PhD": "Доктор філософії",
-                "Other": "Інше"
-              },
               "studyForm": {
                 "None": "Не вказано",
                 "Evening": "Вечірня",
@@ -1280,6 +1536,8 @@
         "downloadPdf": "Завантажити PDF"
       },
       "generation": {
+        "pausedTitle": "Формування звітів К-7 тимчасово призупинено",
+        "pausedDescription": "Поки триває виправлення вихідних даних, ви можете завантажувати вже сформовані звіти. Переглянути деякі з них можна буде лише після повторного формування.",
         "queuedTitle": "Запит на звіт створено",
         "queuedDescription": "Статус запиту оновлюється в таблиці нижче. Перегляд стане доступним, щойно дані будуть готові.",
         "alreadyQueuedTitle": "Звіт уже формується",
@@ -1288,6 +1546,7 @@
       "errorDialog": {
         "title": "Не вдалося сформувати звіт",
         "description": "Під час збору даних сталася помилка. Будь ласка, спробуйте ще раз.",
+        "previousFile": "Попередній файл досі доступний.",
         "close": "Закрити",
         "retry": "Спробувати ще раз"
       },
@@ -1308,6 +1567,14 @@
       "preview": {
         "title": "Перегляд звіту",
         "snapshotAt": "Дані станом на {date}",
+        "outdatedTitle": "Перегляд цього звіту більше недоступний",
+        "outdatedDescription": "Збережені дані звіту мають застарілий формат. Сформуйте звіт ще раз, щоб переглянути його.",
+        "outdatedPausedDescription": "Збережені дані звіту мають застарілий формат. Формування звітів К-7 тимчасово призупинено: щойно його відновлять, сформуйте звіт ще раз, щоб переглянути його.",
+        "outdatedFileNotice": "Поточний файл залишиться доступним, доки його не замінить новий.",
+        "generatingTitle": "Звіт формується",
+        "generatingDescription": "Перегляд стане доступним, щойно дані будуть готові. Оновіть сторінку за кілька хвилин.",
+        "generatingFileNotice": "До того часу можна завантажити попередній файл.",
+        "regenerate": "Сформувати ще раз",
         "back": "Назад",
         "pageHeading": "Звіт К-7 · {rate} ст. · {category}",
         "section": "Розділ {number}. — {title}",
@@ -1326,6 +1593,7 @@
         },
         "educationLevel": {
           "bachelor": "бакалаврів",
+          "master": "магістрів",
           "masterProfessional": "магістрів ОПП",
           "masterScientific": "магістрів ОНП",
           "phd": "аспірантів",
@@ -1450,6 +1718,46 @@
         "results": "Результати опитування",
         "criteria": "Опис критеріїв"
       }
+    },
+    "attestation-reports": {
+      "all-courses": "Усі курси",
+      "attestationId": "Атестація",
+      "course": "Курс",
+      "course-filter-all": "Усі",
+      "curator": "ПІБ куратора",
+      "departmentId": "Кафедра",
+      "details": "Опис навчальної групи",
+      "discipline": "Дисципліна",
+      "empty": "Дані відсутні",
+      "entered-by": "Хто виставив оцінку",
+      "export": "Завантажити CSV",
+      "facultyId": "Факультет",
+      "first-semester": "Перше",
+      "group": "Навчальна група",
+      "group-filter": "Група",
+      "lecturer": "Викладач",
+      "missing": "Оцінка відсутня",
+      "result": {
+        "a": "Атестовано",
+        "na": "Не атестовано",
+        "nv": "Не вивчає",
+        "ov": "Оцінка відсутня"
+      },
+      "results": "Експорт",
+      "second-semester": "Друге",
+      "semester": "Півріччя",
+      "student": "ПІБ студента",
+      "views": {
+        "courses": "Навчальні групи кафедри по курсах",
+        "department": "Навчальні групи кафедри",
+        "groups": "Навчальна група",
+        "students": "Студент"
+      },
+      "yearId": "Рік"
+    },
+    "attestation-results": {
+      "title": "Результати календарного контролю",
+      "subtitle": "У модулі представлено підсумки календарних контролів за семестрами із зазначенням дисциплін, викладачів та відміток згідно з графіком навчального процесу."
     }
   }
 }

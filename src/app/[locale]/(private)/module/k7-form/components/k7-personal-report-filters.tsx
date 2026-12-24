@@ -25,6 +25,7 @@ export const K7PersonalReportFilters = ({ filters, reports, onRequestCreated }: 
   const selectedProfile = profile ?? filters.profiles[0] ?? null;
   const selectedProfileData = filters.profiles.find(compareProfile(selectedProfile));
   const { generate, isSubmitting, canGenerate } = useK7ReportGeneration({
+    generationEnabled: filters.generationEnabled,
     reports,
     selectedProfile: selectedProfileData,
     selectedYear,

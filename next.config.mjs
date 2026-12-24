@@ -52,10 +52,6 @@ const nextConfig = {
     // Disable Next.js image optimization and caching; let CDN/browser handle it
     unoptimized: true,
   },
-  env: {
-    NEXT_PUBLIC_ENV: process.env.NEXT_PUBLIC_ENV,
-    NEXT_PUBLIC_KPI_ID_APP_ID: process.env.NEXT_PUBLIC_KPI_ID_APP_ID,
-  },
   webpack(config) {
     // Grab the existing rule that handles SVG imports
     const fileLoaderRule = config.module.rules.find((rule) => rule.test?.test?.('.svg'));

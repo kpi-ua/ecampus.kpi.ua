@@ -1,5 +1,5 @@
 import { AcademicDegree } from '../enums/academic-degree';
-import { AcademicStatus } from '../enums/academic-status';
+import { AcademicTitle } from '../enums/academic-title';
 import { EmploymentType } from '../enums/employment-type';
 import { Subdivision } from './subdivision';
 
@@ -11,6 +11,6 @@ export interface EmployeePosition {
 
 export interface EmployeeProfile {
   positions: EmployeePosition[];
-  academicDegree: AcademicDegree;
-  academicStatus: AcademicStatus;
+  academicDegree: AcademicDegree | null;
+  academicTitle: AcademicTitle | null;
 }

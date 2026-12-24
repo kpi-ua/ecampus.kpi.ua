@@ -9,3 +9,6 @@ allowBuilds:
   '@parcel/watcher@2.6.0': true
   'fsevents@2.3.3': true
   'core-js-pure@3.51.0': false
+
+minimumReleaseAgeExclude:
+  - '@kpi-ua/ui@0.2.0'

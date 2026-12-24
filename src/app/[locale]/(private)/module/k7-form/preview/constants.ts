@@ -1,5 +1,6 @@
 import { EducationLevel } from '@/types/enums/education-level';
-import { K7_EMPLOYEE_CATEGORY, K7EmployeeCategory } from '@/types/models/k7-form';
+import { MasterProgramType } from '@/types/enums/master-program-type';
+import { K7_EMPLOYEE_CATEGORY, K7EmployeeCategory, K7LegacyEducationLevel } from '@/types/models/k7-form';
 
 type EmployeeCategoryTranslationKey = 'npp' | 'pp';
 
@@ -10,12 +11,22 @@ export const EMPLOYEE_CATEGORY_TRANSLATION_KEYS: Partial<Record<K7EmployeeCatego
   [K7_EMPLOYEE_CATEGORY.Pedagogical]: 'pp',
 };
 
-type EducationLevelTranslationKey = 'bachelor' | 'masterProfessional' | 'masterScientific' | 'phd' | 'other';
+type EducationLevelTranslationKey = 'bachelor' | 'master' | 'masterProfessional' | 'masterScientific' | 'phd' | 'other';
 
-export const EDUCATION_LEVEL_TRANSLATION_KEYS: Record<EducationLevel, EducationLevelTranslationKey> = {
+export const MASTER_PROGRAM_TRANSLATION_KEYS: Record<MasterProgramType, EducationLevelTranslationKey> = {
+  [MasterProgramType.Professional]: 'masterProfessional',
+  [MasterProgramType.Scientific]: 'masterScientific',
+};
+
+export const EDUCATION_LEVEL_TRANSLATION_KEYS: Record<
+  EducationLevel | K7LegacyEducationLevel,
+  EducationLevelTranslationKey
+> = {
   [EducationLevel.Bachelor]: 'bachelor',
-  [EducationLevel.MasterProfessional]: 'masterProfessional',
-  [EducationLevel.MasterScientific]: 'masterScientific',
-  [EducationLevel.PhD]: 'phd',
-  [EducationLevel.Other]: 'other',
+  [EducationLevel.Master]: 'master',
+  [EducationLevel.DoctorOfPhilosophy]: 'phd',
+  MasterProfessional: 'masterProfessional',
+  MasterScientific: 'masterScientific',
+  PhD: 'phd',
+  Other: 'other',
 };

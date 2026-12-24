@@ -16,6 +16,8 @@
       "view": "View"
     },
     "combobox": {
+      "toggle": "Toggle options",
+      "remove": "Remove {item}",
       "placeholder": "Select...",
       "search": "Search...",
       "loading": "Loading...",
@@ -68,7 +70,7 @@
       "vedomostadmin": "Session Administrator",
       "zamdekan": "Deputy Dean",
       "zavkaf": "Head of Department",
-      "zdekan": "Deans office",
+      "dean": "Dean",
       "ekk": "EKK",
       "bravook": "Bravo VC",
       "yiystat": "Statistical data",
@@ -77,7 +79,7 @@
       "useract": "Bravo Requests",
       "viewcontrol": "Review current control",
       "studbonuspoints": "Bonus points",
-      "studbonuspointsrights": "Rights: Bonus points",
+      "studbonuspointsrights": "Bonus points administration",
       "k7-form": "K-7 Report",
       "biblioteka": "Library",
       "votelecturer": "Lecturer survey results"
@@ -98,13 +100,30 @@
       "administrative-staff": "Administrative staff"
     },
     "enums": {
+      "employment-type": {
+        "Unknown": "Unknown",
+        "FullTime": "Full-time",
+        "PartTime": "Part-time",
+        "PartTimeInternal": "Internal part-time",
+        "PartTimeExternal": "External part-time",
+        "HourlyPay": "Hourly pay"
+      },
+      "education-level": {
+        "Bachelor": "Bachelor",
+        "Master": "Master",
+        "DoctorOfPhilosophy": "Doctor of Philosophy"
+      },
+      "master-program-type": {
+        "Professional": "Professional Master",
+        "Scientific": "Scientific Master"
+      },
       "academic-degree": {
         "none": "Not specified",
         "candidate-of-sciences": "Candidate of Sciences",
         "doctor-of-sciences": "Doctor of Sciences",
-        "ph-d": "Doctor of Philosophy (Ph.D.)"
+        "doctor-of-philosophy": "Doctor of Philosophy (Ph.D.)"
       },
-      "academic-status": {
+      "academic-title": {
         "none": "Not specified",
         "professor": "Professor",
         "senior-research-associate": "Senior Research Associate",
@@ -112,7 +131,7 @@
         "senior-researcher": "Senior Researcher"
       },
       "student-status": {
-        "dismissed": "Dismissed",
+        "discontinued": "Discontinued",
         "studying": "Studying",
         "on-academic-leave": "On Academic Leave"
       },
@@ -179,6 +198,27 @@
         "error": "Error",
         "in-queue": "In Queue",
         "signed": "Signed"
+      },
+      "contact-type": {
+        "HomePhone": "Home phone",
+        "MobilePhone": "Mobile phone",
+        "WorkPhone": "Work phone",
+        "Fax": "Fax",
+        "WebPageDeprecated": "Web page",
+        "PhoneFax": "Phone/Fax",
+        "SkypeDeprecated": "Skype",
+        "IcqDeprecated": "ICQ",
+        "Web": "Website",
+        "Email": "E-mail",
+        "SocialNetwork": "Social network",
+        "ReceptionAddress": "Reception address",
+        "Telegram": "Telegram",
+        "Viber": "Viber",
+        "OrcidId": "Orcid ID",
+        "ScopusId": "Scopus ID",
+        "ResearchId": "Research ID",
+        "GoogleScholar": "Google Scholar",
+        "ResearchGate": "Research Gate"
       }
     },
     "footer": "<paragraph>Developer: <kbislink>KBIS</kbislink></paragraph><paragraph>© {year} Igor Sikorsky Kyiv Polytechnic Institute</paragraph>"
@@ -197,7 +237,8 @@
       "field": {
         "username": "Email address or username",
         "password": "Password",
-        "error": "Invalid credentials"
+        "error": "Invalid credentials",
+        "locked-out": "Too many failed sign-in attempts. Try again later"
       },
       "button": {
         "login": "Sign in",
@@ -319,6 +360,136 @@
     }
   },
   "private": {
+    "dean": {
+      "teachingStaffContacts": "Teaching staff",
+      "supportStaffContacts": "Teaching support staff (НДП)",
+      "researchStaffContacts": "НДЧ staff",
+      "otherStaffContacts": "Other staff",
+      "workplace": "Workplace",
+      "contract": "Contract",
+      "sessionLoadError": "Session results could not be loaded.",
+      "allFilterValues": "All",
+      "allDepartments": "All departments",
+      "staffDirectory": "Staff directory",
+      "personnelSource": "Bravo",
+      "allCourses": "All years",
+      "allGroups": "All groups",
+      "responsibility": "Responsibility",
+      "unassigned": "Unassigned",
+      "unassignedOnly": "Show unassigned only",
+      "employeeStatuses": {
+        "updated": "Updated",
+        "created": "Created"
+      },
+      "campusDirectory": "Electronic Campus",
+      "employeeSource": "Data source",
+      "weightedAverage": "Average score by course",
+      "personnel": "Personnel system",
+      "personnelUnavailable": "The personnel system or department mapping is unavailable.",
+      "document": "Order number",
+      "startsAt": "Start date",
+      "endsAt": "End date",
+      "stake": "Appointment fraction",
+      "contacts": "Contacts",
+      "contactType": "Contact type",
+      "contactValue": "Contact",
+      "lecturerSurveys": "Lecturer surveys",
+      "attestationStatuses": {
+        "attested": "Attested",
+        "notAttested": "Not attested",
+        "notStudying": "Not studying"
+      },
+      "criterion": "Criterion",
+      "responses": "Responses",
+      "average": "Average",
+      "studentRecord": "Student record",
+      "surveys": "Survey participation",
+      "attestations": "Calendar control",
+      "monitoring": "Current control",
+      "session": "Session results",
+      "studyYear": "Academic year",
+      "survey": "Survey",
+      "semester": "Semester",
+      "discipline": "Discipline",
+      "lecturer": "Lecturer",
+      "assessment": "Assessment",
+      "gradeJournal": "Grade journal",
+      "backToMonitoring": "Back to list",
+      "grade": "Grade",
+      "date": "Date",
+      "result": "Result",
+      "sheet": "Sheet",
+      "title": "Dean",
+      "department": "Department",
+      "employees": "Employees",
+      "students": "Students",
+      "responsibilities": "Responsibilities",
+      "name": "Full name",
+      "position": "Position",
+      "employment": "Employment",
+      "status": "Status",
+      "group": "Group",
+      "course": "Course",
+      "educationLevel": "Education level",
+      "subsystem": "Subsystem",
+      "responsiblePerson": "Responsible person",
+      "empty": "No records"
+    },
+    "session-administration": {
+      "title": "Session Administrator",
+      "backToSheets": "Back to examination sheets",
+      "backToStudents": "Back to the student list",
+      "description": "Monitor examination sheets for your assigned faculties and view student results and lecturer workloads.",
+      "rowNumber": "№",
+      "all": "All",
+      "sheetStatus": "Sheet status",
+      "actions": "Actions",
+      "points": "Points",
+      "lecturerName": "Lecturer name",
+      "lecturerNotFound": "Not found in Electronic Campus",
+      "lecturerNotAssigned": "No lecturer assigned",
+      "course": "Course",
+      "courseOption": "Year {course}",
+      "mastersCourse": "Master’s year {course}",
+      "phdCourse": "PhD year {course}",
+      "number": "Sheet number",
+      "opensAt": "Opening date",
+      "examAt": "Assessment date",
+      "closesAt": "Closing date",
+      "group": "Group",
+      "sheet": "Sheet",
+      "retake": "Sheet type",
+      "assessment": "Assessment type",
+      "discipline": "Discipline",
+      "lecturer": "Lecturer",
+      "status": "Status",
+      "open": "Open",
+      "closed": "Closed",
+      "upcoming": "Upcoming",
+      "unscheduled": "Unscheduled",
+      "allSheetTypes": "All sheet types",
+      "additionalSheets": "Additional sheets",
+      "educationForm": "Study mode",
+      "allForms": "All study modes",
+      "count": "Sheets shown: {visible} / {total}",
+      "view": "View",
+      "main": "Main",
+      "retakeOption": "Retake {number}",
+      "empty": "No records",
+      "name": "Full name",
+      "mark": "Mark",
+      "attendance": "Attendance",
+      "notes": "Notes",
+      "studentMarks": "Student marks",
+      "attendanceValues": {
+        "Attended": "Attended",
+        "Absent": "Absent",
+        "NotAdmitted": "Not admitted",
+        "Removed": "Removed"
+      },
+      "groupSearchPlaceholder": "Search by group name",
+      "lecturerSearchPlaceholder": "Search by lecturer name"
+    },
     "yiystat": {
       "title": "Statistical data",
       "retry": "Try again",
@@ -687,22 +858,21 @@
       }
     },
     "studbonuspointsrights": {
-      "title": "Rights: Bonus points",
-      "subtitle": "Grant and revoke admin access for individual points of the Bonus points module.",
-      "scope": {
-        "faculty": "Faculty",
-        "university": "University"
-      },
+      "title": "Bonus points administration",
+      "subtitle": "Grant and revoke admin access for individual points of the Bonus points module. Rights stay active until they are revoked.",
       "table": {
-        "load": "Point",
-        "created": "Granted",
-        "actions": "Actions"
+        "person": "Full name",
+        "level": "Access level",
+        "rightsCount": "Available points",
+        "actions": "Actions",
+        "university": "KPI",
+        "expand": "Show points",
+        "collapse": "Hide points",
+        "loading": "Loading…",
+        "loadError": "Could not load the points. Try again."
       },
       "filters": {
         "searchPlaceholder": "Search by full name",
-        "year": "Study year",
-        "allYears": "All years",
-        "currentSuffix": "current",
         "subdivision": "Subdivision",
         "allSubdivisions": "All subdivisions",
         "load": "Point",
@@ -731,8 +901,6 @@
         "scopeUniversity": "University",
         "subdivision": "Subdivision",
         "subdivisionPlaceholder": "Pick a faculty",
-        "year": "Study year",
-        "yearPlaceholder": "Pick a year",
         "loads": "Points",
         "loadsSelected": "{count} selected",
         "loadsNotFound": "No point found.",
@@ -742,7 +910,6 @@
         "cancel": "Cancel",
         "errors": {
           "userRequired": "Pick a user.",
-          "yearRequired": "Pick a study year.",
           "loadsRequired": "Pick at least one point.",
           "subdivisionRequired": "Pick a faculty."
         },
@@ -754,7 +921,7 @@
       "revoke": {
         "trigger": "Revoke right",
         "title": "Revoke this right?",
-        "description": "{user} will lose admin access to \"{load}\" for {subdivision} ({year}).",
+        "description": "{user} will lose admin access to point “{load}” for {subdivision}.",
         "confirm": "Revoke",
         "cancel": "Cancel",
         "success": {
@@ -772,6 +939,93 @@
           "title": "Done",
           "description": "All user rights revoked."
         }
+      },
+      "tabs": {
+        "rights": "Rights",
+        "periods": "Periods"
+      },
+      "periods": {
+        "periodLabel": "{year}, semester {semester}",
+        "phases": {
+          "Planned": "Planned",
+          "Submission": "Submission",
+          "SubmissionAndReview": "Submission and review",
+          "Review": "Review",
+          "Appeal": "Appeal",
+          "Leftover": "Leftovers",
+          "Archive": "Archive"
+        },
+        "table": {
+          "year": "Study year",
+          "semester": "Semester",
+          "submission": "Submission",
+          "review": "Dean's office review",
+          "appeal": "Appeal",
+          "export": "Export from",
+          "phase": "Phase",
+          "records": "Records",
+          "actions": "Actions",
+          "edit": "Edit",
+          "delete": "Delete",
+          "empty": "No periods yet"
+        },
+        "actions": {
+          "title": "Bonus points collection periods",
+          "add": "Add period",
+          "saved": "Period saved",
+          "deleted": "Period deleted",
+          "deleteTitle": "Delete the period {period}?",
+          "deleteDescription": "The period leaves the list, and the Bonus points module stops using it.",
+          "cancel": "Cancel",
+          "confirmDelete": "Delete"
+        },
+        "form": {
+          "add": "Add period",
+          "edit": "Edit period",
+          "description": "Enter the study year, semester and dates from the order on collecting bonus points.",
+          "recordsNote": "The period already has records, so its study year and semester cannot change.",
+          "currentNote": "The period has started: its study year, semester and submission start cannot change. Other dates can move to today or later.",
+          "year": "Study year",
+          "yearPlaceholder": "Choose a study year",
+          "semester": "Semester",
+          "firstSemester": "Semester 1",
+          "secondSemester": "Semester 2",
+          "studentDateStart": "Submission start",
+          "studentDateEnd": "Submission end",
+          "operatorDateStart": "Review start",
+          "operatorDateEnd": "Review end",
+          "dateExport": "Export date",
+          "dateExportHint": "Appeals last until the day before, inclusive.",
+          "summary": {
+            "submission": "Submission: {from}–{to}",
+            "review": "Review: {from}–{to}",
+            "appeal": "Appeal: {from}–{to}",
+            "export": "Export from {date}"
+          },
+          "noAppealWarning": "The export date is the day after the review ends, so there is no appeal.",
+          "cancel": "Cancel",
+          "save": "Save"
+        },
+        "errors": {
+          "year": "Choose a study year.",
+          "R1": "The submission cannot end before it starts.",
+          "R2": "The review cannot end before it starts.",
+          "R3": "The review cannot start before the submission.",
+          "R4": "The review cannot end before the submission.",
+          "R5": "The export date must be later than the day the review ends.",
+          "R6": "The export date cannot be in the past.",
+          "R7": "A period for this study year and semester already exists.",
+          "R8": "The period overlaps the period {period}.",
+          "R9": "The period must start after the period {period} and before the later ones.",
+          "R10": "Enter a date.",
+          "E1": "The study year and semester cannot change: the period has started or has records.",
+          "E2": "The submission has already started; its start cannot change.",
+          "E3": "A date of the current period can only move to today or later.",
+          "E4": "A period after its export date is read-only.",
+          "E5": "Only a future period without records can be deleted."
+        },
+        "loading": "Loading…",
+        "loadError": "Could not load the periods. Reload the page."
       }
     },
     "profile": {
@@ -1053,9 +1307,18 @@
           "survey-count": "Completed surveys",
           "expand-surveys": "Show student surveys",
           "collapse-surveys": "Hide student surveys",
-          "empty": "No results yet"
+          "empty": "No results yet",
+          "attestation": "Attestation",
+          "result": "Result",
+          "expand-all-disciplines": "Expand all",
+          "collapse-all-disciplines": "Collapse all",
+          "entered-by": "Mark entered by",
+          "entered-by-other": "{count, plural, one {Mark entered by another lecturer} other {Marks entered by other lecturers}}: {lecturers}"
         },
         "export": "Download Excel",
+        "export-menu": "Download",
+        "export-summary": "Summary by students",
+        "export-marks": "All marks",
         "administration": {
           "validation": {
             "required": "Enter both the start and end dates.",
@@ -1109,13 +1372,6 @@
             "educationLevel": "Education Level",
             "studyForm": "Form of Study",
             "options": {
-              "educationLevel": {
-                "Bachelor": "Bachelor",
-                "MasterProfessional": "Professional master",
-                "MasterScientific": "Research master",
-                "PhD": "Doctor of Philosophy",
-                "Other": "Other"
-              },
               "studyForm": {
                 "None": "Not specified",
                 "Evening": "Evening",
@@ -1280,6 +1536,8 @@
         "downloadPdf": "Download PDF"
       },
       "generation": {
+        "pausedTitle": "K-7 report generation is temporarily paused",
+        "pausedDescription": "You can still download existing reports while the source data is being corrected. Some of them can be previewed only after they are generated again.",
         "queuedTitle": "Report request created",
         "queuedDescription": "The request status updates in the table below. The preview becomes available as soon as the data is ready.",
         "alreadyQueuedTitle": "The report is already being generated",
@@ -1288,6 +1546,7 @@
       "errorDialog": {
         "title": "Failed to generate report",
         "description": "An error occurred while collecting data. Please try again.",
+        "previousFile": "The earlier file is still available.",
         "close": "Close",
         "retry": "Try again"
       },
@@ -1308,6 +1567,14 @@
       "preview": {
         "title": "Report preview",
         "snapshotAt": "Data as of {date}",
+        "outdatedTitle": "This report can no longer be previewed",
+        "outdatedDescription": "The saved report data is in an outdated format. Generate the report again to view it.",
+        "outdatedPausedDescription": "The saved report data is in an outdated format. K-7 report generation is temporarily paused: once it resumes, generate the report again to view it.",
+        "outdatedFileNotice": "The current file stays available until the new one replaces it.",
+        "generatingTitle": "This report is being generated",
+        "generatingDescription": "The preview becomes available as soon as the data is ready. Refresh the page in a few minutes.",
+        "generatingFileNotice": "Until then you can download the earlier file.",
+        "regenerate": "Generate again",
         "back": "Back",
         "pageHeading": "K-7 Report · {rate} FTE · {category}",
         "section": "Section {number}. — {title}",
@@ -1326,6 +1593,7 @@
         },
         "educationLevel": {
           "bachelor": "bachelor's students",
+          "master": "master's students",
           "masterProfessional": "master's students (professional)",
           "masterScientific": "master's students (scientific)",
           "phd": "PhD students",
@@ -1450,6 +1718,46 @@
         "results": "Survey results",
         "criteria": "Criteria descriptions"
       }
+    },
+    "attestation-reports": {
+      "all-courses": "All courses",
+      "attestationId": "Attestation",
+      "course": "Course",
+      "course-filter-all": "All",
+      "curator": "Curator",
+      "departmentId": "Department",
+      "details": "Study group details",
+      "discipline": "Discipline",
+      "empty": "No data found",
+      "entered-by": "Mark entered by",
+      "export": "Download CSV",
+      "facultyId": "Faculty",
+      "first-semester": "First",
+      "group": "Study group",
+      "group-filter": "Group",
+      "lecturer": "Lecturer",
+      "missing": "No mark",
+      "result": {
+        "a": "Attested",
+        "na": "Not attested",
+        "nv": "Not studying",
+        "ov": "No mark"
+      },
+      "results": "Export",
+      "second-semester": "Second",
+      "semester": "Half-year",
+      "student": "Student",
+      "views": {
+        "courses": "Department groups by course",
+        "department": "All department groups",
+        "groups": "Study groups",
+        "students": "Students"
+      },
+      "yearId": "Year"
+    },
+    "attestation-results": {
+      "title": "Calendar control results",
+      "subtitle": "This presents the results of calendar controls by semester, indicating disciplines, teachers, and grades according to the educational process schedule."
     }
   }
 }
