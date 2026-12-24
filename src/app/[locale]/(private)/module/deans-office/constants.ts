@@ -1,5 +1,12 @@
 export const INTL_NAMESPACE = 'private.deans-office';
 
+export const SECTIONS = [
+  ['index', 'roster'],
+  ['disciplines', 'disciplines'],
+  ['reports', 'reports'],
+  ['groups', 'groups'],
+] as const;
+
 export const GROUP_COLUMNS = [
   ['department', 'department'],
   ['course', 'course'],

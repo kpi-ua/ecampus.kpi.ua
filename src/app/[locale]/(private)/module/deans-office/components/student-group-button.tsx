@@ -1,4 +1,5 @@
 'use client';
+
 import { useMutation } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -21,30 +22,35 @@ import { type EntityIdName } from '@/types/models/entity-id-name';
 
 import { INTL_NAMESPACE } from '../constants';
 import { OfficeError } from './office-error';
+
 interface Props {
   group: EntityIdName;
   student: EntityIdName;
-  destinations?: EntityIdName[];
+  destinations?: { value: number; label: string }[];
 }
+
 export function StudentGroupButton({ student, group, destinations }: Props) {
   const t = useTranslations(INTL_NAMESPACE);
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [id, setId] = useState<number | null>(null);
-  const destination = destinations?.find((item) => item.id === id) ?? destinations?.[0];
+
+  const destination =
+    id === null ? destinations?.[0] : (destinations?.find((item) => item.value === id) ?? destinations?.[0]);
+
   const change = useMutation({
     mutationFn: () => {
       if (destinations && !destination) {
         throw new Error('Missing destination group');
       }
-      return setDeansOfficeStudentGroup(student.id, destination?.id ?? null, group.id);
+      return setDeansOfficeStudentGroup(student.id, destination?.value ?? null, group.id);
     },
     onSuccess: () => {
       setOpen(false);
       toast({
         title: t(destination ? 'studentAdded' : 'studentRemoved', {
           student: student.name,
-          group: destination?.name ?? group.name,
+          group: destination?.label ?? group.name,
         }),
       });
     },
@@ -56,11 +62,13 @@ export function StudentGroupButton({ student, group, destinations }: Props) {
       change.reset();
     }
   };
+
   const handleCancel = () => handleOpenChange(false);
   const handleDestinationChange = (value: number | null) => {
     change.reset();
     setId(value);
   };
+
   const handleSubmit = () => change.mutate();
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -81,7 +89,7 @@ export function StudentGroupButton({ student, group, destinations }: Props) {
             {t(destination ? 'transferInfo' : 'removeInfo', {
               student: student.name,
               group: group.name,
-              target: destination?.name ?? '',
+              target: destination?.label ?? '',
             })}
           </DialogDescription>
         </DialogHeader>
@@ -94,10 +102,10 @@ export function StudentGroupButton({ student, group, destinations }: Props) {
             <FilterSelect
               className="grid gap-2"
               label={t('to')}
-              value={destination.id}
+              value={destination.value}
               onChange={handleDestinationChange}
               disabled={change.isPending}
-              options={destinations.map((item) => ({ value: item.id, label: item.name }))}
+              options={destinations}
             />
           </div>
         )}
@@ -111,7 +119,7 @@ export function StudentGroupButton({ student, group, destinations }: Props) {
             loading={change.isPending}
             onClick={handleSubmit}
           >
-            {destination ? t('transfer', { group: destination.name }) : t('remove')}
+            {destination ? t('transfer', { group: destination.label }) : t('remove')}
           </Button>
         </DialogFooter>
       </DialogContent>

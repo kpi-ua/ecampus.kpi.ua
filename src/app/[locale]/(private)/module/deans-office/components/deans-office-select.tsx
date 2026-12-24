@@ -1,11 +1,13 @@
 'use client';
 
 import { useQueryStates } from 'nuqs';
+import { useMemo } from 'react';
 
 import { FilterSelect } from '@/components/ui/filter-select';
 import { type EntityIdName } from '@/types/models/entity-id-name';
 
 import { deansOfficeSearchParams } from '../search-params';
+import { getSelectOptions } from '../utils/get-select-options';
 
 type Filter = Exclude<keyof typeof deansOfficeSearchParams, 'facultyId'>;
 
@@ -23,6 +25,7 @@ export function DeansOfficeSelect({
   options: EntityIdName[];
 }) {
   const [query, setQuery] = useQueryStates(deansOfficeSearchParams, { shallow: false, history: 'push' });
+  const selectOptions = useMemo(() => getSelectOptions(options), [options]);
   const selected = options.find((option) => option.id === query[name]);
 
   const handleValueChange = (next: number | null) => {
@@ -39,7 +42,7 @@ export function DeansOfficeSelect({
       label={label}
       disabled={!options.length}
       value={selected?.id ?? value ?? null}
-      options={options.map(({ id, name }) => ({ value: id, label: name }))}
+      options={selectOptions}
       onChange={handleValueChange}
     />
   );

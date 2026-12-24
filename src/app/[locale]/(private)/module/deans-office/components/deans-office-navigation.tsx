@@ -9,19 +9,13 @@ import { Heading2 } from '@/components/typography';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Link } from '@/i18n/routing';
 
-import { INTL_NAMESPACE } from '../constants';
+import { INTL_NAMESPACE, SECTIONS } from '../constants';
 
-const sections = [
-  ['index', 'roster'],
-  ['disciplines', 'disciplines'],
-  ['reports', 'reports'],
-  ['groups', 'groups'],
-] as const;
 export function DeansOfficeNavigation({ children }: { children: ReactNode }) {
   const t = useTranslations(INTL_NAMESPACE);
   const active = useSelectedLayoutSegment() ?? 'index';
   const path = '/module/deans-office';
-  const label = sections.find(([value]) => value === active)?.[1] ?? 'roster';
+  const label = SECTIONS.find(([value]) => value === active)?.[1] ?? 'roster';
   return (
     <SubLayout breadcrumbs={[[path, t('title')]]} pageTitle={t(label)}>
       <div className="col-span-full flex min-w-0 flex-col gap-4">
@@ -30,7 +24,7 @@ export function DeansOfficeNavigation({ children }: { children: ReactNode }) {
         <Tabs value={active} className="flex min-w-0 flex-col gap-4" activationMode="manual">
           <div className="overflow-x-auto">
             <TabsList aria-label={t('title')} size="small">
-              {sections.map(([value, label]) => (
+              {SECTIONS.map(([value, label]) => (
                 <TabsTrigger asChild key={value} value={value}>
                   <Link href={value === 'index' ? path : path + '/' + value}>{t(label)}</Link>
                 </TabsTrigger>

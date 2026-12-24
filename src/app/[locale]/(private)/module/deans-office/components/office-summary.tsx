@@ -12,6 +12,7 @@ interface Props {
   children?: ReactNode;
   counts?: { groups: number; students: number };
 }
+
 export async function OfficeSummary({ title, faculties, children, counts }: Props) {
   const t = await getTranslations(INTL_NAMESPACE);
   const details = [{ value: faculties.map((f) => f.name).join(', '), label: t('faculty') }];

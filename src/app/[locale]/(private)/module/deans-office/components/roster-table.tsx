@@ -1,27 +1,33 @@
 'use client';
+
 import { useTranslations } from 'next-intl';
-import { useState, type ChangeEvent, type ReactNode } from 'react';
+import { useMemo, useState, type ChangeEvent, type ReactNode } from 'react';
 
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { type EntityIdName } from '@/types/models/entity-id-name';
 
 import { INTL_NAMESPACE } from '../constants';
+import { getSelectOptions } from '../utils/get-select-options';
 import { OfficeEmptyRow } from './office-empty-row';
 import { StudentGroupButton } from './student-group-button';
+
 interface Props {
   group?: EntityIdName;
   groups: EntityIdName[];
   students: EntityIdName[];
   children: ReactNode;
 }
+
 export function RosterTable({ group, groups, students, children }: Props) {
   const t = useTranslations(INTL_NAMESPACE);
   const [search, setSearch] = useState('');
   const term = search.trim().toLowerCase();
-  const rows = students.filter((student) => student.name.toLowerCase().includes(term));
+  const rows = !term ? students : students.filter((student) => student.name.toLowerCase().includes(term));
+  const destinations = useMemo(() => getSelectOptions(groups, group?.id), [groups, group?.id]);
+
   const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => setSearch(event.target.value);
-  const destinations = groups.filter((item) => item.id !== group?.id);
+
   return (
     <>
       <div className="flex flex-col gap-4 xl:grid xl:grid-cols-[minmax(0,2fr)_9rem_10rem_minmax(0,1.5fr)]">

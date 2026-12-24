@@ -1,5 +1,3 @@
-import { type EducationLevel } from '@/types/enums/education-level';
-import { type MasterProgramType } from '@/types/enums/master-program-type';
 import { type EntityIdName } from '@/types/models/entity-id-name';
 
 export interface DeansOfficeStudentSearchResult extends EntityIdName {
@@ -27,8 +25,8 @@ export interface DeansOfficeDiscipline extends EntityIdName {
 
 export interface DeansOfficeReportRow {
   course: number;
-  educationLevel: EducationLevel | null;
-  masterProgramType: MasterProgramType | null;
+  educationLevel: string | null;
+  masterProgramType: string | null;
   groupCount: number;
   studentCount: number;
   attestedCount: number;
