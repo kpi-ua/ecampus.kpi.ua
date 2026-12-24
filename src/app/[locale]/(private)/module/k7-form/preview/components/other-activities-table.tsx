@@ -6,7 +6,7 @@ import { EMPTY_VALUE } from '@/lib/constants/common';
 import { cn, formatNumber } from '@/lib/utils';
 import { K7OtherEducationalActivity } from '@/types/models/k7-form';
 
-import { EDUCATION_LEVEL_TRANSLATION_KEYS } from '../constants';
+import { getEducationLevelKey } from '../utils/get-education-level-key';
 import { groupOtherActivities } from '../utils/group-other-activities';
 import { EmptyTableRow } from './empty-table-row';
 import { summaryCellClassName, summaryRowClassName, tableCellClassName, tableHeadClassName } from './table-styles';
@@ -93,9 +93,7 @@ export const OtherActivitiesTable = ({ rows }: Props) => {
                     </TableCell>
                   </>
                 )}
-                <TableCell className={tableCellClassName}>
-                  {t(`educationLevel.${EDUCATION_LEVEL_TRANSLATION_KEYS[row.educationLevel]}`)}
-                </TableCell>
+                <TableCell className={tableCellClassName}>{t(`educationLevel.${getEducationLevelKey(row)}`)}</TableCell>
                 <TableCell className={tableCellClassName}>
                   {hasFirstSemesterData ? (row.course ?? EMPTY_VALUE) : EMPTY_VALUE}
                 </TableCell>
