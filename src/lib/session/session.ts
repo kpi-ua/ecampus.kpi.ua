@@ -3,14 +3,13 @@ import { cookies, headers } from 'next/headers';
 import { cache } from 'react';
 
 import { auth } from '@/lib/auth/better-auth';
-import { LEGACY_TOKEN_COOKIE_NAME, SID_COOKIE_NAME } from '@/lib/constants/common';
+import { SID_COOKIE_NAME } from '@/lib/constants/common';
 import { CampusSessionData, Session } from '@/types/models/session';
 
 import { ACCOUNT_DISABLED_CODE } from './constants';
 import { readErrorCode } from './error-code';
 import { getUserToken } from './signing';
 
-const MAIN_COOKIE_DOMAIN = process.env.MAIN_COOKIE_DOMAIN;
 const ROOT_COOKIE_DOMAIN = process.env.ROOT_COOKIE_DOMAIN;
 
 export type AuthSession = NonNullable<Awaited<ReturnType<typeof auth.api.getSession>>>;
@@ -63,7 +62,6 @@ export const endCurrentSession = async () => {
     const cookieStore = await cookies();
 
     cookieStore.delete({ domain: ROOT_COOKIE_DOMAIN, name: SID_COOKIE_NAME });
-    cookieStore.delete({ domain: MAIN_COOKIE_DOMAIN, name: LEGACY_TOKEN_COOKIE_NAME });
   } catch {
     // A Server Component cannot change cookies; the proxy removes a cookie whose session is gone.
   }

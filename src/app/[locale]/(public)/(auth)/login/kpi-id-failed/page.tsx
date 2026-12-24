@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/routing';
 import { LOGIN_PATH } from '@/proxy/contants';
 import { LocaleProps } from '@/types/locale-props';
-import { KPIID_FAILURE_REASONS } from '@/types/models/kpi-id-failure';
 
 import { AuthNavLayout } from '../../../auth-nav-layout';
 
@@ -15,20 +14,11 @@ const INTL_NAMESPACE = 'auth.kpi-id-failed';
 const AUDIENCES = ['student', 'employee'] as const;
 
 interface Props extends LocaleProps {
-  searchParams: Promise<{ reason?: string | string[]; status?: string | string[] }>;
+  searchParams: Promise<{ error?: string | string[] }>;
 }
 
-// Only echo values the KPI ID route produces, so the URL cannot put arbitrary text on the page.
-const getErrorCode = (reason: unknown, status: unknown) => {
-  if (typeof reason !== 'string' || !(KPIID_FAILURE_REASONS as readonly string[]).includes(reason)) {
-    return undefined;
-  }
-
-  const statusCode = Number(status);
-  const isHttpStatus = Number.isInteger(statusCode) && statusCode >= 100 && statusCode <= 599;
-
-  return isHttpStatus ? `${reason}-${statusCode}` : reason;
-};
+// The code comes from Better Auth, KPI ID or our plugin. Only its form is checked, so the URL cannot put a text on the page.
+const ERROR_CODE_PATTERN = /^\w{1,64}$/;
 
 export async function generateMetadata({ params }: LocaleProps) {
   const { locale } = await params;
@@ -41,9 +31,9 @@ export async function generateMetadata({ params }: LocaleProps) {
 }
 
 export default async function KPIIDFailedPage({ searchParams }: Props) {
-  const { reason, status } = await searchParams;
+  const { error } = await searchParams;
   const t = await getTranslations(INTL_NAMESPACE);
-  const errorCode = getErrorCode(reason, status);
+  const errorCode = typeof error === 'string' && ERROR_CODE_PATTERN.test(error) ? error : undefined;
 
   return (
     <AuthNavLayout header={t('header')} description={t('description')}>
