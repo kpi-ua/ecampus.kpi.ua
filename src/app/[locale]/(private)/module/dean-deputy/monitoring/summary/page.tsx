@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: t('summaryTitle') };
 }
 
-export default async function MonitoringPage() {
+export default async function MonitoringSummaryPage() {
   const [departments, report, t] = await Promise.all([
     getDeputyDeanDepartments(),
     getDeputyDeanDepartmentSummary(),

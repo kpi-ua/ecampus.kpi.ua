@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props) {
   return { title: t('views.sheet') };
 }
 
-export default async function MonitoringPage({ params, searchParams }: Props) {
+export default async function SheetMarksPage({ params, searchParams }: Props) {
   const [route, query] = await Promise.all([params, searchParams]);
   const departmentId = parseAsInteger.parseServerSide(query.departmentId);
   if (departmentId === null) {
@@ -36,11 +36,12 @@ export default async function MonitoringPage({ params, searchParams }: Props) {
   const groupId = Number(route.groupId);
   const disciplineId = Number(route.disciplineId);
   const monitoringId = Number(route.monitoringId);
-  const items = await getDeputyDeanSheetMarks(monitoringId);
+  const sheetMarks = await getDeputyDeanSheetMarks(monitoringId);
+
   return (
     <DeputyDeanSheetMarksTable
       monitoringId={monitoringId}
-      marks={items}
+      marks={sheetMarks}
       departmentId={departmentId}
       groupId={groupId}
       disciplineId={disciplineId}

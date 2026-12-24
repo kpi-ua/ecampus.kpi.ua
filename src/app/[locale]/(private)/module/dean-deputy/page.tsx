@@ -16,10 +16,10 @@ export async function generateMetadata({ params }: LocaleProps) {
 }
 
 export default async function DeputyDeanPage() {
-  const [items, t] = await Promise.all([getDeputyDeanGroups(), getTranslations(INTL_NAMESPACE)]);
+  const [groups, t] = await Promise.all([getDeputyDeanGroups(), getTranslations(INTL_NAMESPACE)]);
 
-  return items ? (
-    <DeputyDeanGroupsTable groups={items} />
+  return groups ? (
+    <DeputyDeanGroupsTable groups={groups} />
   ) : (
     <Paragraph className="my-0 py-12 text-center text-muted-foreground">{t('accessDenied')}</Paragraph>
   );

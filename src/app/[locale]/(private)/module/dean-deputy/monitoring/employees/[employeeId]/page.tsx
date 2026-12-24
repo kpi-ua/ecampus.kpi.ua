@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props) {
   return { title: t('views.employee-load') };
 }
 
-export default async function MonitoringPage({ params, searchParams }: Props) {
+export default async function EmployeeDisciplinesPage({ params, searchParams }: Props) {
   const [route, query] = await Promise.all([params, searchParams]);
   const departmentId = parseAsInteger.parseServerSide(query.departmentId);
   if (departmentId === null) {
@@ -35,10 +35,11 @@ export default async function MonitoringPage({ params, searchParams }: Props) {
   }
   const employeeId = Number(route.employeeId);
   const t = await getTranslations(INTL_NAMESPACE);
-  const [items, activity] = await Promise.all([
+  const [employeeDisciplines, activity] = await Promise.all([
     getDeputyDeanEmployeeDisciplines(employeeId),
     getDeputyDeanEmployeeActivity(employeeId),
   ]);
+
   return (
     <DeputyDeanPageLayout
       pageTitle={t('views.employee-load')}
@@ -49,9 +50,9 @@ export default async function MonitoringPage({ params, searchParams }: Props) {
     >
       <DeputyDeanReportHeader
         parent={{ view: DeputyDeanView.Employees, departmentId }}
-        title={[t('views.employee-load'), items[0]?.employee.name].filter(Boolean).join(': ')}
+        title={[t('views.employee-load'), employeeDisciplines[0]?.employee.name].filter(Boolean).join(': ')}
       />
-      <DeputyDeanEmployeeDisciplinesTable disciplines={items} departmentId={departmentId} />
+      <DeputyDeanEmployeeDisciplinesTable disciplines={employeeDisciplines} departmentId={departmentId} />
       <hr />
       <Heading3>{t('views.activity')}</Heading3>
       <DeputyDeanEmployeeActivityTable activity={activity} />

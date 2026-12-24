@@ -25,32 +25,35 @@ export async function generateMetadata({ params }: Props) {
   return { title: t('navigation.lecturers') };
 }
 
-export default async function MonitoringPage({ params, searchParams }: Props) {
-  const [{ locale }, { departmentId: requestedDepartmentId }, options, t] = await Promise.all([
+export default async function EmployeesPage({ params, searchParams }: Props) {
+  const [{ locale }, { departmentId: requestedDepartmentId }, departments, t] = await Promise.all([
     params,
     searchParams,
     getDeputyDeanDepartments(),
     getTranslations(INTL_NAMESPACE),
   ]);
-  const selected = options.find(({ id }) => String(id) === requestedDepartmentId);
+  const selectedDepartment = departments.find(({ id }) => String(id) === requestedDepartmentId);
 
-  if (!selected) {
-    const first = options[0];
+  if (!selectedDepartment) {
+    const defaultDepartment = departments[0];
     return redirect({
       locale,
       href: getDeputyDeanReportPath(
-        first ? { view: DeputyDeanView.Employees, departmentId: first.id } : { view: DeputyDeanView.MonitoringGroups },
+        defaultDepartment
+          ? { view: DeputyDeanView.Employees, departmentId: defaultDepartment.id }
+          : { view: DeputyDeanView.MonitoringGroups },
       ),
     });
   }
 
-  const departmentId = selected.id;
-  const items = await getDeputyDeanEmployees(departmentId);
+  const departmentId = selectedDepartment.id;
+  const employees = await getDeputyDeanEmployees(departmentId);
+
   return (
     <DeputyDeanPageLayout pageTitle={t('navigation.lecturers')}>
       <DeputyDeanMonitoringTabs view={DeputyDeanView.Employees} />
-      <DeputyDeanDepartmentFilter departments={options} departmentId={departmentId} />
-      <DeputyDeanEmployeesTable employees={items} departmentId={departmentId} />
+      <DeputyDeanDepartmentFilter departments={departments} departmentId={departmentId} />
+      <DeputyDeanEmployeesTable employees={employees} departmentId={departmentId} />
     </DeputyDeanPageLayout>
   );
 }

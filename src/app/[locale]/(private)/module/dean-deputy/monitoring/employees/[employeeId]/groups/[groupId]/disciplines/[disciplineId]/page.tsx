@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props) {
   return { title: t('navigation.lecturerSheets') };
 }
 
-export default async function MonitoringPage({ params, searchParams }: Props) {
+export default async function DisciplineSheetsPage({ params, searchParams }: Props) {
   const [route, query] = await Promise.all([params, searchParams]);
   const departmentId = parseAsInteger.parseServerSide(query.departmentId);
   if (departmentId === null) {
@@ -34,7 +34,8 @@ export default async function MonitoringPage({ params, searchParams }: Props) {
   const groupId = Number(route.groupId);
   const disciplineId = Number(route.disciplineId);
   const t = await getTranslations(INTL_NAMESPACE);
-  const items = await getDeputyDeanSheets(groupId, disciplineId, employeeId);
+  const sheets = await getDeputyDeanSheets(groupId, disciplineId, employeeId);
+
   return (
     <DeputyDeanPageLayout
       pageTitle={t('navigation.lecturerSheets')}
@@ -45,11 +46,11 @@ export default async function MonitoringPage({ params, searchParams }: Props) {
     >
       <DeputyDeanReportHeader
         parent={{ view: DeputyDeanView.EmployeeLoad, departmentId, employeeId }}
-        title={[t('navigation.lecturerSheets'), items[0]?.discipline.name, items[0]?.group.name]
+        title={[t('navigation.lecturerSheets'), sheets[0]?.discipline.name, sheets[0]?.group.name]
           .filter(Boolean)
           .join(' · ')}
       />
-      <DeputyDeanSheetsTable sheets={items} departmentId={departmentId} employeeId={employeeId} />
+      <DeputyDeanSheetsTable sheets={sheets} departmentId={departmentId} employeeId={employeeId} />
     </DeputyDeanPageLayout>
   );
 }

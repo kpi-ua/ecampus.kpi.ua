@@ -12,6 +12,18 @@ export enum DeputyDeanView {
   OutwardStatistics = 'outward-statistics',
   Summary = 'summary',
 }
+
+export const SECTIONS = [
+  ['groups', DeputyDeanView.Groups],
+  ['monitoring', DeputyDeanView.MonitoringGroups],
+] as const;
+
+export const MONITORING_VIEWS = [
+  DeputyDeanView.MonitoringGroups,
+  DeputyDeanView.Employees,
+  DeputyDeanView.Summary,
+] as const;
+
 export const DEPUTY_DEAN_PATH = '/module/dean-deputy';
 
 export enum DeputyDeanExamStatus {

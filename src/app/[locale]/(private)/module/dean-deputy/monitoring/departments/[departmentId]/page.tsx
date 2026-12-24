@@ -22,22 +22,23 @@ export async function generateMetadata({ params }: Props) {
   return { title: t('navigation.groups') };
 }
 
-export default async function MonitoringPage({ params }: Props) {
+export default async function DepartmentGroupsPage({ params }: Props) {
   const departmentId = Number((await params).departmentId);
   const t = await getTranslations(INTL_NAMESPACE);
-  const [items, departments] = await Promise.all([
+  const [monitoringGroups, departments] = await Promise.all([
     getDeputyDeanMonitoringGroups(departmentId),
     getDeputyDeanDepartments(),
   ]);
   const department = departments.find((item) => item.id === departmentId);
+
   return (
     <DeputyDeanPageLayout pageTitle={t('navigation.groups')}>
       <DeputyDeanReportHeader
         parent={{ view: DeputyDeanView.MonitoringGroups }}
         title={[t('navigation.groups'), department?.name].filter(Boolean).join(' · ')}
       />
-      {items ? (
-        <DeputyDeanMonitoringGroupsTable groups={items} departmentId={departmentId} />
+      {monitoringGroups ? (
+        <DeputyDeanMonitoringGroupsTable groups={monitoringGroups} departmentId={departmentId} />
       ) : (
         <Paragraph className="my-0 py-12 text-center text-muted-foreground">{t('restricted')}</Paragraph>
       )}

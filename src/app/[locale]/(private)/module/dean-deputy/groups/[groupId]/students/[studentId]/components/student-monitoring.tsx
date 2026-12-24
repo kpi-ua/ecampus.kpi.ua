@@ -1,4 +1,5 @@
 'use client';
+
 import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -10,42 +11,44 @@ import { StudentMonitoringTable } from '@/app/[locale]/(private)/module/dean/(di
 import { Heading4, Paragraph } from '@/components/typography';
 import { Button } from '@/components/ui/button';
 import { StudentMonitoringSheet } from '@/types/models/dean';
+
 interface Props {
   studentId: number;
   sheets: StudentMonitoringSheet[];
 }
+
 export const StudentMonitoring = ({ studentId, sheets }: Props) => {
   const t = useTranslations('private.dean-deputy');
-  const [sheet, setSheet] = useState<StudentMonitoringSheet | null>(null);
-  const journal = useQuery({
-    queryKey: ['dean-deputy-journal', studentId, sheet?.sheetId],
-    queryFn: () => (sheet ? getDeputyDeanGradeJournal(studentId, sheet.sheetId) : null),
-    enabled: !!sheet,
+  const [selectedSheet, setSelectedSheet] = useState<StudentMonitoringSheet | null>(null);
+  const journalQuery = useQuery({
+    queryKey: ['dean-deputy-journal', studentId, selectedSheet?.sheetId],
+    queryFn: () => (selectedSheet ? getDeputyDeanGradeJournal(studentId, selectedSheet.sheetId) : null),
+    enabled: !!selectedSheet,
     retry: false,
   });
-  const marks = journal.data?.data?.marks;
-  const handleBack = () => setSheet(null);
-  if (sheet) {
+  const journalMarks = journalQuery.data?.data?.marks;
+  const handleBackToSheets = () => setSelectedSheet(null);
+  if (selectedSheet) {
     return (
       <div className="space-y-4 rounded-xl border p-4">
         <div className="flex flex-wrap items-center gap-3">
-          <Button size="small" variant="secondary" onClick={handleBack}>
+          <Button size="small" variant="secondary" onClick={handleBackToSheets}>
             <ChevronLeft />
             {t('back')}
           </Button>
           <Heading4>
-            {t('journal')} · {sheet.discipline}
+            {t('journal')} · {selectedSheet.discipline}
           </Heading4>
         </div>
-        {marks ? (
-          <StudentJournalTable marks={marks} />
+        {journalMarks ? (
+          <StudentJournalTable marks={journalMarks} />
         ) : (
           <Paragraph className="text-center text-muted-foreground">
-            {journal.isPending ? t('loading') : t(journal.data?.error ?? 'loadFailed')}
+            {journalQuery.isPending ? t('loading') : t(journalQuery.data?.error ?? 'loadFailed')}
           </Paragraph>
         )}
       </div>
     );
   }
-  return <StudentMonitoringTable sheets={sheets} studentId={studentId} onSelect={setSheet} />;
+  return <StudentMonitoringTable sheets={sheets} studentId={studentId} onSelect={setSelectedSheet} />;
 };

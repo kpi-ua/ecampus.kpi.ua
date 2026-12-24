@@ -2,7 +2,7 @@
 
 import { useMutation } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { Fragment, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 
 import { getDeputyDeanAgreements } from '@/actions/dean-deputy.actions';
 import { DeputyDeanView } from '@/app/[locale]/(private)/module/dean-deputy/constants';
@@ -29,20 +29,40 @@ interface Props {
 export const DeputyDeanGroupsTable = ({ groups }: Props) => {
   const t = useTranslations('private.dean-deputy');
   const [expandedGroupId, setExpandedGroupId] = useState<number | null>(null);
-  const [studentsByGroup, setStudentsByGroup] = useState<Record<number, DeputyDeanAgreement[] | null>>({});
-  const studentsMutation = useMutation({ mutationFn: getDeputyDeanAgreements });
+  const [agreementsByGroupId, setAgreementsByGroupId] = useState<Record<number, DeputyDeanAgreement[] | null>>({});
+  const loadAgreementsMutation = useMutation({ mutationFn: getDeputyDeanAgreements });
   const { errorToast } = useServerErrorToast();
 
-  const [selectedDepartment, setSelectedDepartment] = useState<string | null>(null);
-  const [course, setCourse] = useState<number | null>(null);
-  const departments = [...new Set(groups.map((row) => row.department).filter(Boolean))].sort();
-  const department =
-    selectedDepartment !== null && departments.includes(selectedDepartment)
-      ? selectedDepartment
-      : (departments[0] ?? null);
-  const courses = [...new Set(groups.map((row) => row.course))].sort((a, b) => a - b);
-  const filtered = groups.filter(
-    (row) => (department === null || row.department === department) && (course === null || row.course === course),
+  const [selectedDepartmentName, setSelectedDepartmentName] = useState<string | null>(null);
+  const [selectedCourse, setSelectedCourse] = useState<number | null>(null);
+
+  const departmentOptions = useMemo(
+    () =>
+      [...new Set(groups.map((group) => group.department).filter(Boolean))]
+        .sort()
+        .map((value) => ({ value, label: value })),
+    [groups],
+  );
+  const courseOptions = useMemo(
+    () =>
+      [...new Set(groups.map((group) => group.course))]
+        .sort((a, b) => a - b)
+        .map((value) => ({ value, label: String(value) })),
+    [groups],
+  );
+
+  const activeDepartment =
+    departmentOptions.find(({ value }) => value === selectedDepartmentName)?.value ??
+    departmentOptions[0]?.value ??
+    null;
+  const filteredGroups = useMemo(
+    () =>
+      groups.filter(
+        (group) =>
+          (activeDepartment === null || group.department === activeDepartment) &&
+          (selectedCourse === null || group.course === selectedCourse),
+      ),
+    [groups, activeDepartment, selectedCourse],
   );
 
   const handleGroupToggle = (groupId: number) => async () => {
@@ -52,13 +72,13 @@ export const DeputyDeanGroupsTable = ({ groups }: Props) => {
     }
 
     setExpandedGroupId(groupId);
-    if (studentsByGroup[groupId]) {
+    if (agreementsByGroupId[groupId]) {
       return;
     }
 
     try {
-      const students = await studentsMutation.mutateAsync(groupId);
-      setStudentsByGroup((current) => ({ ...current, [groupId]: students }));
+      const agreements = await loadAgreementsMutation.mutateAsync(groupId);
+      setAgreementsByGroupId((current) => ({ ...current, [groupId]: agreements }));
     } catch {
       errorToast();
       setExpandedGroupId(null);
@@ -69,29 +89,32 @@ export const DeputyDeanGroupsTable = ({ groups }: Props) => {
     <>
       <div className="flex flex-wrap items-center gap-3">
         <Heading3 className="text-xl lg:text-2xl lg:leading-xl">{t('sections.groups')}</Heading3>
-        <DeputyDeanExport query={{ report: 'groups', department, course }} disabled={!filtered.length} />
+        <DeputyDeanExport
+          query={{ report: 'groups', department: activeDepartment, course: selectedCourse }}
+          disabled={!filteredGroups.length}
+        />
       </div>
       <div className="flex flex-wrap gap-6">
         <FilterSelect
           className="w-full max-w-md"
           label={t('columns.department')}
-          value={department}
-          options={departments.map((value) => ({ value, label: value }))}
-          onChange={setSelectedDepartment}
+          value={activeDepartment}
+          options={departmentOptions}
+          onChange={setSelectedDepartmentName}
         />
         <FilterSelect
           className="w-56"
           label={t('columns.course')}
           allLabel={t('allCourses')}
-          value={course}
-          options={courses.map((value) => ({ value, label: String(value) }))}
-          onChange={setCourse}
+          value={selectedCourse}
+          options={courseOptions}
+          onChange={setSelectedCourse}
         />
       </div>
       <div className="flex min-w-0 flex-col gap-3">
         <Heading4 className="text-base lg:text-base lg:leading-6">{t('views.groups')}</Heading4>
         <Show
-          when={filtered.length > 0}
+          when={filteredGroups.length > 0}
           fallback={<Paragraph className="py-12 text-center text-sm text-muted-foreground">{t('empty')}</Paragraph>}
         >
           <Table className="min-w-[800px] table-fixed [&>thead_th]:h-10">
@@ -107,7 +130,7 @@ export const DeputyDeanGroupsTable = ({ groups }: Props) => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filtered.map((row) => (
+              {filteredGroups.map((row) => (
                 <Fragment key={row.group.id}>
                   <TableRow className={cn('[&>td]:py-2.5', expandedGroupId === row.group.id && 'border-b-0')}>
                     <TableCell className="break-words">{row.course}</TableCell>
@@ -125,7 +148,9 @@ export const DeputyDeanGroupsTable = ({ groups }: Props) => {
                     <TableRow className="hover:bg-white">
                       <TableCell colSpan={5} className="px-4 py-0">
                         <Show
-                          when={!(studentsMutation.isPending && studentsMutation.variables === row.group.id)}
+                          when={
+                            !(loadAgreementsMutation.isPending && loadAgreementsMutation.variables === row.group.id)
+                          }
                           fallback={
                             <div role="status" className="flex h-32 items-center justify-center">
                               <SpinnerGap className="size-8 text-basic-blue" />
@@ -144,7 +169,7 @@ export const DeputyDeanGroupsTable = ({ groups }: Props) => {
                                 </TableRow>
                               </TableHeader>
                               <TableBody>
-                                {(studentsByGroup[row.group.id] ?? []).map((student) => (
+                                {(agreementsByGroupId[row.group.id] ?? []).map((student) => (
                                   <TableRow key={student.studentId}>
                                     <TableCell className="break-words">
                                       <Link
@@ -184,9 +209,9 @@ export const DeputyDeanGroupsTable = ({ groups }: Props) => {
                                 ))}
                               </TableBody>
                             </Table>
-                            <Show when={(studentsByGroup[row.group.id] ?? []).length === 0}>
+                            <Show when={(agreementsByGroupId[row.group.id] ?? []).length === 0}>
                               <Paragraph className="py-6 text-center text-sm text-muted-foreground">
-                                {studentsByGroup[row.group.id] === null ? t('accessDenied') : t('empty')}
+                                {agreementsByGroupId[row.group.id] === null ? t('accessDenied') : t('empty')}
                               </Paragraph>
                             </Show>
                           </div>

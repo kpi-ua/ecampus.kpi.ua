@@ -18,23 +18,26 @@ interface Props {
   semester?: string;
   outward?: boolean;
 }
+
 export const DeputyDeanStatistics = async ({ departmentId, allItems, semester, outward }: Props) => {
   const t = await getTranslations('private.dean-deputy');
   const title = t(outward ? 'navigation.outwardStatistics' : 'views.statistics');
   const semesters = [...new Set(allItems.map((row) => row.semester))].sort((a, b) => a - b);
   const selectedSemester = semesters.find((value) => String(value) === semester);
-  const items = selectedSemester === undefined ? allItems : allItems.filter((row) => row.semester === selectedSemester);
+  const filteredStatistics =
+    selectedSemester === undefined ? allItems : allItems.filter((row) => row.semester === selectedSemester);
+
   return (
     <DeputyDeanPageLayout pageTitle={title}>
       <DeputyDeanReportHeader parent={{ view: DeputyDeanView.MonitoringGroups }} title={title}>
         <DeputyDeanExport
           query={{ report: 'statistics', departmentId, semester: selectedSemester, outward }}
-          disabled={!items.length}
+          disabled={!filteredStatistics.length}
         />
       </DeputyDeanReportHeader>
       <DeputyDeanSemesterFilter semesters={semesters} />
       <Show
-        when={items.length > 0}
+        when={filteredStatistics.length > 0}
         fallback={<Paragraph className="my-0 py-12 text-center text-sm text-muted-foreground">{t('empty')}</Paragraph>}
       >
         <Table>
@@ -51,7 +54,7 @@ export const DeputyDeanStatistics = async ({ departmentId, allItems, semester, o
             </TableRow>
           </TableHeader>
           <TableBody>
-            {items.map((row, index) => (
+            {filteredStatistics.map((row, index) => (
               <TableRow key={index}>
                 <TableCell>{row.discipline.name}</TableCell>
                 <TableCell>{row.semester}</TableCell>

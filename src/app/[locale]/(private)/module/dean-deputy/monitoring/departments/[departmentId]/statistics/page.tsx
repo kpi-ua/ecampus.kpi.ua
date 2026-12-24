@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props) {
   return { title: t('views.statistics') };
 }
 
-export default async function MonitoringPage({ params, searchParams }: Props) {
+export default async function DepartmentStatisticsPage({ params, searchParams }: Props) {
   const departmentId = Number((await params).departmentId);
 
   const [allItems, { semester }] = await Promise.all([getDeputyDeanDepartmentStatistics(departmentId), searchParams]);

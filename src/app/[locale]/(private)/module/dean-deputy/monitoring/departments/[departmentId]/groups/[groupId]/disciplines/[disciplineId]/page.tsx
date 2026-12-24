@@ -21,13 +21,14 @@ export async function generateMetadata({ params }: Props) {
   return { title: t('views.sheets') };
 }
 
-export default async function MonitoringPage({ params }: Props) {
+export default async function DisciplineSheetsPage({ params }: Props) {
   const route = await params;
   const departmentId = Number(route.departmentId);
   const groupId = Number(route.groupId);
   const disciplineId = Number(route.disciplineId);
   const t = await getTranslations(INTL_NAMESPACE);
-  const items = await getDeputyDeanSheets(groupId, disciplineId);
+  const sheets = await getDeputyDeanSheets(groupId, disciplineId);
+
   return (
     <DeputyDeanPageLayout
       pageTitle={t('views.sheets')}
@@ -38,9 +39,9 @@ export default async function MonitoringPage({ params }: Props) {
     >
       <DeputyDeanReportHeader
         parent={{ view: DeputyDeanView.GroupLoad, departmentId, groupId }}
-        title={[t('views.sheets'), items[0]?.discipline.name, items[0]?.group.name].filter(Boolean).join(' · ')}
+        title={[t('views.sheets'), sheets[0]?.discipline.name, sheets[0]?.group.name].filter(Boolean).join(' · ')}
       />
-      <DeputyDeanSheetsTable sheets={items} departmentId={departmentId} />
+      <DeputyDeanSheetsTable sheets={sheets} departmentId={departmentId} />
     </DeputyDeanPageLayout>
   );
 }

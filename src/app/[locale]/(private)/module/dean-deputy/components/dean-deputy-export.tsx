@@ -19,15 +19,16 @@ export const DeputyDeanExport = ({ query, disabled }: Props) => {
   const t = useTranslations('private.dean-deputy');
   const locale = useLocale();
   const { errorToast } = useServerErrorToast();
-  const download = useMutation({ mutationFn: () => exportReport(query, locale), onError: () => errorToast() });
-  const handleExport = () => download.mutate();
+  const exportMutation = useMutation({ mutationFn: () => exportReport(query, locale), onError: () => errorToast() });
+  const handleExport = () => exportMutation.mutate();
+
   return (
     <Button
       variant="secondary"
       size="small"
       className="ml-auto"
       disabled={disabled}
-      loading={download.isPending}
+      loading={exportMutation.isPending}
       onClick={handleExport}
     >
       <Download />

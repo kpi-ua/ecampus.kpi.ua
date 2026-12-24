@@ -25,12 +25,13 @@ export async function generateMetadata({ params }: Props) {
   return { title: t('navigation.group') };
 }
 
-export default async function MonitoringPage({ params }: Props) {
+export default async function GroupDisciplinesPage({ params }: Props) {
   const route = await params;
   const departmentId = Number(route.departmentId);
   const groupId = Number(route.groupId);
   const t = await getTranslations(INTL_NAMESPACE);
-  const items = await getDeputyDeanGroupDisciplines(groupId);
+  const groupDisciplines = await getDeputyDeanGroupDisciplines(groupId);
+
   return (
     <DeputyDeanPageLayout
       pageTitle={t('navigation.group')}
@@ -41,10 +42,10 @@ export default async function MonitoringPage({ params }: Props) {
     >
       <DeputyDeanReportHeader
         parent={{ view: DeputyDeanView.DepartmentGroups, departmentId }}
-        title={[t('navigation.group'), items[0]?.group.name].filter(Boolean).join(' · ')}
+        title={[t('navigation.group'), groupDisciplines[0]?.group.name].filter(Boolean).join(' · ')}
       />
       <Show
-        when={items.length > 0}
+        when={groupDisciplines.length > 0}
         fallback={<Paragraph className="my-0 py-12 text-center text-sm text-muted-foreground">{t('empty')}</Paragraph>}
       >
         <Table>
@@ -58,7 +59,7 @@ export default async function MonitoringPage({ params }: Props) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {items.map((row, index) => (
+            {groupDisciplines.map((row, index) => (
               <TableRow key={index}>
                 <TableCell className="whitespace-pre-wrap">{row.course}</TableCell>
                 <TableCell className="whitespace-pre-wrap">{row.group.name}</TableCell>

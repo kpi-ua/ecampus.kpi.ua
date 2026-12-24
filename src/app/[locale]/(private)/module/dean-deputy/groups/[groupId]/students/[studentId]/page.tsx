@@ -26,7 +26,7 @@ const INTL_NAMESPACE = 'private.dean-deputy';
 
 export const dynamic = 'force-dynamic';
 
-const loadPage = createLoader({ page: parseAsId.withDefault(1) });
+const loadPagination = createLoader({ page: parseAsId.withDefault(1) });
 
 interface Props {
   params: Promise<{ locale: string; groupId: string; studentId: string }>;
@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function StudentResultsPage({ params, searchParams }: Props) {
-  const { page } = await loadPage(searchParams);
+  const { page } = await loadPagination(searchParams);
   const { groupId: groupIdParam, studentId: studentIdParam } = await params;
   const groupId = Number(groupIdParam);
   const studentId = Number(studentIdParam);
@@ -56,6 +56,7 @@ export default async function StudentResultsPage({ params, searchParams }: Props
   const student = agreements?.find((item) => item.studentId === studentId);
   const group = groups?.find((item) => item.group.id === groupId);
   const title = record?.fullName ?? student?.fullName ?? t('views.results');
+
   return (
     <DeputyDeanPageLayout pageTitle={title} section="groups">
       <DeputyDeanReportHeader parent={{ view: DeputyDeanView.Groups }} title={title} />

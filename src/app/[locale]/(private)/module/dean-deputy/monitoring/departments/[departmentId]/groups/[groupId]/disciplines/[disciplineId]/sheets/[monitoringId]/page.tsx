@@ -23,17 +23,18 @@ export async function generateMetadata({ params }: Props) {
   return { title: t('views.sheet') };
 }
 
-export default async function MonitoringPage({ params }: Props) {
+export default async function SheetMarksPage({ params }: Props) {
   const route = await params;
   const departmentId = Number(route.departmentId);
   const groupId = Number(route.groupId);
   const disciplineId = Number(route.disciplineId);
   const monitoringId = Number(route.monitoringId);
-  const items = await getDeputyDeanSheetMarks(monitoringId);
+  const sheetMarks = await getDeputyDeanSheetMarks(monitoringId);
+
   return (
     <DeputyDeanSheetMarksTable
       monitoringId={monitoringId}
-      marks={items}
+      marks={sheetMarks}
       departmentId={departmentId}
       groupId={groupId}
       disciplineId={disciplineId}

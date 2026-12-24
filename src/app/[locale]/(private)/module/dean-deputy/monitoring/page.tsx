@@ -24,9 +24,10 @@ export async function generateMetadata({ params }: Props) {
   return { title: t('navigation.departments') };
 }
 
-export default async function MonitoringPage() {
+export default async function MonitoringDepartmentsPage() {
   const t = await getTranslations(INTL_NAMESPACE);
   const departments = await getDeputyDeanDepartments();
+
   return (
     <>
       <DeputyDeanMonitoringTabs view={DeputyDeanView.MonitoringGroups} />
