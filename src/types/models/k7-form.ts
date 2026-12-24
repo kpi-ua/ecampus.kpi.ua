@@ -76,6 +76,12 @@ export type RetryK7FormRequestResult =
   | { outcome: 'queued' }
   | Exclude<CreateK7FormRequestResult, { outcome: 'created' }>;
 
+/** `outdated`: the stored data can no longer be read and the report has to be generated again. */
+export type K7FormPreviewResult =
+  | { outcome: 'available'; preview: K7HtmlPreview }
+  | { outcome: 'outdated' }
+  | { outcome: 'notReady' };
+
 export interface CreateK7ReportRequestInput {
   targetUserAccountId?: number;
   year: number;

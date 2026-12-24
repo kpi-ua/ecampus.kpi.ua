@@ -11,6 +11,7 @@ import {
   K7_ACHIEVEMENT_WORK_TYPE,
   K7FormFilters,
   K7FormLecturer,
+  K7FormPreviewResult,
   K7HtmlPreview,
   K7ReportRequest,
   K7ReportRequestFilter,
@@ -178,19 +179,22 @@ export const retryK7FormRequest = async (requestId: string): Promise<RetryK7Form
   return { outcome: 'queued' };
 };
 
-/** Returns `null` when the stored data can no longer be read and the report has to be generated again. */
-export const getK7FormPreview = async (requestId: string): Promise<K7HtmlPreview | null> => {
+export const getK7FormPreview = async (requestId: string): Promise<K7FormPreviewResult> => {
   const response = await campusFetch<K7ReportRequestDetails>(`/k7-form/requests/${requestId}`);
 
   if (response.status === GONE) {
-    return null;
+    return { outcome: 'outdated' };
+  }
+
+  if (response.status === CONFLICT) {
+    return { outcome: 'notReady' };
   }
 
   if (!response.ok) {
     throw new Error(`Failed to fetch K-7 preview: ${response.status} ${response.statusText}`);
   }
 
-  return normalizeK7FormPreview(await response.json());
+  return { outcome: 'available', preview: normalizeK7FormPreview(await response.json()) };
 };
 
 export const getK7FormPdf = async (requestId: string): Promise<Blob> => {
