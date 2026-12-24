@@ -61,6 +61,8 @@ export function AddStudentSearch({ group, groups }: Props) {
     retry: false,
   });
 
+  const results = ready ? search.data : undefined;
+
   const handleClose = () => {
     setTargetId(group.id);
     setOpen(false);
@@ -131,7 +133,7 @@ export function AddStudentSearch({ group, groups }: Props) {
                   group: previous,
                   target: target.name,
                 })
-              : t((search.data?.length ?? 0) > 5 ? 'manyHint' : 'searchHint')}
+              : t('searchHint')}
           </DialogDescription>
         </DialogHeader>
 
@@ -175,41 +177,47 @@ export function AddStudentSearch({ group, groups }: Props) {
               onChange={handleQueryChange}
             />
 
-            {trimmedQuery.length === 1 && <span>{t('minLetters')}</span>}
-            {ready && search.isFetching && <span>{t('searching')}</span>}
-            {ready && search.data?.length === 0 && <span>{t('noResults')}</span>}
+            <div className="h-[min(300px,35dvh)] min-w-0 overflow-y-auto">
+              {results?.length ? (
+                <div className="divide-y rounded-lg border">
+                  {results.map((student) => {
+                    const [name, groupName] = student.name.split(' — ');
 
-            {ready && !!search.data?.length && (
-              <div className="max-h-[300px] divide-y overflow-y-auto rounded-lg border">
-                {search.data.map((student) => {
-                  const [name, groupName] = student.name.split(' — ');
-
-                  return (
-                    <div key={student.id} className="flex items-center justify-between gap-3 px-4 py-2 text-sm">
-                      <div>
-                        {name}
-                        <div className="text-muted-foreground">
-                          {student.groupId
-                            ? (groupName ?? groupsById.get(student.groupId)?.name ?? t('unknownGroup'))
-                            : t('noGroup')}
+                    return (
+                      <div key={student.id} className="flex items-center justify-between gap-3 px-4 py-2 text-sm">
+                        <div>
+                          {name}
+                          <div className="text-muted-foreground">
+                            {student.groupId
+                              ? (groupName ?? groupsById.get(student.groupId)?.name ?? t('unknownGroup'))
+                              : t('noGroup')}
+                          </div>
                         </div>
+
+                        <Button
+                          size="small"
+                          variant="secondary"
+                          disabled={assignment.isPending}
+                          onClick={() => handleSelect(student)}
+                        >
+                          {t('choose')}
+                        </Button>
                       </div>
-
-                      <Button
-                        size="small"
-                        variant="secondary"
-                        disabled={assignment.isPending}
-                        onClick={() => handleSelect(student)}
-                      >
-                        {t('choose')}
-                      </Button>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
-            {ready && search.isError && <OfficeError message={t('searchError')} />}
+                    );
+                  })}
+                </div>
+              ) : ready && search.isError ? (
+                <OfficeError message={t('searchError')} />
+              ) : (
+                <div role="status" className="grid h-full place-items-center text-center text-sm text-muted-foreground">
+                  {trimmedQuery.length < 2
+                    ? t('minLetters')
+                    : !ready || search.isFetching
+                      ? t('searching')
+                      : t('noResults')}
+                </div>
+              )}
+            </div>
           </>
         )}
 
