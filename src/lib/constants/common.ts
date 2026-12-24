@@ -49,7 +49,6 @@ export const PROFILE_CONTACT_TYPES = [
   ContactType.ReceptionAddress,
 ] as const;
 
-export const TOKEN_COOKIE_NAME = 'ecampus-token';
 export const SID_COOKIE_NAME = 'SID';
 
 export const EMPLOYMENT_TYPE = {

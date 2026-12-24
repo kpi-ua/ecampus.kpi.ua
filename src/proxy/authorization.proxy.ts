@@ -1,17 +1,14 @@
 import { NextRequest } from 'next/server';
 import UrlPattern from 'url-pattern';
 
+import { getActiveAccount } from '@/lib/session/session';
+import { Session } from '@/types/models/session';
+
 import { MODULES_BASE_PATH } from './contants';
 import { intlProxy } from './intl.proxy';
-import { getAuthInfo, gotoNotFound, matchesUrl } from './utils';
+import { gotoNotFound, matchesUrl } from './utils';
 
-const isAuthorized = async (request: NextRequest) => {
-  const payload = getAuthInfo(request);
-
-  if (!payload) {
-    return false;
-  }
-
+const isAuthorized = (request: NextRequest, session: Session) => {
   const pattern = new UrlPattern('/:locale/module/:module(/*)');
 
   const match = pattern.match(request.nextUrl.pathname);
@@ -22,18 +19,16 @@ const isAuthorized = async (request: NextRequest) => {
 
   const { module } = match;
 
-  return payload.modules.includes(module);
+  return getActiveAccount(session).modules.includes(module);
 };
 
-export const authorizationProxy = async (request: NextRequest) => {
+export const authorizationProxy = (request: NextRequest, session: Session) => {
   // Skip authorization check for non-restricted pages
   if (!matchesUrl(request, MODULES_BASE_PATH, false)) {
     return intlProxy(request);
   }
 
-  const authorized = await isAuthorized(request);
-
-  if (!authorized) {
+  if (!isAuthorized(request, session)) {
     return gotoNotFound(request);
   }
 
