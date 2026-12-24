@@ -14,7 +14,7 @@ export const KPIID_PROVIDER_ID = 'kpi-id';
 
 type AuthHookContext = Parameters<Parameters<typeof createAuthMiddleware>[0]>[0];
 
-// `error` is shown on the failure page as it is, like the codes Better Auth puts there itself.
+// The failure page shows `error` when it is one of KPIID_ERROR_CODES, like the codes Better Auth puts there itself.
 const fail = (ctx: AuthHookContext, error: string, details?: unknown) => {
   console.error('KPI ID login failed:', { error, details });
 
