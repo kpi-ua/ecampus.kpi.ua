@@ -21,6 +21,8 @@ import { useToast } from '@/hooks/use-toast';
 import { useRouter } from '@/i18n/routing';
 import { K7ReportRequest } from '@/types/models/k7-form';
 
+import { DownloadPdfButton } from '../preview/components/download-pdf-button';
+
 interface Props {
   generationEnabled: boolean;
   report?: K7ReportRequest;
@@ -87,6 +89,13 @@ export const K7ReportErrorDialog = ({ generationEnabled, report, onClose }: Prop
             {report?.errorMessage || t('description')}
           </DialogDescription>
         </DialogHeader>
+
+        {report?.s3StorageKey && (
+          <div className="mt-4 flex items-center justify-between gap-3 text-sm text-neutral-600">
+            {t('previousFile')}
+            <DownloadPdfButton requestId={report.k7ReportRequestId} year={report.year} />
+          </div>
+        )}
 
         <DialogFooter className="mt-6 grid grid-cols-2 gap-3 sm:grid sm:grid-cols-2">
           <DialogClose asChild>

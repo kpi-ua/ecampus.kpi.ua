@@ -16,13 +16,11 @@ interface Props {
   requestId: string;
   backHref: string;
   generationEnabled: boolean;
-  /** The academic year of the report file, or undefined when there is no known file to download. */
+  /** The academic year of the report file, or undefined when there is no file to download. */
   fileYear?: number;
-  /** The request was not found in the lists, so it may have a file that a new generation drops. */
-  isFileUnknown: boolean;
 }
 
-export const OutdatedPreview = ({ requestId, backHref, generationEnabled, fileYear, isFileUnknown }: Props) => {
+export const OutdatedPreview = ({ requestId, backHref, generationEnabled, fileYear }: Props) => {
   const t = useTranslations('private.k-7');
   const { toast } = useToast();
   const { errorToast } = useServerErrorToast();
@@ -61,8 +59,7 @@ export const OutdatedPreview = ({ requestId, backHref, generationEnabled, fileYe
       <AlertTitle>{t('preview.outdatedTitle')}</AlertTitle>
       <AlertDescription>
         {t(isPaused ? 'preview.outdatedPausedDescription' : 'preview.outdatedDescription')}
-        {!isPaused && fileYear !== undefined && ` ${t('preview.outdatedFileWarning')}`}
-        {!isPaused && isFileUnknown && ` ${t('preview.outdatedUnknownFileWarning')}`}
+        {!isPaused && fileYear !== undefined && ` ${t('preview.outdatedFileNotice')}`}
       </AlertDescription>
       <div className="mt-4 flex flex-wrap gap-3 empty:hidden">
         {fileYear !== undefined && <DownloadPdfButton requestId={requestId} year={fileYear} />}

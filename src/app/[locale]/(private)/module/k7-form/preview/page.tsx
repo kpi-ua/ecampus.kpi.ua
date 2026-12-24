@@ -5,6 +5,7 @@ import { getK7FormFilters, getK7FormPreview, getK7FormRequests } from '@/actions
 import { SubLayout } from '@/app/[locale]/(private)/sub-layout';
 import { K7_REPORT_REQUEST_STATUS } from '@/types/models/k7-form';
 
+import { GeneratingPreview } from './components/generating-preview';
 import { OutdatedPreview } from './components/outdated-preview';
 import { K7PreviewContent } from './page.content';
 
@@ -34,7 +35,7 @@ export default async function K7PreviewPage({ searchParams }: Props) {
   // grid data. A failed lookup keeps the preview readable and merely withholds the button.
   // A lecturer may follow an administrator's link to their own report: the administered list is
   // refused to them, but the report is in their own one.
-  const [preview, requests] = await Promise.all([
+  const [result, requests] = await Promise.all([
     getK7FormPreview(requestId),
     getK7FormRequests({ all: all === 'true' })
       .catch(() => (all === 'true' ? getK7FormRequests({}) : []))
@@ -42,9 +43,19 @@ export default async function K7PreviewPage({ searchParams }: Props) {
   ]);
   const request = requests.find((item) => item.k7ReportRequestId === requestId);
   const pdfReady = request?.status === K7_REPORT_REQUEST_STATUS.Ready && Boolean(request.s3StorageKey);
+  // The file of an earlier generation stays available until a new one replaces it.
+  const fileYear = request?.s3StorageKey ? request.year : undefined;
+
+  if (
+    result.outcome === 'notReady' &&
+    (!request || request.status === K7_REPORT_REQUEST_STATUS.Ready || request.status === K7_REPORT_REQUEST_STATUS.Error)
+  ) {
+    throw new Error(`K-7 preview is not available: ${request?.status ?? 'unknown request'}`);
+  }
+
   // Only the outdated screen offers to generate, so only it needs to know whether generation is paused.
   const generationEnabled =
-    preview !== null ||
+    result.outcome !== 'outdated' ||
     (await getK7FormFilters()
       .then((filters) => filters.generationEnabled)
       .catch(() => true));
@@ -52,15 +63,16 @@ export default async function K7PreviewPage({ searchParams }: Props) {
   return (
     <SubLayout pageTitle={t('preview.title')} breadcrumbs={[[backHref, t('title')]]}>
       <div className="col-span-12 w-full min-w-0">
-        {preview ? (
-          <K7PreviewContent preview={preview} pdfReady={pdfReady} backHref={backHref} />
-        ) : (
+        {result.outcome === 'available' && (
+          <K7PreviewContent preview={result.preview} pdfReady={pdfReady} backHref={backHref} />
+        )}
+        {result.outcome === 'notReady' && <GeneratingPreview requestId={requestId} fileYear={fileYear} />}
+        {result.outcome === 'outdated' && (
           <OutdatedPreview
             requestId={requestId}
             backHref={backHref}
             generationEnabled={generationEnabled}
-            fileYear={pdfReady ? request?.year : undefined}
-            isFileUnknown={!request}
+            fileYear={fileYear}
           />
         )}
       </div>
