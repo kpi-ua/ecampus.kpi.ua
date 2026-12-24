@@ -4,6 +4,7 @@ import { Heading5 } from '@/components/typography/headers';
 import RichText from '@/components/typography/rich-text';
 import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/routing';
+import { isKPIIDErrorCode } from '@/lib/kpi-id';
 import { LOGIN_PATH } from '@/proxy/contants';
 import { LocaleProps } from '@/types/locale-props';
 
@@ -16,9 +17,6 @@ const AUDIENCES = ['student', 'employee'] as const;
 interface Props extends LocaleProps {
   searchParams: Promise<{ error?: string | string[] }>;
 }
-
-// The code comes from Better Auth, KPI ID or our plugin. Only its form is checked, so the URL cannot put a text on the page.
-const ERROR_CODE_PATTERN = /^\w{1,64}$/;
 
 export async function generateMetadata({ params }: LocaleProps) {
   const { locale } = await params;
@@ -33,7 +31,8 @@ export async function generateMetadata({ params }: LocaleProps) {
 export default async function KPIIDFailedPage({ searchParams }: Props) {
   const { error } = await searchParams;
   const t = await getTranslations(INTL_NAMESPACE);
-  const errorCode = typeof error === 'string' && ERROR_CODE_PATTERN.test(error) ? error : undefined;
+  // Only known codes, so the URL cannot put arbitrary text on the page.
+  const errorCode = isKPIIDErrorCode(error) ? error : undefined;
 
   return (
     <AuthNavLayout header={t('header')} description={t('description')}>
