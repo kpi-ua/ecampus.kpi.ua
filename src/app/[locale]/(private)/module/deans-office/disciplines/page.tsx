@@ -28,7 +28,7 @@ export default async function DisciplineSettingsPage({ searchParams }: { searchP
 
   return (
     <>
-      <OfficeSummary title={t('disciplines')} faculties={options.faculties} />
+      <OfficeSummary title={t('disciplines')} />
 
       <div className="grid items-end gap-4 sm:grid-cols-2">
         <DeansOfficeSelect name="departmentId" label={t('graduating')} options={options.departments} />

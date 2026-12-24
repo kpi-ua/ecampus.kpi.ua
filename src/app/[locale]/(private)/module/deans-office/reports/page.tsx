@@ -24,7 +24,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <OfficeSummary title={t('reports')} faculties={options.faculties}>
+      <OfficeSummary title={t('reports')}>
         {rows.length > 0 && (
           <ExportButton
             key={[semester, periodTypeId].join('-')}

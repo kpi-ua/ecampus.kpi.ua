@@ -11,7 +11,7 @@ import { Link } from '@/i18n/routing';
 
 import { INTL_NAMESPACE, SECTIONS } from '../constants';
 
-export function DeansOfficeNavigation({ children }: { children: ReactNode }) {
+export function DeansOfficeNavigation({ title, children }: { title: string; children: ReactNode }) {
   const t = useTranslations(INTL_NAMESPACE);
   const active = useSelectedLayoutSegment() ?? 'index';
   const path = '/module/deans-office';
@@ -19,7 +19,7 @@ export function DeansOfficeNavigation({ children }: { children: ReactNode }) {
   return (
     <SubLayout breadcrumbs={[[path, t('title')]]} pageTitle={t(label)}>
       <div className="col-span-full flex min-w-0 flex-col gap-4">
-        <Heading2>{t('title')}</Heading2>
+        <Heading2>{title}</Heading2>
 
         <Tabs value={active} className="flex min-w-0 flex-col gap-4" activationMode="manual">
           <div className="overflow-x-auto">

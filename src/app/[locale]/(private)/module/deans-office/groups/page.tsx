@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { sum } from 'radash';
 
-import { getDeansOfficeGroupCounts, getDeansOfficeOptions } from '@/actions/deans-office.actions';
+import { getDeansOfficeGroupCounts } from '@/actions/deans-office.actions';
 import { Paragraph } from '@/components/typography';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Show } from '@/components/utils/show';
@@ -10,9 +10,10 @@ import { ExportButton } from '../components/export-button';
 import { OfficeEmptyRow } from '../components/office-empty-row';
 import { OfficeSummary } from '../components/office-summary';
 import { GROUP_COLUMNS, INTL_NAMESPACE } from '../constants';
+import { loadDeansOfficeOptions } from '../load-filters';
 
 export default async function GroupsPage() {
-  const [options, t] = await Promise.all([getDeansOfficeOptions(), getTranslations(INTL_NAMESPACE)]);
+  const [options, t] = await Promise.all([loadDeansOfficeOptions(), getTranslations(INTL_NAMESPACE)]);
   if (!options.faculties.length) {
     return <Paragraph>{t('noFaculty')}</Paragraph>;
   }
@@ -21,7 +22,6 @@ export default async function GroupsPage() {
     <>
       <OfficeSummary
         title={t('groups')}
-        faculties={options.faculties}
         counts={{ groups: rows.length, students: sum(rows, (row) => row.studentCount) }}
       >
         {rows.length > 0 && <ExportButton kind="groups" label={t('export')} />}

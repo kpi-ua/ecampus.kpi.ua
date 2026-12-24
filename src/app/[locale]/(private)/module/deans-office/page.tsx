@@ -25,7 +25,7 @@ export default async function RosterPage({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <OfficeSummary title={t('roster')} faculties={options.faculties}>
+      <OfficeSummary title={t('roster')}>
         {selected && (
           <>
             <AddStudentSearch key={selected.id} group={selected} groups={groups} />
