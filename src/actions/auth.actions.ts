@@ -71,11 +71,17 @@ export async function confirmPasswordReset(key: string): Promise<PasswordResetCo
   if (response.ok) {
     // The user may be signed in, through KPI ID for instance. A key of another account must not give this browser a new
     // SID: whoever holds a copy of the session could then renew the SID that a password change has ended.
-    const { accountId } = await response.json();
-    const session = await getSession();
+    // The password has already been reset, so a failure here must not report the reset as failed: a retry would
+    // only find the link spent.
+    try {
+      const { accountId } = await response.json();
+      const session = await getSession();
 
-    if (session && getActiveAccount(session).id === accountId) {
-      await refreshLegacySession(session);
+      if (session && getActiveAccount(session).id === accountId) {
+        await refreshLegacySession(session);
+      }
+    } catch (error) {
+      console.error('Error renewing the old campus session after a password reset:', error);
     }
 
     return 'success';
