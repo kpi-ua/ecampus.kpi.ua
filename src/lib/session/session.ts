@@ -26,7 +26,8 @@ export const toSession = ({ session, user }: AuthSession): Session | null => {
     return null;
   }
 
-  return { ...campus, publicId: session.id };
+  // The proxy reads the session from JSON, where the date is a string.
+  return { ...campus, publicId: session.id, expiresAt: new Date(session.expiresAt) };
 };
 
 export const getActiveAccount = (session: Session) =>
@@ -74,25 +75,14 @@ export const endCurrentSession = async () => {
  * one the old campus would ask a user who is still signed in here to sign in again. Never throws, since the password
  * has already been changed.
  */
-export const refreshLegacySession = async () => {
+export const refreshLegacySession = async (session: Session) => {
   try {
-    const authSession = await auth.api.getSession({ headers: await headers() });
-    const session = authSession && toSession(authSession);
-
-    if (!session) {
-      return;
-    }
-
     const { sessionId } = await getCampusAccount(getActiveAccount(session).id);
     const cookieStore = await cookies();
     // The SID must not outlive the session it belongs to.
-    const secondsLeft = Math.floor((new Date(authSession.session.expiresAt).getTime() - Date.now()) / 1000);
+    const secondsLeft = Math.floor((session.expiresAt.getTime() - Date.now()) / 1000);
 
-    setLegacySessionCookie(
-      { setCookie: (name, value, options) => cookieStore.set(name, value, options) },
-      sessionId,
-      secondsLeft,
-    );
+    setLegacySessionCookie(cookieStore.set, sessionId, secondsLeft);
   } catch (error) {
     console.error('Error refreshing the old campus session:', error);
   }

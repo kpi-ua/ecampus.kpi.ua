@@ -155,8 +155,8 @@ wants a `read:packages` token even to read: see "Run project locally" and "Build
   behalf of the user and keeps the administrator as `actor`.
 - **Campus API calls**: `campusFetch` and `fileUpload` sign an ES256 user token for the active account (5 min, reused
   until 30 s before expiry; claims `iss=ecampus`, `aud=core-api`, `token_use=user`, `id`, `sub`, `sid`, `act`). The
-  public keys are at `GET /.well-known/jwks.json`. `internal/auth/*` (password check, accounts of a KPI ID person) take
-  a service token (`src/lib/session/core-auth.ts`).
+  public keys are at `GET /.well-known/jwks.json`. `internal/auth/*` (password check, accounts of a KPI ID person,
+  an account by its id) take a service token (`src/lib/session/core-auth.ts`).
 - **Sign-in**: KPI ID through Better Auth's `genericOAuth` (state, nonce and PKCE; the code redeemed with
   `KPI_ID_APP_SECRET`, the identity token checked against KPI ID's keys). `/api/kpi-id` starts it, Better
   Auth serves the registered redirect URI `/api/auth/callback/kpi-id`, and the after-hook of the plugin
@@ -172,7 +172,8 @@ wants a `read:packages` token even to read: see "Run project locally" and "Build
   drops this browser's cookies.
 - **Old campus**: the `SID` cookie on `ROOT_COOKIE_DOMAIN` still carries the Campus API's legacy session id of the
   active account for campus.kpi.ua. A password change or reset ends that id at the Campus API, so ecampus then sets the
-  `SID` of this browser again (`refreshLegacySession`); other browsers get a new one at their next sign-in.
+  `SID` of this browser again (`refreshLegacySession`), after a reset only when the reset account is the active one:
+  a key of another account must not renew it. Other browsers get a new one at their next sign-in.
 - Code of honor acceptance required for new users
 
 ## Locales
