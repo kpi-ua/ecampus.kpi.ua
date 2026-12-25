@@ -71,7 +71,7 @@ export const campusPassword = () =>
 
           await setSessionCookie(ctx, { session, user });
           await forgetSignIn(ctx.context.adapter, user.id);
-          setLegacySessionCookie(ctx, account.sessionId);
+          setLegacySessionCookie(ctx.setCookie, account.sessionId);
 
           return ctx.json({ status: true });
         },

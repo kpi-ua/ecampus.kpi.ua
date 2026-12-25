@@ -75,7 +75,7 @@ export async function confirmPasswordReset(key: string): Promise<PasswordResetCo
     const session = await getSession();
 
     if (session && getActiveAccount(session).id === accountId) {
-      await refreshLegacySession();
+      await refreshLegacySession(session);
     }
 
     return 'success';
