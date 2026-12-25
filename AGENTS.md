@@ -122,6 +122,7 @@ Required in `.env.development` / `.env.production`:
 - `APP_ENV` - `development` or `production`; in development, legacy modules open inside eCampus
 - `KPI_ID_URL` - KPI ID server URL
 - `KPI_ID_APP_ID` - KPI ID OAuth app ID
+- `LMS_SYNC_ENABLED` - `true` shows teachers the menu item of the LMS grade sync (`/module/studysheet/lms-sync`); read at run time, so it is set on the container, not in `.env.*`
 - `KPI_ID_APP_SECRET` - secret of that KPI ID client; ecampus redeems the authorization code itself
 - `BASE_URL` - the public origin of ecampus (`https://ecampus.kpi.ua`, `https://ecampus.cloud.kpi.ua`); Better Auth
   builds the KPI ID redirect URI from it. `BETTER_AUTH_URL`, which the cluster still sets, wins when both are set
