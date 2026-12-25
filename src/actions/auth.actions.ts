@@ -7,7 +7,7 @@ import { redirect } from 'next/navigation';
 import { auth } from '@/lib/auth/better-auth';
 import { campusFetch } from '@/lib/client';
 import { USER_PROFILE_CACHE_TAG } from '@/lib/constants/common';
-import { endCurrentSession } from '@/lib/session/session';
+import { endCurrentSession, refreshLegacySession } from '@/lib/session/session';
 import { PasswordResetConfirmationResult } from '@/types/models/link-confirmation';
 import { User } from '@/types/models/user';
 
@@ -69,6 +69,9 @@ export async function confirmPasswordReset(key: string): Promise<PasswordResetCo
   });
 
   if (response.ok) {
+    // The user may be signed in, through KPI ID for instance.
+    await refreshLegacySession();
+
     return 'success';
   }
 
