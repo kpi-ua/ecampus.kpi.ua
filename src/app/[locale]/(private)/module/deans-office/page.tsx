@@ -4,7 +4,7 @@ import { range } from 'radash';
 import { getDeansOfficeGroups, getDeansOfficeStudents } from '@/actions/deans-office.actions';
 import { Paragraph } from '@/components/typography';
 
-import { AddStudentSearch } from './components/add-student-search';
+import { AddStudentDialog } from './components/add-student-dialog';
 import { DeansOfficeSelect } from './components/deans-office-select';
 import { ExportButton } from './components/export-button';
 import { OfficeSummary } from './components/office-summary';
@@ -28,7 +28,7 @@ export default async function RosterPage({ searchParams }: { searchParams: Promi
       <OfficeSummary title={t('roster')}>
         {selectedGroup && (
           <>
-            <AddStudentSearch key={selectedGroup.id} group={selectedGroup} groups={groups} />
+            <AddStudentDialog key={selectedGroup.id} group={selectedGroup} groups={groups} />
             <ExportButton
               key={'export-' + selectedGroup.id}
               kind="roster"
