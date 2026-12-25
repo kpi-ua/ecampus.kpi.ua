@@ -26,12 +26,13 @@ export const AddStudentSearch = ({ isActive, groupId, groupsById, searchQuery, o
   const t = useTranslations(INTL_NAMESPACE);
   const trimmedQuery = searchQuery.trim();
   const debouncedQuery = useDebounce(trimmedQuery, 300);
-  const isSearchQueryReady = debouncedQuery === trimmedQuery && debouncedQuery.length >= 2;
+  const isQueryTooShort = trimmedQuery.length < 2;
+  const isDebouncing = trimmedQuery !== debouncedQuery;
 
   const studentSearch = useQuery({
     queryKey: ['deans-office', 'students', groupId, debouncedQuery],
     queryFn: () => searchDeansOfficeStudents(groupId, debouncedQuery),
-    enabled: isActive && isSearchQueryReady,
+    enabled: isActive && !isQueryTooShort && !isDebouncing,
     gcTime: 0,
     retry: false,
   });
@@ -40,9 +41,22 @@ export const AddStudentSearch = ({ isActive, groupId, groupsById, searchQuery, o
     return null;
   }
 
-  const students = isSearchQueryReady ? studentSearch.data : undefined;
+  const renderStatus = (message: string) => (
+    <div role="status" className="grid h-full place-items-center text-center text-sm text-muted-foreground">
+      {message}
+    </div>
+  );
 
   const renderResults = () => {
+    if (isQueryTooShort) {
+      return renderStatus(t('minLetters'));
+    }
+
+    if (isDebouncing) {
+      return renderStatus(t('searching'));
+    }
+
+    const { data: students, isError, isFetching } = studentSearch;
     if (students?.length) {
       return (
         <div className="divide-y rounded-lg border">
@@ -70,22 +84,15 @@ export const AddStudentSearch = ({ isActive, groupId, groupsById, searchQuery, o
       );
     }
 
-    if (isSearchQueryReady && studentSearch.isError) {
+    if (isError) {
       return <OfficeError message={t('searchError')} />;
     }
 
-    let status: 'minLetters' | 'searching' | 'noResults' = 'noResults';
-    if (trimmedQuery.length < 2) {
-      status = 'minLetters';
-    } else if (!isSearchQueryReady || studentSearch.isFetching) {
-      status = 'searching';
+    if (isFetching) {
+      return renderStatus(t('searching'));
     }
 
-    return (
-      <div role="status" className="grid h-full place-items-center text-center text-sm text-muted-foreground">
-        {t(status)}
-      </div>
-    );
+    return renderStatus(t('noResults'));
   };
 
   return (
