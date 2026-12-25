@@ -171,7 +171,8 @@ wants a `read:packages` token even to read: see "Run project locally" and "Build
   is no store to revoke it in, and a password change or reset ends no session either. A 401 with `account_disabled`
   drops this browser's cookies.
 - **Old campus**: the `SID` cookie on `ROOT_COOKIE_DOMAIN` still carries the Campus API's legacy session id of the
-  active account for campus.kpi.ua.
+  active account for campus.kpi.ua. A password change or reset ends that id at the Campus API, so ecampus then sets the
+  `SID` of this browser again (`refreshLegacySession`); other browsers get a new one at their next sign-in.
 - Code of honor acceptance required for new users
 
 ## Locales

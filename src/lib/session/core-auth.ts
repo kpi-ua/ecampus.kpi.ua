@@ -54,6 +54,21 @@ export const getKPIIDAccounts = async (request: KPIIDAccountsRequest): Promise<C
   return response.json();
 };
 
+/**
+ * A Campus account by its id. The Campus API gives it a new legacy session id when a password change ended the old one.
+ *
+ * @throws {CoreAuthError} The account does not exist, or another failure.
+ */
+export const getCampusAccount = async (id: number): Promise<CampusAccount> => {
+  const response = await internalAuthFetch(`accounts/${id}`);
+
+  if (!response.ok) {
+    throw new CoreAuthError(response.status, await readErrorCode(response));
+  }
+
+  return response.json();
+};
+
 export interface PasswordCheck {
   account: CampusAccount;
   // The administrator who signs in on behalf of `account` (username `admin:user`).

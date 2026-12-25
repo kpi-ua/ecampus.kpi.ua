@@ -43,12 +43,16 @@ interface CookieSetter {
 /**
  * Sets the SID cookie the old campus (campus.kpi.ua) trades for a token of its own.
  */
-export const setLegacySessionCookie = (ctx: CookieSetter, legacySessionId: string | undefined) => {
+export const setLegacySessionCookie = (
+  ctx: CookieSetter,
+  legacySessionId: string | undefined,
+  maxAge = SESSION_ABSOLUTE_SECONDS,
+) => {
   if (legacySessionId) {
     ctx.setCookie(SID_COOKIE_NAME, legacySessionId, {
       domain: ROOT_COOKIE_DOMAIN,
       httpOnly: true,
-      maxAge: SESSION_ABSOLUTE_SECONDS,
+      maxAge,
       path: '/',
     });
   }
