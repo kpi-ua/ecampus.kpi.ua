@@ -36,7 +36,7 @@ interface CookieSetter {
   setCookie: (
     name: string,
     value: string,
-    options?: { domain?: string; httpOnly?: boolean; maxAge?: number; path?: string },
+    options?: { domain?: string; httpOnly?: boolean; maxAge?: number; path?: string; secure?: boolean },
   ) => unknown;
 }
 
@@ -54,6 +54,7 @@ export const setLegacySessionCookie = (
       httpOnly: true,
       maxAge,
       path: '/',
+      secure: process.env.NODE_ENV === 'production',
     });
   }
 };
