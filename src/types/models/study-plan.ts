@@ -1,45 +1,29 @@
 import { type EntityIdName } from '@/types/models/entity-id-name';
 
-export interface StudyPlan extends EntityIdName {
-  yearId: number;
-  year: string;
-  departmentId: number;
-  department: string;
-  educationLevelId: number;
-  educationLevel: string;
-  programId: number;
-  program: string;
-  studyFormId: number;
-  studyForm: string;
+export interface StudyPlanFilterSelection {
+  yearId: number | null;
+  departmentId: number | null;
+  educationLevelId: number | null;
+  programId: number | null;
+  studyFormId: number | null;
+  planId: number | null;
 }
 
-export interface StudyPlanCatalog {
-  student: boolean;
-  currentYearId: number | null;
-  plans: StudyPlan[];
+interface StudyPlanFilter {
+  selectedId: number | null;
+  options: EntityIdName[];
 }
 
-export interface StudyPlanHours {
-  lecture: number;
-  practice: number;
-  laboratory: number;
-  classroomHours: number;
+export interface StudyPlanFilterOptions {
+  year: StudyPlanFilter;
+  department: StudyPlanFilter;
+  qualification: StudyPlanFilter;
+  program: StudyPlanFilter;
+  studyMode: StudyPlanFilter;
+  plan: StudyPlanFilter;
 }
 
-export interface StudyPlanDiscipline extends StudyPlanHours {
-  id: number;
-  moduleId: number | null;
-  cycleId: number;
-  name: string;
-  department: string;
-  cycle: string;
-  credits: number;
-  independentWork: number;
-  totalHours: number;
-}
-
-export interface StudyPlanControl {
-  disciplineId: number;
+export interface StudyPlanAssessment {
   semester: number;
   exam: boolean;
   test: boolean;
@@ -52,15 +36,40 @@ export interface StudyPlanControl {
   reviews: number;
 }
 
-export interface StudyPlanSemesterHours extends StudyPlanHours {
-  disciplineId: number;
+interface StudyPlanContactHours {
+  classroomHours: number;
+  lecture: number;
+  practice: number;
+  laboratory: number;
+}
+
+interface StudyPlanWorkload extends StudyPlanContactHours {
+  credits: number;
+  totalHours: number;
+  independentWork: number;
+}
+
+interface StudyPlanSemesterWorkload extends StudyPlanContactHours {
   semester: number;
 }
 
-export interface StudyPlanDetails {
+export interface StudyPlanDiscipline extends EntityIdName {
+  moduleId: number | null;
+  department: EntityIdName;
+  workload: StudyPlanWorkload;
+  assessments: StudyPlanAssessment[];
+  semesterHours: StudyPlanSemesterWorkload[];
+}
+
+export interface StudyPlanCycle extends EntityIdName {
+  disciplines: StudyPlanDiscipline[];
+}
+
+export const studyPlanViews = ['hours', 'controls', 'semesters'] as const;
+export type StudyPlanView = (typeof studyPlanViews)[number];
+
+export interface StudyPlanOverview {
   groups: EntityIdName[];
   groupId: number | null;
-  disciplines: StudyPlanDiscipline[];
-  controls: StudyPlanControl[];
-  semesterHours: StudyPlanSemesterHours[];
+  cycles: StudyPlanCycle[];
 }
