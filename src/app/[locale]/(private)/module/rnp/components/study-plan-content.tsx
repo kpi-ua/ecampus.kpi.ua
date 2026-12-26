@@ -2,13 +2,20 @@
 
 import { useTranslations } from 'next-intl';
 import { useQueryStates } from 'nuqs';
-import { type ReactNode } from 'react';
+import { useTransition } from 'react';
 
+import { LoadingScreen } from '@/components/loading-screen';
 import { FilterSelect } from '@/components/ui/filter-select';
-import { type EntityIdName } from '@/types/models/entity-id-name';
-import { type StudyPlanFilterOptions, type StudyPlanFilterSelection, studyPlanViews } from '@/types/models/study-plan';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+  type StudyPlanFilterOptions,
+  type StudyPlanFilterSelection,
+  type StudyPlanOverview,
+  studyPlanViews,
+} from '@/types/models/study-plan';
 
 import { studyPlanSearchParams } from '../search-params';
+import { StudyPlanTable } from './study-plan-table';
 
 const filterFields = [
   ['yearId', 'year'],
@@ -21,17 +28,15 @@ const filterFields = [
 
 interface Props {
   filters: StudyPlanFilterOptions;
-  groupId?: number | null;
-  groups?: EntityIdName[];
-  sections: Record<(typeof studyPlanViews)[number], ReactNode>;
+  overview: StudyPlanOverview;
 }
 
-export const StudyPlanContent = ({ filters, groupId, groups, sections }: Props) => {
+export const StudyPlanContent = ({ filters, overview }: Props) => {
   const t = useTranslations('private.rnp');
-  const [{ view }, setQuery] = useQueryStates(studyPlanSearchParams, { shallow: false, history: 'push' });
-  const handleViewChange = (value: typeof view | null) => {
-    void setQuery({ view: value }, { shallow: true });
-  };
+  const { cycles, groupId, groups } = overview;
+  const group = groups.find(({ id }) => id === groupId);
+  const [isPending, startTransition] = useTransition();
+  const [, setQuery] = useQueryStates(studyPlanSearchParams, { shallow: false, history: 'push', startTransition });
   const handleGroupChange = (value: number | null) => {
     void setQuery({ groupId: value });
   };
@@ -45,7 +50,7 @@ export const StudyPlanContent = ({ filters, groupId, groups, sections }: Props) 
 
   return (
     <>
-      <div className="mb-5 grid gap-3 lg:grid-cols-2">
+      <div className="mb-7 grid gap-x-8 gap-y-4 lg:grid-cols-2">
         {filterFields.map(([name, key], index) => {
           const { options, selectedId } = filters[key];
           return (
@@ -59,23 +64,39 @@ export const StudyPlanContent = ({ filters, groupId, groups, sections }: Props) 
             />
           );
         })}
-        <FilterSelect
-          label={t('filters.view')}
-          options={studyPlanViews.map((value) => ({ value, label: t(`views.${value}`) }))}
-          value={view}
-          onChange={handleViewChange}
-        />
-        {view === 'semesters' && !!groups?.length && (
-          <FilterSelect
-            label={t('filters.groupId')}
-            options={groups.map(({ id, name }) => ({ value: id, label: name }))}
-            value={groupId ?? null}
-            disabled={groups.length === 1}
-            onChange={handleGroupChange}
-          />
-        )}
       </div>
-      {sections[view]}
+      <Tabs defaultValue="hours">
+        <TabsList aria-label={t('filters.view')} size="small" className="max-w-full flex-wrap justify-start gap-1">
+          {studyPlanViews.map((section) => (
+            <TabsTrigger key={section} value={section}>
+              {t(`views.${section}`)}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {studyPlanViews.map((section) => (
+          <TabsContent key={section} value={section} className="mt-5">
+            {section === 'semesters' && groups.length > 0 && (
+              <FilterSelect
+                className="mb-5 w-fit max-w-full"
+                fitContent
+                label={t('filters.groupId')}
+                options={groups.map(({ id, name }) => ({ value: id, label: name }))}
+                value={groupId}
+                disabled={groups.length === 1}
+                onChange={handleGroupChange}
+              />
+            )}
+            {isPending ? (
+              <div role="status">
+                <span className="sr-only">{t('loading')}</span>
+                <LoadingScreen className="min-h-56" />
+              </div>
+            ) : (
+              <StudyPlanTable cycles={cycles} view={section} group={group} />
+            )}
+          </TabsContent>
+        ))}
+      </Tabs>
     </>
   );
 };

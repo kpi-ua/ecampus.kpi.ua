@@ -362,10 +362,19 @@
   "private": {
     "rnp": {
       "title": "Working study plans",
+      "loading": "Loading the working study plan…",
       "noPlans": "No working study plans are available.",
       "empty": "There are no entries in this section of the plan.",
       "differentiatedTest": "{semester} (graded)",
-      "semesterColumn": "Semester {semester} · {hours}",
+      "headers": {
+        "workload": "Course workload",
+        "classroom": "Classroom hours",
+        "assessments": "Assessments by semester",
+        "semesterHours": "Classroom hours by semester",
+        "course": "Year {course}",
+        "semester": "Semester {semester}",
+        "semesterWeeks": "(18 weeks)"
+      },
       "filters": {
         "yearId": "Academic year",
         "departmentId": "Graduating department",
@@ -382,12 +391,14 @@
         "semesters": "Hours by semester"
       },
       "columns": {
-        "discipline": "Course",
-        "department": "Department",
+        "number": "No.",
+        "discipline": "Credit module name",
+        "creditModules": "Credit module name(s)",
+        "department": "Department name",
         "cycle": "Cycle",
         "credits": "ECTS credits",
-        "totalHours": "Total hours",
-        "classroomHours": "Classroom",
+        "totalHours": "Hours",
+        "classroomHours": "Total",
         "lecture": "Lectures",
         "practice": "Practical classes",
         "laboratory": "Labs",

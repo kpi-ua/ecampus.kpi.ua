@@ -1,5 +1,7 @@
 'use server';
 
+import qs from 'query-string';
+
 import { campusFetch } from '@/lib/client';
 import {
   type StudyPlanFilterOptions,
@@ -15,20 +17,11 @@ export const getStudyPlanFilters = async ({
   studyFormId,
   planId,
 }: StudyPlanFilterSelection): Promise<StudyPlanFilterOptions> => {
-  const query = new URLSearchParams();
-  for (const [key, value] of Object.entries({
-    yearId,
-    departmentId,
-    educationLevelId,
-    programId,
-    studyFormId,
-    planId,
-  })) {
-    if (value !== null) {
-      query.set(key, String(value));
-    }
-  }
-  const response = await campusFetch<StudyPlanFilterOptions>(`rnp/filters?${query}`);
+  const url = qs.stringifyUrl(
+    { url: 'rnp/filters', query: { yearId, departmentId, educationLevelId, programId, studyFormId, planId } },
+    { skipNull: true },
+  );
+  const response = await campusFetch<StudyPlanFilterOptions>(url);
 
   if (!response.ok) {
     throw new Error('Failed to load study plan filters');
@@ -41,8 +34,8 @@ export const getStudyPlanOverview = async (
   planId: number,
   groupId: number | null,
 ): Promise<StudyPlanOverview | null> => {
-  const query = groupId === null ? '' : '?' + new URLSearchParams({ groupId: String(groupId) });
-  const response = await campusFetch<StudyPlanOverview>(`rnp/${planId}${query}`);
+  const url = qs.stringifyUrl({ url: `rnp/${planId}`, query: { groupId } }, { skipNull: true });
+  const response = await campusFetch<StudyPlanOverview>(url);
 
   if (response.status === 404) {
     return null;

@@ -1,7 +1,6 @@
-import { createLoader, parseAsStringLiteral } from 'nuqs/server';
+import { createLoader } from 'nuqs/server';
 
 import { parseAsId } from '@/lib/search-params';
-import { studyPlanViews } from '@/types/models/study-plan';
 
 export const studyPlanSearchParams = {
   yearId: parseAsId,
@@ -11,7 +10,6 @@ export const studyPlanSearchParams = {
   studyFormId: parseAsId,
   planId: parseAsId,
   groupId: parseAsId,
-  view: parseAsStringLiteral(studyPlanViews).withDefault('hours'),
 };
 
 export const loadStudyPlanSearchParams = createLoader(studyPlanSearchParams);

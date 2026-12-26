@@ -1,18 +1,24 @@
-import { getFormatter, getTranslations } from 'next-intl/server';
+'use client';
+
+import { useFormatter, useTranslations } from 'next-intl';
 
 import { Paragraph } from '@/components/typography';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { type StudyPlanCycle, type StudyPlanView } from '@/types/models/study-plan';
+import { type StudyPlanCycle, type StudyPlanGroup, type StudyPlanView } from '@/types/models/study-plan';
 
 import { getStudyPlanView, type StudyPlanTableValue } from '../utils/get-study-plan-view';
 
 interface Props {
   cycles: StudyPlanCycle[];
   view: StudyPlanView;
+  group?: StudyPlanGroup;
 }
 
-export const StudyPlanTable = async ({ cycles, view }: Props) => {
-  const [t, format] = await Promise.all([getTranslations('private.rnp'), getFormatter()]);
+const groupHeadingClass = 'text-center [&>span]:justify-center';
+
+export const StudyPlanTable = ({ cycles, view, group }: Props) => {
+  const t = useTranslations('private.rnp');
+  const format = useFormatter();
 
   const formatCell = (value: StudyPlanTableValue) => {
     if (Array.isArray(value)) {
@@ -30,27 +36,73 @@ export const StudyPlanTable = async ({ cycles, view }: Props) => {
     return value ? format.number(value) : '—';
   };
 
-  const { columns, cycles: visibleCycles } = getStudyPlanView(cycles, view);
+  const { columns, cycles: visibleCycles } = getStudyPlanView(cycles, view, group?.course);
   if (!visibleCycles.length) {
     return <Paragraph className="my-0 py-12 text-center text-sm text-muted-foreground">{t('empty')}</Paragraph>;
   }
+
+  const semesterView = view === 'semesters';
+  const headerRows = semesterView ? 3 : 2;
+  const semesterColumns = semesterView ? Map.groupBy(columns, ({ semester }) => semester) : null;
+  const detailColumns = view === 'hours' ? columns.filter(({ key }) => key !== 'independentWork') : columns;
 
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead scope="col">№</TableHead>
-          <TableHead scope="col" className="min-w-48">
-            {t('columns.discipline')}
+          <TableHead scope="col" rowSpan={headerRows}>
+            {t('columns.number')}
           </TableHead>
-          <TableHead scope="col" className="min-w-36">
+          <TableHead scope="col" rowSpan={headerRows} className="min-w-48">
+            {t(view === 'hours' ? 'columns.discipline' : 'columns.creditModules')}
+          </TableHead>
+          <TableHead scope="col" rowSpan={headerRows} className="min-w-36">
             {t('columns.department')}
           </TableHead>
-          {columns.map(({ key, label, semester }) => (
+          {view === 'hours' ? (
+            <>
+              <TableHead scope="colgroup" colSpan={2} className={groupHeadingClass}>
+                {t('headers.workload')}
+              </TableHead>
+              <TableHead scope="colgroup" colSpan={detailColumns.length - 2} className={groupHeadingClass}>
+                {t('headers.classroom')}
+              </TableHead>
+              <TableHead scope="col" rowSpan={headerRows}>
+                {t('columns.independentWork')}
+              </TableHead>
+            </>
+          ) : (
+            <TableHead scope="colgroup" colSpan={columns.length} className={groupHeadingClass}>
+              {semesterView ? (
+                <span>
+                  {group?.course ? t('headers.course', { course: group.course }) : t('headers.semesterHours')}
+                  {group && <span className="block">{group.name}</span>}
+                </span>
+              ) : (
+                t('headers.assessments')
+              )}
+            </TableHead>
+          )}
+        </TableRow>
+        {semesterColumns && (
+          <TableRow>
+            {[...semesterColumns].map(
+              ([semester, entries]) =>
+                semester !== undefined && (
+                  <TableHead key={semester} scope="colgroup" colSpan={entries.length} className={groupHeadingClass}>
+                    <span>
+                      {t('headers.semester', { semester })}
+                      <span className="block normal-case">{t('headers.semesterWeeks')}</span>
+                    </span>
+                  </TableHead>
+                ),
+            )}
+          </TableRow>
+        )}
+        <TableRow>
+          {detailColumns.map(({ key, label }) => (
             <TableHead key={key} scope="col">
-              {semester === undefined
-                ? t(`columns.${label}`)
-                : t('semesterColumn', { semester, hours: t(`columns.${label}`) })}
+              {t(`columns.${label}`)}
             </TableHead>
           ))}
         </TableRow>

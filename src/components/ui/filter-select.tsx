@@ -14,6 +14,7 @@ interface Props<Value extends string | number> {
   onChange: (value: Value | null) => void;
   className?: string;
   disabled?: boolean;
+  fitContent?: boolean;
 }
 
 const getOptionKey = (value: string | number) => typeof value + ':' + value;
@@ -26,6 +27,7 @@ export const FilterSelect = <Value extends string | number>({
   onChange,
   className,
   disabled,
+  fitContent,
 }: Props<Value>) => {
   const id = useId();
 
@@ -51,7 +53,11 @@ export const FilterSelect = <Value extends string | number>({
         value={value === null ? 'all' : getOptionKey(value)}
         onValueChange={handleValueChange}
       >
-        <SelectTrigger id={id} variant="small" className="min-w-0 flex-1 bg-white text-left">
+        <SelectTrigger
+          id={id}
+          variant="small"
+          className={cn('min-w-0 bg-white text-left', fitContent ? 'w-auto' : 'flex-1')}
+        >
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

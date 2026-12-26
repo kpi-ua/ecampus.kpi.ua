@@ -27,7 +27,7 @@ interface Column {
   value: (discipline: StudyPlanDiscipline) => StudyPlanTableValue;
 }
 
-export const getStudyPlanView = (cycles: StudyPlanCycle[], view: StudyPlanView) => {
+export const getStudyPlanView = (cycles: StudyPlanCycle[], view: StudyPlanView, course?: number | null) => {
   let columns: Column[];
   let selectRows: (rows: StudyPlanDiscipline[]) => StudyPlanDiscipline[];
 
@@ -56,6 +56,10 @@ export const getStudyPlanView = (cycles: StudyPlanCycle[], view: StudyPlanView) 
           disciplines.flatMap(({ semesterHours }) => semesterHours.map(({ semester }) => semester)),
         ),
       );
+      if (course && course > 0) {
+        semesters.add(course * 2 - 1);
+        semesters.add(course * 2);
+      }
       selectRows = (rows) => rows.filter(({ semesterHours }) => semesterHours.length > 0);
       columns = [...semesters]
         .sort((left, right) => left - right)

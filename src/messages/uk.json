@@ -362,10 +362,19 @@
   "private": {
     "rnp": {
       "title": "Робочі навчальні плани",
+      "loading": "Завантаження робочого навчального плану…",
       "noPlans": "Немає доступних робочих навчальних планів.",
       "empty": "У цьому розділі плану немає даних.",
       "differentiatedTest": "{semester} (диф.)",
-      "semesterColumn": "{semester} сем. · {hours}",
+      "headers": {
+        "workload": "Обсяг дисциплін",
+        "classroom": "Аудиторні години",
+        "assessments": "Контрольні заходи та їх розподіл за семестрами",
+        "semesterHours": "Кількість годин аудиторних занять за семестрами",
+        "course": "{course} курс",
+        "semester": "{semester} семестр",
+        "semesterWeeks": "(18 тижнів)"
+      },
       "filters": {
         "yearId": "Навчальний рік",
         "departmentId": "Випускова кафедра",
@@ -382,12 +391,14 @@
         "semesters": "Години за семестрами"
       },
       "columns": {
-        "discipline": "Дисципліна",
-        "department": "Кафедра",
+        "number": "№ п/п",
+        "discipline": "Найменування кредитного модуля",
+        "creditModules": "Найменування кредитного модуля (кредитних модулів)",
+        "department": "Назва кафедри",
         "cycle": "Цикл",
         "credits": "Кредити ЄКТС",
-        "totalHours": "Усього годин",
-        "classroomHours": "Аудиторні",
+        "totalHours": "Години",
+        "classroomHours": "Усього",
         "lecture": "Лекції",
         "practice": "Практичні",
         "laboratory": "Лабораторні",

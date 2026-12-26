@@ -68,8 +68,12 @@ export interface StudyPlanCycle extends EntityIdName {
 export const studyPlanViews = ['hours', 'controls', 'semesters'] as const;
 export type StudyPlanView = (typeof studyPlanViews)[number];
 
+export interface StudyPlanGroup extends EntityIdName {
+  course: number | null;
+}
+
 export interface StudyPlanOverview {
-  groups: EntityIdName[];
+  groups: StudyPlanGroup[];
   groupId: number | null;
   cycles: StudyPlanCycle[];
 }
