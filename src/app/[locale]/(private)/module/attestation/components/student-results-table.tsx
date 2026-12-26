@@ -1,68 +1,21 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { memo, useCallback, useMemo, useTransition } from 'react';
+import { useCallback, useMemo, useTransition } from 'react';
 
 import { saveLecturerAttestationResult } from '@/actions/lecturer-attestation.actions';
 import { Paragraph } from '@/components/typography';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
-import { AttestationResult } from '@/types/enums/attestation-result';
 
-import { Item, Period, Sheet } from '../types';
-import { AttestationMarkCell } from './attestation-mark-cell';
+import { Item, MarkChange, Sheet } from '../types';
+import { StudentResultRow } from './student-result-row';
 
 interface Props {
   loadId: number;
   sheets: Sheet[];
   students: Item[];
 }
-
-interface MarkChange {
-  period: Period;
-  student: Item;
-  mark: AttestationResult;
-}
-
-interface ResultColumn {
-  period: Period;
-  canEdit: boolean;
-  results: Map<number, AttestationResult | null>;
-}
-
-interface RowProps {
-  student: Item;
-  position: number;
-  columns: ResultColumn[];
-  pending: boolean;
-  onMarkChange: (change: MarkChange) => void;
-}
-
-const StudentResultRow = memo(function StudentResultRow({
-  student,
-  position,
-  columns,
-  pending,
-  onMarkChange,
-}: RowProps) {
-  const t = useTranslations('private.lecturer-attestation');
-
-  return (
-    <TableRow>
-      <TableCell>{position}</TableCell>
-      <TableCell>{student.name}</TableCell>
-      {columns.map(({ period, canEdit, results }) => (
-        <AttestationMarkCell
-          key={period.id}
-          result={results.get(student.id) ?? null}
-          label={t('result', { student: student.name, number: period.number })}
-          pending={pending}
-          onChange={canEdit && results.has(student.id) ? (mark) => onMarkChange({ period, student, mark }) : undefined}
-        />
-      ))}
-    </TableRow>
-  );
-});
 
 export const StudentResultsTable = ({ loadId, sheets, students }: Props) => {
   const t = useTranslations('private.lecturer-attestation');

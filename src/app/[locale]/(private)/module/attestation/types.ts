@@ -52,3 +52,15 @@ export interface AttestationResults {
   sheets: Sheet[];
   students: Item[];
 }
+
+export interface MarkChange {
+  period: Period;
+  student: Item;
+  mark: AttestationResult;
+}
+
+export interface ResultColumn {
+  period: Period;
+  canEdit: boolean;
+  results: Map<number, AttestationResult | null>;
+}
