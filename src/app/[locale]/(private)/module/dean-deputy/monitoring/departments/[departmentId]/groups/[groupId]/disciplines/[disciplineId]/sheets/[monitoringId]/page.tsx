@@ -1,7 +1,9 @@
 import { getTranslations } from 'next-intl/server';
+import { notFound } from 'next/navigation';
 
 import { getDeputyDeanSheetMarks } from '@/actions/dean-deputy.actions';
 import { DeputyDeanSheetMarksTable } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-sheet-marks-table';
+import { parseAsId } from '@/lib/search-params';
 
 const INTL_NAMESPACE = 'private.dean-deputy';
 
@@ -25,10 +27,13 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function SheetMarksPage({ params }: Props) {
   const route = await params;
-  const departmentId = Number(route.departmentId);
-  const groupId = Number(route.groupId);
-  const disciplineId = Number(route.disciplineId);
-  const monitoringId = Number(route.monitoringId);
+  const departmentId = parseAsId.parse(route.departmentId);
+  const groupId = parseAsId.parse(route.groupId);
+  const disciplineId = parseAsId.parse(route.disciplineId);
+  const monitoringId = parseAsId.parse(route.monitoringId);
+  if (departmentId === null || groupId === null || disciplineId === null || monitoringId === null) {
+    notFound();
+  }
   const sheetMarks = await getDeputyDeanSheetMarks(monitoringId);
 
   return (

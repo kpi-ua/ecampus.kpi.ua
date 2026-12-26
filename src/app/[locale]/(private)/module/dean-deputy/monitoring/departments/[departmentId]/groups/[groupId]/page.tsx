@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server';
+import { notFound } from 'next/navigation';
 
 import { getDeputyDeanGroupDisciplines } from '@/actions/dean-deputy.actions';
 import { DeputyDeanCount } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-count';
@@ -10,6 +11,7 @@ import { Paragraph } from '@/components/typography';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Show } from '@/components/utils/show';
 import { Link } from '@/i18n/routing';
+import { parseAsId } from '@/lib/search-params';
 
 const INTL_NAMESPACE = 'private.dean-deputy';
 
@@ -27,8 +29,11 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function GroupDisciplinesPage({ params }: Props) {
   const route = await params;
-  const departmentId = Number(route.departmentId);
-  const groupId = Number(route.groupId);
+  const departmentId = parseAsId.parse(route.departmentId);
+  const groupId = parseAsId.parse(route.groupId);
+  if (departmentId === null || groupId === null) {
+    notFound();
+  }
   const t = await getTranslations(INTL_NAMESPACE);
   const groupDisciplines = await getDeputyDeanGroupDisciplines(groupId);
 

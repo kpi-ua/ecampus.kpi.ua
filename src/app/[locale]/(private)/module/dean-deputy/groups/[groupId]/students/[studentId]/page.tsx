@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server';
+import { notFound } from 'next/navigation';
 import { createLoader, type SearchParams } from 'nuqs/server';
 
 import {
@@ -46,8 +47,11 @@ export async function generateMetadata({ params }: Props) {
 export default async function StudentResultsPage({ params, searchParams }: Props) {
   const { page } = await loadPagination(searchParams);
   const { groupId: groupIdParam, studentId: studentIdParam } = await params;
-  const groupId = Number(groupIdParam);
-  const studentId = Number(studentIdParam);
+  const groupId = parseAsId.parse(groupIdParam);
+  const studentId = parseAsId.parse(studentIdParam);
+  if (groupId === null || studentId === null) {
+    notFound();
+  }
   const [{ data: results, error: resultsError }, t, groups, agreements, { data: record, error: recordError }] =
     await Promise.all([
       getDeputyDeanStudentResults(studentId, groupId, page),

@@ -1,9 +1,9 @@
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { parseAsInteger } from 'nuqs/server';
 
 import { getDeputyDeanSheetMarks } from '@/actions/dean-deputy.actions';
 import { DeputyDeanSheetMarksTable } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-sheet-marks-table';
+import { parseAsId } from '@/lib/search-params';
 
 const INTL_NAMESPACE = 'private.dean-deputy';
 
@@ -28,14 +28,17 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function SheetMarksPage({ params, searchParams }: Props) {
   const [route, query] = await Promise.all([params, searchParams]);
-  const departmentId = parseAsInteger.parseServerSide(query.departmentId);
+  const departmentId = parseAsId.parseServerSide(query.departmentId);
   if (departmentId === null) {
     notFound();
   }
-  const employeeId = Number(route.employeeId);
-  const groupId = Number(route.groupId);
-  const disciplineId = Number(route.disciplineId);
-  const monitoringId = Number(route.monitoringId);
+  const employeeId = parseAsId.parse(route.employeeId);
+  const groupId = parseAsId.parse(route.groupId);
+  const disciplineId = parseAsId.parse(route.disciplineId);
+  const monitoringId = parseAsId.parse(route.monitoringId);
+  if (employeeId === null || groupId === null || disciplineId === null || monitoringId === null) {
+    notFound();
+  }
   const sheetMarks = await getDeputyDeanSheetMarks(monitoringId);
 
   return (

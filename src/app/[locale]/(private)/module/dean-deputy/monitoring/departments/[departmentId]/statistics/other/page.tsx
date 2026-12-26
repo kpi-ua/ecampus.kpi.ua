@@ -1,7 +1,10 @@
 import { getTranslations } from 'next-intl/server';
+import { notFound } from 'next/navigation';
 
 import { getDeputyDeanOtherDepartmentStatistics } from '@/actions/dean-deputy.actions';
 import { DeputyDeanStatistics } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-statistics';
+import { loadStatisticsSearchParams } from '@/app/[locale]/(private)/module/dean-deputy/search-params';
+import { parseAsId } from '@/lib/search-params';
 
 const INTL_NAMESPACE = 'private.dean-deputy';
 
@@ -19,11 +22,14 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function OutwardStatisticsPage({ params, searchParams }: Props) {
-  const departmentId = Number((await params).departmentId);
+  const departmentId = parseAsId.parse((await params).departmentId);
+  if (departmentId === null) {
+    notFound();
+  }
 
   const [allItems, { semester }] = await Promise.all([
     getDeputyDeanOtherDepartmentStatistics(departmentId),
-    searchParams,
+    loadStatisticsSearchParams(searchParams),
   ]);
   return <DeputyDeanStatistics departmentId={departmentId} allItems={allItems} semester={semester} outward />;
 }

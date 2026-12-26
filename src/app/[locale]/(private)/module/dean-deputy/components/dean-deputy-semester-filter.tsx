@@ -4,20 +4,23 @@ import { useQueryState } from 'nuqs';
 
 import { FilterSelect } from '@/components/ui/filter-select';
 
+import { statisticsSearchParams } from '../search-params';
+
 interface Props {
   semesters: number[];
+  selectedSemester: number | null;
 }
-export const DeputyDeanSemesterFilter = ({ semesters }: Props) => {
+export const DeputyDeanSemesterFilter = ({ semesters, selectedSemester }: Props) => {
   const t = useTranslations('private.dean-deputy');
-  const [semester, setSemester] = useQueryState('semester', { shallow: false });
-  const handleSemesterChange = (value: string | null) => void setSemester(value);
+  const [, setSemester] = useQueryState('semester', statisticsSearchParams.semester.withOptions({ shallow: false }));
+  const handleSemesterChange = (value: number | null) => void setSemester(value);
   return (
     <FilterSelect
       className="max-w-sm"
       label={t('columns.semester')}
       allLabel={t('allSemesters')}
-      value={semesters.some((value) => String(value) === semester) ? semester : null}
-      options={semesters.map(String).map((value) => ({ value, label: value }))}
+      value={selectedSemester}
+      options={semesters.map((value) => ({ value, label: String(value) }))}
       onChange={handleSemesterChange}
     />
   );

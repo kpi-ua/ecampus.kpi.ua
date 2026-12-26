@@ -1,8 +1,10 @@
 import { type EducationLevel } from '@/types/enums/education-level';
+import { ExaminationMarkStatus } from '@/types/enums/examination-mark-status';
+import { ExaminationSheetStatus } from '@/types/enums/examination-sheet-status';
 import { type Department } from '@/types/models/department';
 import { EntityIdName } from '@/types/models/entity-id-name';
 
-import { DeputyDeanExamStatus, DeputyDeanMarkStatus, DeputyDeanView } from './constants';
+import { DeputyDeanView } from './constants';
 
 export type DeputyDeanSection = 'groups' | 'monitoring';
 
@@ -42,12 +44,12 @@ export interface DeputyDeanExamResult {
   controlForm: string;
   examiner: string;
   part: number;
-  status: DeputyDeanExamStatus;
+  status: ExaminationSheetStatus;
   eventDate: string | null;
   opensAt: string | null;
   closesAt: string | null;
   mark: number | null;
-  markStatus: DeputyDeanMarkStatus;
+  markStatus: ExaminationMarkStatus;
   nationalScale: string | null;
 }
 

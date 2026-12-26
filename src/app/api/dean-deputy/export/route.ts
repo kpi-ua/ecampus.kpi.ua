@@ -7,6 +7,8 @@ import {
   getDeputyDeanOtherDepartmentStatistics,
   getDeputyDeanSheetMarks,
 } from '@/actions/dean-deputy.actions';
+import { loadStatisticsSearchParams } from '@/app/[locale]/(private)/module/dean-deputy/search-params';
+import { filterStatisticsBySemester } from '@/app/[locale]/(private)/module/dean-deputy/utils/filter-statistics-by-semester';
 import { groupSheetMarks } from '@/app/[locale]/(private)/module/dean-deputy/utils/group-sheet-marks';
 import { DEFAULT_LOCALE, LOCALE } from '@/i18n/routing';
 import { createCsvResponse } from '@/lib/csv-response';
@@ -43,11 +45,11 @@ export async function GET(request: NextRequest) {
         return new Response(null, { status: 400 });
       }
       const outward = params.get('outward') === 'true';
-      const semester = params.get('semester');
+      const { semester } = loadStatisticsSearchParams(params);
       const items = outward
         ? await getDeputyDeanOtherDepartmentStatistics(departmentId)
         : await getDeputyDeanDepartmentStatistics(departmentId);
-      const filtered = items.filter((row) => semester === null || String(row.semester) === semester);
+      const { rows: filtered } = filterStatisticsBySemester(items, semester);
       return createCsvResponse(
         [
           [

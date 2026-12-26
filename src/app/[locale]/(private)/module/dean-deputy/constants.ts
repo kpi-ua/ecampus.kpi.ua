@@ -30,17 +30,3 @@ export const STUDENT_TABS = [...STUDENT_RECORD_TABS, 'session'] as const;
 export const EXAM_RESULT_COLUMNS = ['discipline', 'controlForm', 'examiner', 'eventDate', 'mark'] as const;
 
 export const DEPUTY_DEAN_PATH = '/module/dean-deputy';
-
-export enum DeputyDeanExamStatus {
-  Editing = 'Editing',
-  Submitted = 'Submitted',
-  Closed = 'Closed',
-  Pending = 'Pending',
-}
-
-export enum DeputyDeanMarkStatus {
-  Missing = 'Missing',
-  Graded = 'Graded',
-  NotAdmitted = 'NotAdmitted',
-  NotGraded = 'NotGraded',
-}

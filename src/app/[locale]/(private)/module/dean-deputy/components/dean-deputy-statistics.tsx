@@ -11,31 +11,29 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Show } from '@/components/utils/show';
 
 import { type DeputyDeanDepartmentStatistics } from '../types';
+import { filterStatisticsBySemester } from '../utils/filter-statistics-by-semester';
 
 interface Props {
   departmentId: number;
   allItems: DeputyDeanDepartmentStatistics[];
-  semester?: string;
+  semester: number | null;
   outward?: boolean;
 }
 
 export const DeputyDeanStatistics = async ({ departmentId, allItems, semester, outward }: Props) => {
   const t = await getTranslations('private.dean-deputy');
   const title = t(outward ? 'navigation.outwardStatistics' : 'views.statistics');
-  const semesters = [...new Set(allItems.map((row) => row.semester))].sort((a, b) => a - b);
-  const selectedSemester = semesters.find((value) => String(value) === semester);
-  const filteredStatistics =
-    selectedSemester === undefined ? allItems : allItems.filter((row) => row.semester === selectedSemester);
+  const { semesters, selectedSemester, rows: filteredStatistics } = filterStatisticsBySemester(allItems, semester);
 
   return (
     <DeputyDeanPageLayout pageTitle={title}>
       <DeputyDeanReportHeader parent={{ view: DeputyDeanView.MonitoringGroups }} title={title}>
         <DeputyDeanExport
-          query={{ report: 'statistics', departmentId, semester: selectedSemester, outward }}
+          query={{ report: 'statistics', departmentId, semester: selectedSemester ?? undefined, outward }}
           disabled={!filteredStatistics.length}
         />
       </DeputyDeanReportHeader>
-      <DeputyDeanSemesterFilter semesters={semesters} />
+      <DeputyDeanSemesterFilter semesters={semesters} selectedSemester={selectedSemester} />
       <Show
         when={filteredStatistics.length > 0}
         fallback={<Paragraph className="my-0 py-12 text-center text-sm text-muted-foreground">{t('empty')}</Paragraph>}

@@ -1,16 +1,14 @@
 import { getTranslations } from 'next-intl/server';
 
-import {
-  DeputyDeanExamStatus,
-  DeputyDeanMarkStatus,
-  EXAM_RESULT_COLUMNS,
-} from '@/app/[locale]/(private)/module/dean-deputy/constants';
+import { EXAM_RESULT_COLUMNS } from '@/app/[locale]/(private)/module/dean-deputy/constants';
 import { DeputyDeanExamResult } from '@/app/[locale]/(private)/module/dean-deputy/types';
 import { Paragraph } from '@/components/typography';
 import { Table, TableBody, TableCell, TableEmptyRow, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Show } from '@/components/utils/show';
 import { EMPTY_VALUE } from '@/lib/constants/common';
-import { formatDate } from '@/lib/utils';
+import { formatDateOrPlaceholder } from '@/lib/utils';
+import { ExaminationMarkStatus } from '@/types/enums/examination-mark-status';
+import { ExaminationSheetStatus } from '@/types/enums/examination-sheet-status';
 
 interface Props {
   results: DeputyDeanExamResult[];
@@ -19,15 +17,15 @@ interface Props {
 export const DeputyDeanResultsTable = async ({ results }: Props) => {
   const t = await getTranslations('private.dean-deputy');
   const markLabels = {
-    [DeputyDeanMarkStatus.Missing]: '',
-    [DeputyDeanMarkStatus.NotAdmitted]: t('values.not-admitted'),
-    [DeputyDeanMarkStatus.NotGraded]: t('values.not-graded'),
+    [ExaminationMarkStatus.Missing]: '',
+    [ExaminationMarkStatus.NotAdmitted]: t('values.not-admitted'),
+    [ExaminationMarkStatus.NotGraded]: t('values.not-graded'),
   };
   const statusLabels = {
-    [DeputyDeanExamStatus.Submitted]: t('values.submitted'),
-    [DeputyDeanExamStatus.Closed]: t('values.closed'),
-    [DeputyDeanExamStatus.Pending]: t('values.pending'),
-    [DeputyDeanExamStatus.Editing]: t('values.editing'),
+    [ExaminationSheetStatus.Submitted]: t('values.submitted'),
+    [ExaminationSheetStatus.Closed]: t('values.closed'),
+    [ExaminationSheetStatus.Pending]: t('values.pending'),
+    [ExaminationSheetStatus.Editing]: t('values.editing'),
   };
   return (
     <Table>
@@ -55,20 +53,20 @@ export const DeputyDeanResultsTable = async ({ results }: Props) => {
                   </div>
                   <div>
                     <dt className="inline">{t('columns.opensAt')} </dt>
-                    <dd className="inline">{formatDate(row.opensAt) || EMPTY_VALUE}</dd>
+                    <dd className="inline">{formatDateOrPlaceholder(row.opensAt, 'YYYY-MM-DD')}</dd>
                   </div>
                   <div>
                     <dt className="inline">{t('columns.closesAt')} </dt>
-                    <dd className="inline">{formatDate(row.closesAt) || EMPTY_VALUE}</dd>
+                    <dd className="inline">{formatDateOrPlaceholder(row.closesAt, 'YYYY-MM-DD')}</dd>
                   </div>
                 </dl>
               </details>
             </TableCell>
             <TableCell>{row.controlForm}</TableCell>
             <TableCell>{row.examiner}</TableCell>
-            <TableCell>{formatDate(row.eventDate) || EMPTY_VALUE}</TableCell>
+            <TableCell>{formatDateOrPlaceholder(row.eventDate, 'YYYY-MM-DD')}</TableCell>
             <TableCell>
-              {row.markStatus === DeputyDeanMarkStatus.Graded ? row.mark : markLabels[row.markStatus] || EMPTY_VALUE}{' '}
+              {row.markStatus === ExaminationMarkStatus.Graded ? row.mark : markLabels[row.markStatus] || EMPTY_VALUE}{' '}
               {row.nationalScale}
             </TableCell>
           </TableRow>

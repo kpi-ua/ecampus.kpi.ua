@@ -1,6 +1,5 @@
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { parseAsInteger } from 'nuqs/server';
 
 import { getDeputyDeanEmployeeDisciplines, getDeputyDeanEmployeeActivity } from '@/actions/dean-deputy.actions';
 import { DeputyDeanPageLayout } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-page-layout';
@@ -8,6 +7,7 @@ import { DeputyDeanReportHeader } from '@/app/[locale]/(private)/module/dean-dep
 import { DeputyDeanView } from '@/app/[locale]/(private)/module/dean-deputy/constants';
 import { getDeputyDeanReportPath } from '@/app/[locale]/(private)/module/dean-deputy/utils/report-path';
 import { Heading3 } from '@/components/typography';
+import { parseAsId } from '@/lib/search-params';
 
 import { DeputyDeanEmployeeActivityTable } from './components/dean-deputy-employee-activity-table';
 import { DeputyDeanEmployeeDisciplinesTable } from './components/dean-deputy-employee-disciplines-table';
@@ -29,11 +29,14 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function EmployeeDisciplinesPage({ params, searchParams }: Props) {
   const [route, query] = await Promise.all([params, searchParams]);
-  const departmentId = parseAsInteger.parseServerSide(query.departmentId);
+  const departmentId = parseAsId.parseServerSide(query.departmentId);
   if (departmentId === null) {
     notFound();
   }
-  const employeeId = Number(route.employeeId);
+  const employeeId = parseAsId.parse(route.employeeId);
+  if (employeeId === null) {
+    notFound();
+  }
   const t = await getTranslations(INTL_NAMESPACE);
   const [employeeDisciplines, activity] = await Promise.all([
     getDeputyDeanEmployeeDisciplines(employeeId),

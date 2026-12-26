@@ -1,10 +1,12 @@
 import { getTranslations } from 'next-intl/server';
+import { notFound } from 'next/navigation';
 
 import { getDeputyDeanDepartments, getDeputyDeanMonitoringGroups } from '@/actions/dean-deputy.actions';
 import { DeputyDeanPageLayout } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-page-layout';
 import { DeputyDeanReportHeader } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-report-header';
 import { DeputyDeanView } from '@/app/[locale]/(private)/module/dean-deputy/constants';
 import { Paragraph } from '@/components/typography';
+import { parseAsId } from '@/lib/search-params';
 
 import { DeputyDeanMonitoringGroupsTable } from './components/dean-deputy-monitoring-groups-table';
 
@@ -23,7 +25,10 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function DepartmentGroupsPage({ params }: Props) {
-  const departmentId = Number((await params).departmentId);
+  const departmentId = parseAsId.parse((await params).departmentId);
+  if (departmentId === null) {
+    notFound();
+  }
   const t = await getTranslations(INTL_NAMESPACE);
   const [monitoringGroups, departments] = await Promise.all([
     getDeputyDeanMonitoringGroups(departmentId),

@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server';
+import { notFound } from 'next/navigation';
 
 import { getDeputyDeanSheets } from '@/actions/dean-deputy.actions';
 import { DeputyDeanPageLayout } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-page-layout';
@@ -6,6 +7,7 @@ import { DeputyDeanReportHeader } from '@/app/[locale]/(private)/module/dean-dep
 import { DeputyDeanSheetsTable } from '@/app/[locale]/(private)/module/dean-deputy/components/dean-deputy-sheets-table';
 import { DeputyDeanView } from '@/app/[locale]/(private)/module/dean-deputy/constants';
 import { getDeputyDeanReportPath } from '@/app/[locale]/(private)/module/dean-deputy/utils/report-path';
+import { parseAsId } from '@/lib/search-params';
 
 const INTL_NAMESPACE = 'private.dean-deputy';
 
@@ -23,9 +25,12 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function DisciplineSheetsPage({ params }: Props) {
   const route = await params;
-  const departmentId = Number(route.departmentId);
-  const groupId = Number(route.groupId);
-  const disciplineId = Number(route.disciplineId);
+  const departmentId = parseAsId.parse(route.departmentId);
+  const groupId = parseAsId.parse(route.groupId);
+  const disciplineId = parseAsId.parse(route.disciplineId);
+  if (departmentId === null || groupId === null || disciplineId === null) {
+    notFound();
+  }
   const t = await getTranslations(INTL_NAMESPACE);
   const sheets = await getDeputyDeanSheets(groupId, disciplineId);
 
