@@ -12,6 +12,7 @@ import { LocaleProps } from '@/types/locale-props';
 
 import { AttestationFilters } from './components/attestation-filters';
 import { ResultsTable } from './components/results-table';
+import { loadLecturerAttestationSearchParams } from './search-params';
 
 const INTL_NAMESPACE = 'private.lecturer-attestation';
 
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: LocaleProps) {
 export default async function LecturerAttestationPage({ searchParams }: Props) {
   const [t, query, periods] = await Promise.all([
     getTranslations(INTL_NAMESPACE),
-    searchParams,
+    loadLecturerAttestationSearchParams(searchParams),
     getLecturerAttestationPeriods(),
   ]);
 

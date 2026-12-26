@@ -1,12 +1,13 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { useQueryStates } from 'nuqs';
 import { useTransition } from 'react';
 
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useRouter } from '@/i18n/routing';
 
+import { lecturerAttestationSearchParams } from '../search-params';
 import { Load } from '../types';
 
 interface Props {
@@ -18,26 +19,23 @@ interface Props {
 
 export const AttestationFilters = ({ semesters, semester, loads, loadId }: Props) => {
   const t = useTranslations('private.lecturer-attestation');
-  const router = useRouter();
   const [pending, startTransition] = useTransition();
-
-  const navigate = (nextSemester: string, nextLoad?: string) => {
-    const query = new URLSearchParams({ semester: nextSemester });
-    if (nextLoad) {
-      query.set('load', nextLoad);
-    }
-    startTransition(() => router.replace('/module/attestation?' + query, { scroll: false }));
-  };
+  const [, setFilters] = useQueryStates(lecturerAttestationSearchParams, {
+    shallow: false,
+    history: 'replace',
+    scroll: false,
+    startTransition,
+  });
 
   const handleSemesterChange = (value: string) => {
-    if (!pending && value !== String(semester)) {
-      navigate(value);
+    if (!pending && value !== String(semester) && (value === '1' || value === '2')) {
+      void setFilters({ semester: value, load: null });
     }
   };
 
   const handleLoadChange = (value: string) => {
     if (!pending && value !== String(loadId) && loads.some(({ id }) => String(id) === value)) {
-      navigate(String(semester), value);
+      void setFilters({ load: value });
     }
   };
 
