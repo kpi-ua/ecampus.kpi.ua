@@ -31,12 +31,19 @@ export async function getLecturerAttestationSheet(loadId: number, periodId: numb
   return response.json();
 }
 
-export async function saveLecturerAttestationResult(
-  loadId: number,
-  periodId: number,
-  studentId: number,
-  result: string,
-): Promise<void> {
+interface SaveLecturerAttestationResultParams {
+  loadId: number;
+  periodId: number;
+  studentId: number;
+  result: string;
+}
+
+export async function saveLecturerAttestationResult({
+  loadId,
+  periodId,
+  studentId,
+  result,
+}: SaveLecturerAttestationResultParams): Promise<void> {
   const response = await campusFetch(`${endpoint}/loads/${loadId}/periods/${periodId}/students/${studentId}`, {
     method: 'PUT',
     body: JSON.stringify({ result }),

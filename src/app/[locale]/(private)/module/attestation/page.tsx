@@ -54,10 +54,7 @@ export default async function LecturerAttestationPage({ searchParams }: Props) {
   ].sort((left, right) => left.name.localeCompare(right.name, 'uk'));
 
   return (
-    <SubLayout
-      pageTitle={load?.group.name ?? t('title')}
-      breadcrumbs={load ? [['/module/attestation', t('title')]] : undefined}
-    >
+    <SubLayout pageTitle={t('title')}>
       <Heading1 className="col-span-full mb-5 text-3xl font-semibold sm:text-4xl">{t('title')}</Heading1>
       <Card className="col-span-full flex min-w-0 flex-col gap-6 rounded-3xl p-4 shadow-sm sm:p-6">
         {load && studyYear && semester && (

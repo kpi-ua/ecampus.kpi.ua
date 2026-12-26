@@ -1250,8 +1250,6 @@
       "no-students": "No students found.",
       "student": "Student name",
       "search": "Search by name",
-      "filter": "Filter by result",
-      "all-results": "All results",
       "result": "Attestation {number} result for {student}",
       "a": "Attested",
       "na": "Not attested",
