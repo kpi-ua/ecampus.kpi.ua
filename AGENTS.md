@@ -314,6 +314,10 @@ export const ThingsTable = memo(function ThingsTable({ items, totalCount }: Prop
 
 ## 6. Component declaration style
 
+Prefer named event handlers over inline functions in JSX. Define handlers such as `const handleSave = () => { ... }`
+in the component and pass them directly, for example `onClick={handleSave}`. When a callback needs a row-specific
+argument, keep the inline function limited to passing that argument to the handler.
+
 Always use curly braces for conditional and loop bodies (`if`, `else`, `for`, `for...of`, `for...in`, `while`, and `do...while`), even for a single statement or early return. Oxlint enforces this with `curly: ['error', 'all']`.
 
 The codebase has two coexisting styles:
