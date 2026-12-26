@@ -11,7 +11,7 @@ export const MODULES: Module[] = [
   { name: 'announcementseditor', isExternal: false },
   { name: 'msg', isExternal: false },
   { name: 'directory', isExternal: false },
-  { name: 'rnp', isExternal: true },
+  { name: 'rnp', isExternal: false },
   { name: 'adminvote', isExternal: false },
   { name: 'vote', isExternal: false },
   { name: 'votelecturer', isExternal: false },
