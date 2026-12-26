@@ -27,14 +27,16 @@ export const AttestationFilters = ({ semesters, semester, loads, loadId }: Props
     startTransition,
   });
 
-  const handleSemesterChange = (value: string) => {
-    if (!pending && value !== String(semester) && (value === '1' || value === '2')) {
-      void setFilters({ semester: value, load: null });
+  const handleFilterChange = (filter: 'semester' | 'load', value: string) => {
+    if (pending) {
+      return;
     }
-  };
 
-  const handleLoadChange = (value: string) => {
-    if (!pending && value !== String(loadId) && loads.some(({ id }) => String(id) === value)) {
+    if (filter === 'semester') {
+      if (value !== String(semester) && (value === '1' || value === '2')) {
+        void setFilters({ semester: value, load: null });
+      }
+    } else if (value !== String(loadId) && loads.some(({ id }) => String(id) === value)) {
       void setFilters({ load: value });
     }
   };
@@ -45,7 +47,11 @@ export const AttestationFilters = ({ semesters, semester, loads, loadId }: Props
         <Label htmlFor="attestation-semester" className="text-muted-foreground">
           {t('periods')}
         </Label>
-        <Select value={String(semester)} onValueChange={handleSemesterChange} disabled={pending}>
+        <Select
+          value={String(semester)}
+          onValueChange={(value) => handleFilterChange('semester', value)}
+          disabled={pending}
+        >
           <SelectTrigger id="attestation-semester" className="h-9 w-full">
             <SelectValue />
           </SelectTrigger>
@@ -64,7 +70,7 @@ export const AttestationFilters = ({ semesters, semester, loads, loadId }: Props
         </Label>
         <Select
           value={loadId === undefined ? '' : String(loadId)}
-          onValueChange={handleLoadChange}
+          onValueChange={(value) => handleFilterChange('load', value)}
           disabled={pending || !loads.length}
         >
           <SelectTrigger id="attestation-load" className="h-9 w-full">
