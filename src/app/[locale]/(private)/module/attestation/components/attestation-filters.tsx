@@ -33,14 +33,11 @@ export const AttestationFilters = ({ semesters, semester, loads, loadId }: Props
       return;
     }
 
-    if (filter === 'semester') {
-      const selectedSemester = lecturerAttestationSearchParams.semester.parse(value);
-      if (selectedSemester !== null) {
-        void setFilters({ semester: selectedSemester, load: null });
-      }
-    } else if (loads.some(({ id }) => String(id) === value)) {
-      void setFilters({ load: value });
-    }
+    void setFilters(
+      filter === 'semester'
+        ? { semester: lecturerAttestationSearchParams.semester.parse(value), load: null }
+        : { load: value },
+    );
   };
 
   return (
