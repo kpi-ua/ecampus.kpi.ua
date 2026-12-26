@@ -7,6 +7,7 @@ import { campusFetch } from '@/lib/client';
 import { USER_PROFILE_CACHE_TAG } from '@/lib/constants/common';
 import { isKpiCorporateEmail } from '@/lib/email.utils';
 import { fileUpload } from '@/lib/file-upload';
+import { getSession, refreshLegacySession } from '@/lib/session/session';
 import { EmailConfirmationResult } from '@/types/models/link-confirmation';
 
 const corporateEmailSchema = z.string().trim().email().refine(isKpiCorporateEmail);
@@ -62,5 +63,11 @@ export async function changePassword(password: string, currentPassword: string) 
 
   if (!response.ok) {
     throw new Error(`${response.status} Error`);
+  }
+
+  const session = await getSession();
+
+  if (session) {
+    await refreshLegacySession(session);
   }
 }

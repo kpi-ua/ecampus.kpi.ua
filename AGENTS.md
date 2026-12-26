@@ -155,8 +155,8 @@ wants a `read:packages` token even to read: see "Run project locally" and "Build
   behalf of the user and keeps the administrator as `actor`.
 - **Campus API calls**: `campusFetch` and `fileUpload` sign an ES256 user token for the active account (5 min, reused
   until 30 s before expiry; claims `iss=ecampus`, `aud=core-api`, `token_use=user`, `id`, `sub`, `sid`, `act`). The
-  public keys are at `GET /.well-known/jwks.json`. `internal/auth/*` (password check, accounts of a KPI ID person) take
-  a service token (`src/lib/session/core-auth.ts`).
+  public keys are at `GET /.well-known/jwks.json`. `internal/auth/*` (password check, accounts of a KPI ID person,
+  an account by its id) take a service token (`src/lib/session/core-auth.ts`).
 - **Sign-in**: KPI ID through Better Auth's `genericOAuth` (state, nonce and PKCE; the code redeemed with
   `KPI_ID_APP_SECRET`, the identity token checked against KPI ID's keys). `/api/kpi-id` starts it, Better
   Auth serves the registered redirect URI `/api/auth/callback/kpi-id`, and the after-hook of the plugin
@@ -171,7 +171,9 @@ wants a `read:packages` token even to read: see "Run project locally" and "Build
   is no store to revoke it in, and a password change or reset ends no session either. A 401 with `account_disabled`
   drops this browser's cookies.
 - **Old campus**: the `SID` cookie on `ROOT_COOKIE_DOMAIN` still carries the Campus API's legacy session id of the
-  active account for campus.kpi.ua.
+  active account for campus.kpi.ua. A password change or reset ends that id at the Campus API, so ecampus then sets the
+  `SID` of this browser again (`refreshLegacySession`), after a reset only when the reset account is the active one:
+  a key of another account must not renew it. Other browsers get a new one at their next sign-in.
 - Code of honor acceptance required for new users
 
 ## Locales
@@ -311,6 +313,10 @@ export const ThingsTable = memo(function ThingsTable({ items, totalCount }: Prop
 - SVG icons: import from the central index at `@/app/images` (e.g. `import { PencilRegular, EyeBold } from '@/app/images'`). Lucide icons (`lucide-react`) are also used directly when no in-house icon exists.
 
 ## 6. Component declaration style
+
+Prefer named event handlers over inline functions in JSX. Define handlers such as `const handleSave = () => { ... }`
+in the component and pass them directly, for example `onClick={handleSave}`. When a callback needs a row-specific
+argument, keep the inline function limited to passing that argument to the handler.
 
 Always use curly braces for conditional and loop bodies (`if`, `else`, `for`, `for...of`, `for...in`, `while`, and `do...while`), even for a single statement or early return. Oxlint enforces this with `curly: ['error', 'all']`.
 

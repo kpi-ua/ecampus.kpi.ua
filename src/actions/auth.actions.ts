@@ -7,7 +7,7 @@ import { redirect } from 'next/navigation';
 import { auth } from '@/lib/auth/better-auth';
 import { campusFetch } from '@/lib/client';
 import { USER_PROFILE_CACHE_TAG } from '@/lib/constants/common';
-import { endCurrentSession } from '@/lib/session/session';
+import { endCurrentSession, getActiveAccount, getSession, refreshLegacySession } from '@/lib/session/session';
 import { PasswordResetConfirmationResult } from '@/types/models/link-confirmation';
 import { User } from '@/types/models/user';
 
@@ -63,12 +63,21 @@ export async function resetPassword(username: string, recaptchaToken: string) {
 }
 
 export async function confirmPasswordReset(key: string): Promise<PasswordResetConfirmationResult> {
-  const response = await campusFetch('account/recovery/verify', {
+  const response = await campusFetch<{ accountId: number }>('account/recovery/verify', {
     method: 'POST',
     body: JSON.stringify({ key }),
   });
 
   if (response.ok) {
+    // The user may be signed in, through KPI ID for instance. A key of another account must not give this browser a new
+    // SID: whoever holds a copy of the session could then renew the SID that a password change has ended.
+    const { accountId } = await response.json();
+    const session = await getSession();
+
+    if (session && getActiveAccount(session).id === accountId) {
+      await refreshLegacySession(session);
+    }
+
     return 'success';
   }
 

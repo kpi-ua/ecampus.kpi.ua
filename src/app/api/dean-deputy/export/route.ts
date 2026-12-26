@@ -8,9 +8,9 @@ import {
   getDeputyDeanSheetMarks,
 } from '@/actions/dean-deputy.actions';
 import { groupSheetMarks } from '@/app/[locale]/(private)/module/dean-deputy/utils/group-sheet-marks';
-import { parseAsId } from '@/app/[locale]/(private)/module/dean/search-params';
 import { DEFAULT_LOCALE, LOCALE } from '@/i18n/routing';
 import { createCsvResponse } from '@/lib/csv-response';
+import { parseAsId } from '@/lib/search-params';
 
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;

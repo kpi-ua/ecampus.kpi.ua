@@ -9,8 +9,8 @@ import { getServiceToken } from './signing';
 
 const TIMEOUT_MILLISECONDS = 10_000;
 
-const internalAuthFetch = async (path: string, init: RequestInit = {}) =>
-  fetch(new URL(`internal/auth/${path}`, process.env.CAMPUS_API_BASE_PATH).href, {
+const internalAuthFetch = async (path: string, init: RequestInit = {}) => {
+  const response = await fetch(new URL(`internal/auth/${path}`, process.env.CAMPUS_API_BASE_PATH).href, {
     ...init,
     cache: 'no-store',
     signal: AbortSignal.timeout(TIMEOUT_MILLISECONDS),
@@ -21,6 +21,13 @@ const internalAuthFetch = async (path: string, init: RequestInit = {}) =>
       ...init.headers,
     },
   });
+
+  if (!response.ok) {
+    throw new CoreAuthError(response.status, await readErrorCode(response));
+  }
+
+  return response;
+};
 
 export class CoreAuthError extends Error {
   constructor(
@@ -47,9 +54,16 @@ interface KPIIDAccountsRequest {
 export const getKPIIDAccounts = async (request: KPIIDAccountsRequest): Promise<CampusAccount[]> => {
   const response = await internalAuthFetch('accounts', { method: 'POST', body: JSON.stringify(request) });
 
-  if (!response.ok) {
-    throw new CoreAuthError(response.status, await readErrorCode(response));
-  }
+  return response.json();
+};
+
+/**
+ * A Campus account by its id. The Campus API gives it a new legacy session id when a password change ended the old one.
+ *
+ * @throws {CoreAuthError} The account does not exist, or another failure.
+ */
+export const getCampusAccount = async (id: number): Promise<CampusAccount> => {
+  const response = await internalAuthFetch(`accounts/${id}`);
 
   return response.json();
 };
@@ -70,10 +84,6 @@ export const checkPassword = async (username: string, password: string, clientAd
     method: 'POST',
     body: JSON.stringify({ username, password, clientAddress }),
   });
-
-  if (!response.ok) {
-    throw new CoreAuthError(response.status, await readErrorCode(response));
-  }
 
   return (await response.json()) as PasswordCheck;
 };

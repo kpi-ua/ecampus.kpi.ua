@@ -1,12 +1,6 @@
 import { createLoader, createParser, parseAsBoolean, parseAsString } from 'nuqs/server';
 
-export const parseAsId = createParser({
-  parse(value) {
-    const id = Number(value);
-    return /^[1-9]\d*$/.test(value) && id <= 2147483647 ? id : null;
-  },
-  serialize: String,
-});
+import { parseAsId } from '@/lib/search-params';
 
 export const departmentSearchParams = { departmentId: parseAsId };
 export const surveySearchParams = { ...departmentSearchParams, page: parseAsId.withDefault(1) };

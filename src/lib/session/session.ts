@@ -3,10 +3,12 @@ import { cookies, headers } from 'next/headers';
 import { cache } from 'react';
 
 import { auth } from '@/lib/auth/better-auth';
+import { setLegacySessionCookie } from '@/lib/auth/utils';
 import { SID_COOKIE_NAME } from '@/lib/constants/common';
 import { CampusSessionData, Session } from '@/types/models/session';
 
 import { ACCOUNT_DISABLED_CODE } from './constants';
+import { getCampusAccount } from './core-auth';
 import { readErrorCode } from './error-code';
 import { getUserToken } from './signing';
 
@@ -24,7 +26,8 @@ export const toSession = ({ session, user }: AuthSession): Session | null => {
     return null;
   }
 
-  return { ...campus, publicId: session.id };
+  // The proxy reads the session from JSON, where the date is a string.
+  return { ...campus, publicId: session.id, expiresAt: new Date(session.expiresAt) };
 };
 
 export const getActiveAccount = (session: Session) =>
@@ -64,6 +67,24 @@ export const endCurrentSession = async () => {
     cookieStore.delete({ domain: ROOT_COOKIE_DOMAIN, name: SID_COOKIE_NAME });
   } catch {
     // A Server Component cannot change cookies; the proxy removes a cookie whose session is gone.
+  }
+};
+
+/**
+ * Gives this browser the current SID of the active account: a password change ends the previous one, and without a new
+ * one the old campus would ask a user who is still signed in here to sign in again. Never throws, since the password
+ * has already been changed.
+ */
+export const refreshLegacySession = async (session: Session) => {
+  try {
+    const { sessionId } = await getCampusAccount(getActiveAccount(session).id);
+    const cookieStore = await cookies();
+    // The SID must not outlive the session it belongs to.
+    const secondsLeft = Math.floor((session.expiresAt.getTime() - Date.now()) / 1000);
+
+    setLegacySessionCookie(cookieStore.set, sessionId, secondsLeft);
+  } catch (error) {
+    console.error('Error refreshing the old campus session:', error);
   }
 };
 

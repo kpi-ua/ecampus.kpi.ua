@@ -17,11 +17,11 @@ import {
 import { StudentAttestationTable } from '@/app/[locale]/(private)/module/dean/(directory)/students/[studentId]/components/student-attestation-table';
 import { StudentSummary } from '@/app/[locale]/(private)/module/dean/(directory)/students/[studentId]/components/student-summary';
 import { StudentSurveyTable } from '@/app/[locale]/(private)/module/dean/(directory)/students/[studentId]/components/student-survey-table';
-import { parseAsId } from '@/app/[locale]/(private)/module/dean/search-params';
 import { Paragraph } from '@/components/typography';
 import { PaginationWithLinks } from '@/components/ui/pagination-with-links';
 import { Tabs, TabsList, TabsContent, TabsTrigger } from '@/components/ui/tabs';
 import { Show } from '@/components/utils/show';
+import { parseAsId } from '@/lib/search-params';
 
 import { DeputyDeanResultsTable } from './components/dean-deputy-results-table';
 import { StudentMonitoring } from './components/student-monitoring';
