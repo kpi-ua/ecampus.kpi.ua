@@ -32,3 +32,21 @@ export interface Sheet {
   canEdit: boolean;
   students: StudentResult[];
 }
+
+export interface SemesterOption {
+  semester: number;
+  studyYear: string;
+}
+
+export interface AttestationOptions {
+  semesters: SemesterOption[];
+  semester: number | null;
+  studyYear: string | null;
+  loads: Load[];
+  load: Load | null;
+}
+
+export interface AttestationResults {
+  sheets: Sheet[];
+  students: Item[];
+}

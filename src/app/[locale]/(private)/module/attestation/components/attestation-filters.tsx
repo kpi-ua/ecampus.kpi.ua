@@ -8,10 +8,10 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 import { lecturerAttestationSearchParams } from '../search-params';
-import { Load } from '../types';
+import { Load, SemesterOption } from '../types';
 
 interface Props {
-  semesters: [number, string][];
+  semesters: SemesterOption[];
   semester: number;
   loads: Load[];
   loadId?: number;
@@ -36,7 +36,7 @@ export const AttestationFilters = ({ semesters, semester, loads, loadId }: Props
     void setFilters(
       filter === 'semester'
         ? { semester: lecturerAttestationSearchParams.semester.parse(value), load: null }
-        : { load: value },
+        : { load: lecturerAttestationSearchParams.load.parse(value) },
     );
   };
 
@@ -55,7 +55,7 @@ export const AttestationFilters = ({ semesters, semester, loads, loadId }: Props
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {semesters.map(([value, year]) => (
+            {semesters.map(({ semester: value, studyYear: year }) => (
               <SelectItem key={value} value={String(value)}>
                 {t('semester-option', { semester: value, year })}
               </SelectItem>

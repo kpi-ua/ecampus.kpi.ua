@@ -1,30 +1,35 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import qs from 'query-string';
 
-import type { Load, Period, Sheet } from '@/app/[locale]/(private)/module/attestation/types';
+import type { AttestationOptions, AttestationResults } from '@/app/[locale]/(private)/module/attestation/types';
 import { campusFetch } from '@/lib/client';
 
 const endpoint = '/attestation/lecturer';
 
-export async function getLecturerAttestationPeriods(): Promise<Period[]> {
-  const response = await campusFetch<Period[]>(`${endpoint}/periods`);
+interface AttestationOptionsQuery {
+  semester: '1' | '2' | null;
+  load: number | null;
+}
+
+export async function getLecturerAttestationOptions({
+  semester,
+  load,
+}: AttestationOptionsQuery): Promise<AttestationOptions> {
+  const response = await campusFetch<AttestationOptions>(
+    qs.stringifyUrl({ url: `${endpoint}/options`, query: { semester, load } }, { skipNull: true }),
+  );
   if (!response.ok) {
     throw new Error(`${response.status} Error`);
   }
   return response.json();
 }
 
-export async function getLecturerAttestationLoads(semester: number): Promise<Load[]> {
-  const response = await campusFetch<Load[]>(`${endpoint}/loads?semester=${semester}`);
-  if (!response.ok) {
-    throw new Error(`${response.status} Error`);
-  }
-  return response.json();
-}
-
-export async function getLecturerAttestationSheet(loadId: number, periodId: number): Promise<Sheet> {
-  const response = await campusFetch<Sheet>(`${endpoint}/loads/${loadId}/periods/${periodId}`);
+export async function getLecturerAttestationResults(loadId: number, semester: number): Promise<AttestationResults> {
+  const response = await campusFetch<AttestationResults>(
+    qs.stringifyUrl({ url: `${endpoint}/loads/${loadId}/results`, query: { semester } }),
+  );
   if (!response.ok) {
     throw new Error(`${response.status} Error`);
   }
