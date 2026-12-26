@@ -28,15 +28,17 @@ export const AttestationFilters = ({ semesters, semester, loads, loadId }: Props
   });
 
   const handleFilterChange = (filter: 'semester' | 'load', value: string) => {
-    if (pending) {
+    const currentValue = filter === 'semester' ? semester : loadId;
+    if (pending || value === String(currentValue)) {
       return;
     }
 
     if (filter === 'semester') {
-      if (value !== String(semester) && (value === '1' || value === '2')) {
-        void setFilters({ semester: value, load: null });
+      const selectedSemester = lecturerAttestationSearchParams.semester.parse(value);
+      if (selectedSemester !== null) {
+        void setFilters({ semester: selectedSemester, load: null });
       }
-    } else if (value !== String(loadId) && loads.some(({ id }) => String(id) === value)) {
+    } else if (loads.some(({ id }) => String(id) === value)) {
       void setFilters({ load: value });
     }
   };
