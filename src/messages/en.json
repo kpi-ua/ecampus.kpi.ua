@@ -1,5 +1,10 @@
 {
   "global": {
+    "attestation-statuses": {
+      "attested": "Attested",
+      "notAttested": "Not attested",
+      "notStudying": "Not studying"
+    },
     "metadata": {
       "title": "Campus KPI",
       "description": "Campus KPI"
@@ -478,11 +483,6 @@
       "contactType": "Contact type",
       "contactValue": "Contact",
       "lecturerSurveys": "Lecturer surveys",
-      "attestationStatuses": {
-        "attested": "Attested",
-        "notAttested": "Not attested",
-        "notStudying": "Not studying"
-      },
       "criterion": "Criterion",
       "responses": "Responses",
       "average": "Average",
@@ -1251,9 +1251,6 @@
       "student": "Student name",
       "search": "Search by name",
       "result": "Attestation {number} result for {student}",
-      "a": "Attested",
-      "na": "Not attested",
-      "nv": "Does not study",
       "save-success": "Mark saved",
       "save-error": "Could not save the mark",
       "save-details": "{student} · Attestation {number} · {mark}.",

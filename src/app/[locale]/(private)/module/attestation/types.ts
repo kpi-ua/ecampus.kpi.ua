@@ -1,3 +1,5 @@
+import type { AttestationResult } from '@/types/enums/attestation-result';
+
 export interface Item {
   id: number;
   name: string;
@@ -24,7 +26,7 @@ export interface Load {
 
 interface StudentResult {
   student: Item;
-  result: string | null;
+  result: AttestationResult | null;
 }
 
 export interface Sheet {

@@ -5,6 +5,7 @@ import qs from 'query-string';
 
 import type { AttestationOptions, AttestationResults } from '@/app/[locale]/(private)/module/attestation/types';
 import { campusFetch } from '@/lib/client';
+import type { AttestationResult } from '@/types/enums/attestation-result';
 
 const endpoint = '/attestation/lecturer';
 
@@ -40,7 +41,7 @@ interface SaveLecturerAttestationResultParams {
   loadId: number;
   periodId: number;
   studentId: number;
-  result: string;
+  result: AttestationResult;
 }
 
 export async function saveLecturerAttestationResult({

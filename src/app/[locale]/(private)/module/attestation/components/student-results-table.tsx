@@ -7,9 +7,10 @@ import { saveLecturerAttestationResult } from '@/actions/lecturer-attestation.ac
 import { Paragraph } from '@/components/typography';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
+import { AttestationResult } from '@/types/enums/attestation-result';
 
 import { Item, Period, Sheet } from '../types';
-import { AttestationMarkCell, Mark } from './attestation-mark-cell';
+import { AttestationMarkCell } from './attestation-mark-cell';
 
 interface Props {
   loadId: number;
@@ -20,13 +21,13 @@ interface Props {
 interface MarkChange {
   period: Period;
   student: Item;
-  mark: Mark;
+  mark: AttestationResult;
 }
 
 interface ResultColumn {
   period: Period;
   canEdit: boolean;
-  results: Map<number, string | null>;
+  results: Map<number, AttestationResult | null>;
 }
 
 interface RowProps {
@@ -65,6 +66,7 @@ const StudentResultRow = memo(function StudentResultRow({
 
 export const StudentResultsTable = ({ loadId, sheets, students }: Props) => {
   const t = useTranslations('private.lecturer-attestation');
+  const status = useTranslations('global.attestation-statuses');
   const { toast } = useToast();
   const [pending, startTransition] = useTransition();
   const columns = useMemo(
@@ -79,7 +81,7 @@ export const StudentResultsTable = ({ loadId, sheets, students }: Props) => {
 
   const handleMarkChange = useCallback(
     ({ period, student, mark }: MarkChange) => {
-      const description = t('save-details', { student: student.name, number: period.number, mark: t(mark) });
+      const description = t('save-details', { student: student.name, number: period.number, mark: status(mark) });
       startTransition(async () => {
         try {
           await saveLecturerAttestationResult({ loadId, periodId: period.id, studentId: student.id, result: mark });
@@ -89,7 +91,7 @@ export const StudentResultsTable = ({ loadId, sheets, students }: Props) => {
         }
       });
     },
-    [loadId, t, toast],
+    [loadId, status, t, toast],
   );
 
   if (!students.length) {

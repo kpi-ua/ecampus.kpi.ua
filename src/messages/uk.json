@@ -1,5 +1,10 @@
 {
   "global": {
+    "attestation-statuses": {
+      "attested": "Атестовано",
+      "notAttested": "Не атестовано",
+      "notStudying": "Не вивчає"
+    },
     "metadata": {
       "title": "Кампус КПІ",
       "description": "Кампус КПІ"
@@ -478,11 +483,6 @@
       "contactType": "Тип контакту",
       "contactValue": "Контакт",
       "lecturerSurveys": "Опитування викладачів",
-      "attestationStatuses": {
-        "attested": "Атестовано",
-        "notAttested": "Не атестовано",
-        "notStudying": "Не вивчає"
-      },
       "criterion": "Критерій",
       "responses": "Відповіді",
       "average": "Середня оцінка",
@@ -1251,9 +1251,6 @@
       "student": "ПІБ студента",
       "search": "Пошук за ПІБ",
       "result": "Атестація №{number}, результат для {student}",
-      "a": "Атестовано",
-      "na": "Не атестовано",
-      "nv": "Не відвідує",
       "save-success": "Позначку збережено",
       "save-error": "Не вдалося зберегти позначку",
       "save-details": "{student} · Атестація №{number} · {mark}.",

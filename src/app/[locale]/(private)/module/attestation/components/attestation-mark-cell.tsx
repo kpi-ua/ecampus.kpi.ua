@@ -7,29 +7,21 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { TableCell } from '@/components/ui/table';
 import { AttestationResult } from '@/types/enums/attestation-result';
 
-const marks = {
-  a: AttestationResult.Attested,
-  na: AttestationResult.NotAttested,
-  nv: AttestationResult.NotStudying,
-} as const;
-
-export type Mark = keyof typeof marks;
-const markOptions = Object.keys(marks) as Mark[];
+const markOptions = Object.values(AttestationResult);
 
 interface Props {
-  result: string | null;
+  result: AttestationResult | null;
   label: string;
   pending: boolean;
-  onChange?: (mark: Mark) => void;
+  onChange?: (mark: AttestationResult) => void;
 }
 
 export const AttestationMarkCell = ({ result, label, pending, onChange }: Props) => {
-  const t = useTranslations('private.lecturer-attestation');
-  const mark = markOptions.find((option) => option === result);
+  const t = useTranslations('global.attestation-statuses');
 
   const handleChange = (value: string) => {
     const selected = markOptions.find((option) => option === value);
-    if (!pending && selected && selected !== mark) {
+    if (!pending && selected && selected !== result) {
       onChange?.(selected);
     }
   };
@@ -37,7 +29,7 @@ export const AttestationMarkCell = ({ result, label, pending, onChange }: Props)
   return (
     <TableCell>
       {onChange ? (
-        <Select value={mark ?? ''} disabled={pending} onValueChange={handleChange}>
+        <Select value={result ?? ''} disabled={pending} onValueChange={handleChange}>
           <SelectTrigger className="h-9 w-full" aria-label={label}>
             <SelectValue placeholder="—" />
           </SelectTrigger>
@@ -49,9 +41,9 @@ export const AttestationMarkCell = ({ result, label, pending, onChange }: Props)
             ))}
           </SelectContent>
         </Select>
-      ) : mark ? (
-        <AttestationBadge result={marks[mark]} className="min-h-9 min-w-28 justify-center border px-3">
-          {t(mark)}
+      ) : result ? (
+        <AttestationBadge result={result} className="min-h-9 min-w-28 justify-center border px-3">
+          {t(result)}
         </AttestationBadge>
       ) : (
         '—'
