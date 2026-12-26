@@ -360,6 +360,48 @@
     }
   },
   "private": {
+    "rnp": {
+      "title": "Working study plans",
+      "noPlans": "No working study plans are available.",
+      "empty": "There are no entries in this section of the plan.",
+      "differentiatedTest": "{semester} (graded)",
+      "semesterColumn": "Semester {semester} · {hours}",
+      "filters": {
+        "yearId": "Academic year",
+        "departmentId": "Graduating department",
+        "educationLevelId": "Qualification level",
+        "programId": "Professional study program",
+        "studyFormId": "Mode of study",
+        "planId": "Study plan XML code",
+        "groupId": "Study group",
+        "view": "Section"
+      },
+      "views": {
+        "hours": "Classroom hours",
+        "controls": "Assessments",
+        "semesters": "Hours by semester"
+      },
+      "columns": {
+        "discipline": "Course",
+        "department": "Department",
+        "cycle": "Cycle",
+        "credits": "ECTS credits",
+        "totalHours": "Total hours",
+        "classroomHours": "Classroom",
+        "lecture": "Lectures",
+        "practice": "Practical classes",
+        "laboratory": "Labs",
+        "independentWork": "Independent study",
+        "exam": "Exam",
+        "test": "Pass/fail or graded assessment",
+        "moduleTests": "Module tests",
+        "courseProject": "Course project",
+        "courseWork": "Course paper",
+        "calculationWorks": "Calculation and graphics assignments",
+        "homeWorks": "Take-home tests",
+        "reviews": "Reports"
+      }
+    },
     "deans-office": {
       "title": "Dean’s office",
       "roster": "Group rosters",

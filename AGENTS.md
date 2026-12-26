@@ -176,6 +176,11 @@ wants a `read:packages` token even to read: see "Run project locally" and "Build
   a key of another account must not renew it. Other browsers get a new one at their next sign-in.
 - Code of honor acceptance required for new users
 
+## Working Study Plans
+
+The RNP module at `/module/rnp` shows a read-only study plan table. It fetches the available plans
+and table data from the Campus API through `campusFetch`.
+
 ## Locales
 
 - Default: Ukrainian (uk)

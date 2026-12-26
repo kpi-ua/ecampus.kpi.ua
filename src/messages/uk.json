@@ -360,6 +360,48 @@
     }
   },
   "private": {
+    "rnp": {
+      "title": "Робочі навчальні плани",
+      "noPlans": "Немає доступних робочих навчальних планів.",
+      "empty": "У цьому розділі плану немає даних.",
+      "differentiatedTest": "{semester} (диф.)",
+      "semesterColumn": "{semester} сем. · {hours}",
+      "filters": {
+        "yearId": "Навчальний рік",
+        "departmentId": "Випускова кафедра",
+        "educationLevelId": "Освітньо-кваліфікаційний рівень",
+        "programId": "Програма професійного спрямування",
+        "studyFormId": "Форма навчання",
+        "planId": "XML-код РНП",
+        "groupId": "Навчальна група",
+        "view": "Розділ"
+      },
+      "views": {
+        "hours": "Аудиторні години",
+        "controls": "Контрольні заходи",
+        "semesters": "Години за семестрами"
+      },
+      "columns": {
+        "discipline": "Дисципліна",
+        "department": "Кафедра",
+        "cycle": "Цикл",
+        "credits": "Кредити ЄКТС",
+        "totalHours": "Усього годин",
+        "classroomHours": "Аудиторні",
+        "lecture": "Лекції",
+        "practice": "Практичні",
+        "laboratory": "Лабораторні",
+        "independentWork": "Самостійна робота",
+        "exam": "Екзамен",
+        "test": "Залік",
+        "moduleTests": "МКР",
+        "courseProject": "Курсовий проєкт",
+        "courseWork": "Курсова робота",
+        "calculationWorks": "РГР",
+        "homeWorks": "ДКР",
+        "reviews": "Реферат"
+      }
+    },
     "deans-office": {
       "title": "Деканат",
       "roster": "Список груп",
