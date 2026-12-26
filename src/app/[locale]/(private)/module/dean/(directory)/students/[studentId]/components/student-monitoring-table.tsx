@@ -1,4 +1,4 @@
-import { getTranslations } from 'next-intl/server';
+import { useTranslations } from 'next-intl';
 
 import { Table, TableBody, TableCell, TableEmptyRow, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Show } from '@/components/utils/show';
@@ -9,10 +9,12 @@ import { type StudentMonitoringSheet } from '@/types/models/dean';
 interface Props {
   sheets: StudentMonitoringSheet[];
   studentId: number;
+  onSelect?: (sheet: StudentMonitoringSheet) => void;
 }
 
-export async function StudentMonitoringTable({ sheets, studentId }: Props) {
-  const t = await getTranslations('private.dean');
+export function StudentMonitoringTable({ sheets, studentId, onSelect }: Props) {
+  const t = useTranslations('private.dean');
+  const handleSheetSelect = (sheet: StudentMonitoringSheet) => () => onSelect?.(sheet);
   return (
     <Table>
       <TableHeader>
@@ -32,13 +34,23 @@ export async function StudentMonitoringTable({ sheets, studentId }: Props) {
               <TableCell>{row.studyYear || EMPTY_VALUE}</TableCell>
               <TableCell>{row.semester ?? EMPTY_VALUE}</TableCell>
               <TableCell>
-                <Link
-                  className="text-basic-blue underline underline-offset-2"
-                  href={'/module/dean/students/' + studentId + '/monitoring/' + row.sheetId}
-                  prefetch={false}
-                >
-                  {row.discipline || t('gradeJournal')}
-                </Link>
+                {onSelect ? (
+                  <button
+                    type="button"
+                    className="cursor-pointer text-left text-basic-blue underline underline-offset-2"
+                    onClick={handleSheetSelect(row)}
+                  >
+                    {row.discipline || t('gradeJournal')}
+                  </button>
+                ) : (
+                  <Link
+                    className="text-basic-blue underline underline-offset-2"
+                    href={'/module/dean/students/' + studentId + '/monitoring/' + row.sheetId}
+                    prefetch={false}
+                  >
+                    {row.discipline || t('gradeJournal')}
+                  </Link>
+                )}
               </TableCell>
               <TableCell>{row.lecturers.join(', ') || EMPTY_VALUE}</TableCell>
             </TableRow>

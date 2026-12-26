@@ -380,6 +380,8 @@ Conditional rendering helper: `<Show when={cond} fallback={null}>` from `@/compo
 
 ## 10. Types
 
+- Reuse existing enums from `src/types/enums/` in models and components. For `educationLevel`, use `EducationLevel` from `@/types/enums/education-level`. If an API returns different labels, map them to the shared enum at the API boundary.
+
 - Domain models: `src/types/models/<domain>/<thing>.ts` (e.g. `types/models/certificate/certificate.ts`, `types/models/announcement.ts`).
 - Module-local types: `<module>/types.ts`.
 - Component props: `interface Props { ... }` declared just above the component in the same file.
