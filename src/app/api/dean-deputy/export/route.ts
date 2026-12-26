@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { type NextRequest } from 'next/server';
+import { constants } from 'node:http2';
 
 import {
   getDeputyDeanGroups,
@@ -23,7 +24,7 @@ export async function GET(request: NextRequest) {
     case 'groups': {
       const groups = await getDeputyDeanGroups();
       if (!groups) {
-        return new Response(null, { status: 403 });
+        return new Response(null, { status: constants.HTTP_STATUS_FORBIDDEN });
       }
       const department = params.get('department');
       const course = params.get('course');
@@ -42,7 +43,7 @@ export async function GET(request: NextRequest) {
     case 'statistics': {
       const departmentId = parseAsId.parse(params.get('departmentId') ?? '');
       if (!departmentId) {
-        return new Response(null, { status: 400 });
+        return new Response(null, { status: constants.HTTP_STATUS_BAD_REQUEST });
       }
       const outward = params.get('outward') === 'true';
       const { semester } = loadStatisticsSearchParams(params);
@@ -75,7 +76,7 @@ export async function GET(request: NextRequest) {
     case 'marks': {
       const monitoringId = parseAsId.parse(params.get('monitoringId') ?? '');
       if (!monitoringId) {
-        return new Response(null, { status: 400 });
+        return new Response(null, { status: constants.HTTP_STATUS_BAD_REQUEST });
       }
       const { rows, columns } = groupSheetMarks(await getDeputyDeanSheetMarks(monitoringId));
       return createCsvResponse(
@@ -84,6 +85,6 @@ export async function GET(request: NextRequest) {
       );
     }
     default:
-      return new Response(null, { status: 400 });
+      return new Response(null, { status: constants.HTTP_STATUS_BAD_REQUEST });
   }
 }

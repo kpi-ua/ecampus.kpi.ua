@@ -1,5 +1,6 @@
 'use server';
 
+import { constants } from 'node:http2';
 import qs from 'query-string';
 
 import {
@@ -23,7 +24,7 @@ import { type StudentRecord, type StudentGradeJournal } from '@/types/models/dea
 
 const getAccessibleReport = async <T>(url: string): Promise<T | null> => {
   const response = await campusFetch<T>(url);
-  if (response.status === 403) {
+  if (response.status === constants.HTTP_STATUS_FORBIDDEN) {
     return null;
   }
   if (!response.ok) {
@@ -39,10 +40,10 @@ export const getDeputyDeanAgreements = async (groupId: number) =>
 
 const getStudentData = async <T>(url: string) => {
   const response = await campusFetch<T>(url);
-  if (response.status === 403) {
+  if (response.status === constants.HTTP_STATUS_FORBIDDEN) {
     return { data: null, error: 'accessDenied' } as const;
   }
-  if (response.status === 404) {
+  if (response.status === constants.HTTP_STATUS_NOT_FOUND) {
     return { data: null, error: 'recordNotFound' } as const;
   }
   if (!response.ok) {
