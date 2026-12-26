@@ -33,13 +33,6 @@ export async function saveLecturerAttestationResult(
   studentId: number,
   result: string,
 ) {
-  if (
-    ![loadId, periodId, studentId].every((id) => Number.isSafeInteger(id) && id > 0) ||
-    (result !== 'a' && result !== 'na' && result !== 'nv')
-  ) {
-    throw new Error('Invalid lecturer attestation result');
-  }
-
   const response = await campusFetch(`${endpoint}/loads/${loadId}/periods/${periodId}/students/${studentId}`, {
     method: 'PUT',
     body: JSON.stringify({ result }),
