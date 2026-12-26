@@ -7,24 +7,28 @@ import { campusFetch } from '@/lib/client';
 
 const endpoint = '/attestation/lecturer';
 
-async function read<T>(path: string) {
-  const response = await campusFetch<T>(endpoint + path);
+export async function getLecturerAttestationPeriods(): Promise<Period[]> {
+  const response = await campusFetch<Period[]>(`${endpoint}/periods`);
   if (!response.ok) {
-    throw new Error('Unable to load lecturer attestation');
+    throw new Error(`${response.status} Error`);
   }
   return response.json();
 }
 
-export async function getLecturerAttestationPeriods() {
-  return read<Period[]>('/periods');
+export async function getLecturerAttestationLoads(semester: number): Promise<Load[]> {
+  const response = await campusFetch<Load[]>(`${endpoint}/loads?semester=${semester}`);
+  if (!response.ok) {
+    throw new Error(`${response.status} Error`);
+  }
+  return response.json();
 }
 
-export async function getLecturerAttestationLoads(semester: number) {
-  return read<Load[]>('/loads?semester=' + semester);
-}
-
-export async function getLecturerAttestationSheet(loadId: number, periodId: number) {
-  return read<Sheet>(`/loads/${loadId}/periods/${periodId}`);
+export async function getLecturerAttestationSheet(loadId: number, periodId: number): Promise<Sheet> {
+  const response = await campusFetch<Sheet>(`${endpoint}/loads/${loadId}/periods/${periodId}`);
+  if (!response.ok) {
+    throw new Error(`${response.status} Error`);
+  }
+  return response.json();
 }
 
 export async function saveLecturerAttestationResult(
@@ -32,7 +36,7 @@ export async function saveLecturerAttestationResult(
   periodId: number,
   studentId: number,
   result: string,
-) {
+): Promise<void> {
   const response = await campusFetch(`${endpoint}/loads/${loadId}/periods/${periodId}/students/${studentId}`, {
     method: 'PUT',
     body: JSON.stringify({ result }),
