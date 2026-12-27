@@ -1,7 +1,7 @@
 import { useFormatter, useTranslations } from 'next-intl';
 
 import { TableHead, TableRow } from '@/components/ui/table';
-import { type StudyPlanCycle } from '@/types/models/study-plan';
+import { type StudyPlanAssessmentCount, type StudyPlanCycle } from '@/types/models/study-plan';
 
 import { StudyPlanIdentityHeaders, StudyPlanTable, studyPlanGroupHeadingClass } from './study-plan-table';
 
@@ -10,37 +10,62 @@ interface Props {
 }
 
 const columns = [
-  ['exam', ['Exam']],
-  ['test', ['Pass', 'GradedPass']],
-  ['moduleTests', ['ModuleTest']],
-  ['courseProject', ['CourseProject']],
-  ['courseWork', ['CourseWork']],
-  ['calculationWorks', ['CalculationWork']],
-  ['homeWorks', ['HomeWork']],
-  ['reviews', ['Review']],
+  'exam',
+  'test',
+  'moduleTests',
+  'courseProject',
+  'courseWork',
+  'calculationWorks',
+  'homeWorks',
+  'reviews',
 ] as const;
 
 export const StudyPlanAssessmentsTable = ({ cycles }: Props) => {
   const t = useTranslations('private.rnp');
   const format = useFormatter();
+  const formatSemesters = (semesters: number[]) =>
+    semesters.map((semester) => format.number(semester)).join(', ') || '—';
+  const formatCounts = (assessments: StudyPlanAssessmentCount[]) =>
+    assessments
+      .map(({ semester, count }) =>
+        count > 1 ? `${format.number(semester)} (${format.number(count)})` : format.number(semester),
+      )
+      .join(', ') || '—';
+
   const rowsByCycle = cycles.map(({ id, name, disciplineAssessments }) => ({
     id,
     name,
-    rows: disciplineAssessments.map((entry) => ({
-      entry,
-      cells: columns.map(
-        ([, kinds]) =>
-          entry.assessments
-            .filter(({ kind }) => kinds.some((option) => option === kind))
-            .map(({ semester, count, kind }) => {
-              if (kind === 'GradedPass') {
-                return t('differentiatedTest', { semester });
-              }
-              return count > 1 ? `${format.number(semester)} (${format.number(count)})` : format.number(semester);
-            })
-            .join(', ') || '—',
-      ),
-    })),
+    rows: disciplineAssessments.map((entry) => {
+      const {
+        exams,
+        passes,
+        gradedPasses,
+        moduleTests,
+        courseProjects,
+        courseWorks,
+        calculationWorks,
+        homeWorks,
+        reviews,
+      } = entry.assessments;
+      const passLabels = [
+        ...passes.map((semester) => ({ semester, label: format.number(semester) })),
+        ...gradedPasses.map((semester) => ({ semester, label: t('differentiatedTest', { semester }) })),
+      ].sort((a, b) => a.semester - b.semester);
+
+      return {
+        entry,
+        cells: [
+          formatSemesters(exams),
+          passLabels.map(({ label }) => label).join(', ') || '—',
+          formatCounts(moduleTests),
+          formatSemesters(courseProjects),
+          formatSemesters(courseWorks),
+          formatCounts(calculationWorks),
+          formatCounts(homeWorks),
+          formatCounts(reviews),
+        ],
+      };
+    }),
   }));
 
   return (
@@ -52,7 +77,7 @@ export const StudyPlanAssessmentsTable = ({ cycles }: Props) => {
         </TableHead>
       </TableRow>
       <TableRow>
-        {columns.map(([key]) => (
+        {columns.map((key) => (
           <TableHead key={key} scope="col">
             {t(`columns.${key}`)}
           </TableHead>

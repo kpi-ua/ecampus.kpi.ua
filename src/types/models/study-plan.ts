@@ -23,21 +23,21 @@ export interface StudyPlanFilterOptions {
   plan: StudyPlanFilter;
 }
 
-type StudyPlanAssessmentKind =
-  | 'Exam'
-  | 'Pass'
-  | 'GradedPass'
-  | 'ModuleTest'
-  | 'CourseProject'
-  | 'CourseWork'
-  | 'CalculationWork'
-  | 'HomeWork'
-  | 'Review';
-
-export interface StudyPlanAssessment {
-  kind: StudyPlanAssessmentKind;
+export interface StudyPlanAssessmentCount {
   semester: number;
   count: number;
+}
+
+interface StudyPlanAssessments {
+  exams: number[];
+  passes: number[];
+  gradedPasses: number[];
+  courseProjects: number[];
+  courseWorks: number[];
+  moduleTests: StudyPlanAssessmentCount[];
+  calculationWorks: StudyPlanAssessmentCount[];
+  homeWorks: StudyPlanAssessmentCount[];
+  reviews: StudyPlanAssessmentCount[];
 }
 
 interface StudyPlanContactHours {
@@ -63,7 +63,7 @@ interface StudyPlanModuleWorkload extends StudyPlanEntry {
 }
 
 interface StudyPlanDisciplineAssessments extends StudyPlanEntry {
-  assessments: StudyPlanAssessment[];
+  assessments: StudyPlanAssessments;
 }
 
 interface StudyPlanDisciplineSemesterHours extends StudyPlanEntry {
