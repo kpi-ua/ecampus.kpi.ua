@@ -6,7 +6,8 @@ import { type StudyPlanCycle } from '@/types/models/study-plan';
 
 import { ASSESSMENT_COLUMNS, GROUP_HEADING_CLASS } from '../constants';
 import { getAssessmentRows } from '../utils';
-import { StudyPlanIdentityHeaders, StudyPlanTable } from './study-plan-table';
+import { StudyPlanIdentityHeaders } from './study-plan-identity-headers';
+import { StudyPlanTable } from './study-plan-table';
 
 interface Props {
   cycles: StudyPlanCycle[];

@@ -1,5 +1,6 @@
 'use server';
 
+import { constants } from 'node:http2';
 import qs from 'query-string';
 
 import { campusFetch } from '@/lib/client';
@@ -37,7 +38,7 @@ export const getStudyPlanOverview = async (
   const url = qs.stringifyUrl({ url: `rnp/${planId}`, query: { groupId } }, { skipNull: true });
   const response = await campusFetch<StudyPlanOverview>(url);
 
-  if (response.status === 404) {
+  if (response.status === constants.HTTP_STATUS_NOT_FOUND) {
     return null;
   }
 

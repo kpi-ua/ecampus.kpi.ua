@@ -6,7 +6,8 @@ import { type StudyPlanCycle } from '@/types/models/study-plan';
 
 import { WORKLOAD_COLUMNS, HOUR_COLUMNS, GROUP_HEADING_CLASS } from '../constants';
 import { getWorkloadRows } from '../utils';
-import { StudyPlanIdentityHeaders, StudyPlanTable } from './study-plan-table';
+import { StudyPlanIdentityHeaders } from './study-plan-identity-headers';
+import { StudyPlanTable } from './study-plan-table';
 
 interface Props {
   cycles: StudyPlanCycle[];
