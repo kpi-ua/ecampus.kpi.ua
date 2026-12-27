@@ -519,6 +519,13 @@
       "responsiblePerson": "Відповідальна особа",
       "empty": "Записів немає"
     },
+    "lecturer-session": {
+      "title": "Сесія",
+      "sheetSearch": "Пошук відомостей",
+      "save": "Зберегти",
+      "saved": "Результат збережено",
+      "markInvalid": "Введіть ціле число від 0 до 100."
+    },
     "session-administration": {
       "title": "Адміністратор сесії",
       "backToSheets": "До списку відомостей",

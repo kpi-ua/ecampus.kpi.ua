@@ -519,6 +519,13 @@
       "responsiblePerson": "Responsible person",
       "empty": "No records"
     },
+    "lecturer-session": {
+      "title": "Session",
+      "sheetSearch": "Search sheets",
+      "save": "Save",
+      "saved": "Result saved",
+      "markInvalid": "Enter a whole number from 0 to 100."
+    },
     "session-administration": {
       "title": "Session Administrator",
       "backToSheets": "Back to examination sheets",
