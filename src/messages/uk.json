@@ -360,6 +360,58 @@
     }
   },
   "private": {
+    "rnp": {
+      "title": "Робочі навчальні плани",
+      "loading": "Завантаження робочого навчального плану…",
+      "noPlans": "Немає доступних робочих навчальних планів.",
+      "empty": "У цьому розділі плану немає даних.",
+      "differentiatedTest": "{semester} (диф.)",
+      "headers": {
+        "workload": "Обсяг дисциплін",
+        "classroom": "Аудиторні години",
+        "assessments": "Контрольні заходи та їх розподіл за семестрами",
+        "semesterHours": "Кількість годин аудиторних занять за семестрами",
+        "course": "{course} курс",
+        "semester": "{semester} семестр",
+        "semesterWeeks": "(18 тижнів)"
+      },
+      "filters": {
+        "yearId": "Навчальний рік",
+        "departmentId": "Випускова кафедра",
+        "educationLevelId": "Освітньо-кваліфікаційний рівень",
+        "programId": "Програма професійного спрямування",
+        "studyFormId": "Форма навчання",
+        "planId": "XML-код РНП",
+        "groupId": "Навчальна група",
+        "view": "Розділ"
+      },
+      "views": {
+        "hours": "Аудиторні години",
+        "controls": "Контрольні заходи",
+        "semesters": "Години за семестрами"
+      },
+      "columns": {
+        "number": "№ п/п",
+        "discipline": "Найменування кредитного модулю",
+        "department": "Назва кафедри",
+        "cycle": "Цикл",
+        "credits": "Кредити ЄКТС",
+        "totalHours": "Години",
+        "classroomHours": "Усього",
+        "lecture": "Лекції",
+        "practice": "Практичні",
+        "laboratory": "Лабораторні",
+        "independentWork": "Самостійна робота",
+        "exam": "Екзамен",
+        "test": "Залік",
+        "moduleTests": "МКР",
+        "courseProject": "Курсовий проєкт",
+        "courseWork": "Курсова робота",
+        "calculationWorks": "РГР",
+        "homeWorks": "ДКР",
+        "reviews": "Реферат"
+      }
+    },
     "deans-office": {
       "title": "Деканат",
       "roster": "Список груп",
