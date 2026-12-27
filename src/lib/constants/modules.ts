@@ -23,7 +23,7 @@ export const MODULES: Module[] = [
   { name: 'sessiyaNPP', isExternal: true },
   { name: 'plans', isExternal: true },
   { name: 'attestation', isExternal: true },
-  { name: 'vedomost', isExternal: true },
+  { name: 'vedomost', isExternal: false },
   { name: 'vidpovidalniy', isExternal: true },
   { name: 'rating', isExternal: false },
   { name: 'k7-form', isExternal: false },
