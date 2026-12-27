@@ -1,6 +1,8 @@
 import { ProfileArea } from '@/types/enums/profile-area';
 import { Module } from '@/types/module';
 
+export const LEGACY_RNP_PATH = 'tutor/index.php?mode=rnp';
+
 export const MODULES: Module[] = [
   { name: 'studysheet', isExternal: (profileArea: ProfileArea) => profileArea === ProfileArea.Employee },
   { name: 'student-attestation', isExternal: false },
@@ -11,7 +13,7 @@ export const MODULES: Module[] = [
   { name: 'announcementseditor', isExternal: false },
   { name: 'msg', isExternal: false },
   { name: 'directory', isExternal: false },
-  { name: 'rnp', isExternal: false },
+  { name: 'rnp', isExternal: true, legacyPath: LEGACY_RNP_PATH },
   { name: 'adminvote', isExternal: false },
   { name: 'vote', isExternal: false },
   { name: 'votelecturer', isExternal: false },

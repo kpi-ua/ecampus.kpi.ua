@@ -1,9 +1,11 @@
 import { getTranslations } from 'next-intl/server';
+import { redirect } from 'next/navigation';
 import { type SearchParams } from 'nuqs/server';
 
 import { getStudyPlanFilters, getStudyPlanOverview } from '@/actions/study-plan.actions';
 import { SubLayout } from '@/app/[locale]/(private)/sub-layout';
 import { Heading2, Paragraph } from '@/components/typography';
+import { LEGACY_RNP_PATH } from '@/lib/constants/modules';
 import { type LocaleProps } from '@/types/locale-props';
 
 import { StudyPlanContent } from './components/study-plan-content';
@@ -17,6 +19,10 @@ export async function generateMetadata({ params }: LocaleProps) {
 }
 
 export default async function StudyPlanPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  if (process.env.APP_ENV !== 'development') {
+    redirect(`${process.env.OLD_CAMPUS_URL}/${LEGACY_RNP_PATH}`);
+  }
+
   const [t, query] = await Promise.all([getTranslations(INTL_NAMESPACE), loadStudyPlanSearchParams(searchParams)]);
   const filters = await getStudyPlanFilters(query);
   const planId = filters.plan.selectedId;
