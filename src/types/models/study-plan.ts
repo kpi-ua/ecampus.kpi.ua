@@ -76,9 +76,6 @@ export interface StudyPlanCycle extends EntityIdName {
   disciplineSemesterHours: StudyPlanDisciplineSemesterHours[];
 }
 
-export const studyPlanViews = ['hours', 'controls', 'semesters'] as const;
-export type StudyPlanView = (typeof studyPlanViews)[number];
-
 export interface StudyPlanGroup extends EntityIdName {
   course: number | null;
 }
