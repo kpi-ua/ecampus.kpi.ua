@@ -5,7 +5,6 @@ import { useState } from 'react';
 
 import { Paragraph } from '@/components/typography';
 import { Badge } from '@/components/ui/badge';
-import { FilterSelect } from '@/components/ui/filter-select';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Link } from '@/i18n/routing';
@@ -25,41 +24,18 @@ export const LecturerSheetsTable = ({ sheets }: Props) => {
 
   const session = useTranslations('private.lecturer-session');
   const [query, setQuery] = useState('');
-  const [status, setStatus] = useState<SessionSheetStatus | null>(null);
   const search = query.trim().toLocaleLowerCase();
-  const visibleSheets = sheets.filter(
-    (sheet) =>
-      (status === null || sheet.status === status) &&
-      [
-        sheet.number,
-        sheet.discipline.name,
-        sheet.group,
-        String(sheet.course),
-        sheet.assessment.name,
-        formatDate(sheet.opensAt),
-        formatDate(sheet.examAt),
-        formatDate(sheet.closesAt),
-      ].some((value) => value.toLocaleLowerCase().includes(search)),
-  );
+  const visibleSheets = sheets.filter(({ group }) => group.toLocaleLowerCase().includes(search));
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <div className="w-full sm:w-72">
-          <Input
-            size="small"
-            aria-label={session('sheetSearch')}
-            placeholder={session('sheetSearch')}
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </div>
-        <FilterSelect
-          label={t('status')}
-          allLabel={t('all')}
-          value={status}
-          onChange={setStatus}
-          options={Object.values(SessionSheetStatus).map((value) => ({ value, label: t(value) }))}
+      <div className="w-full sm:w-72">
+        <Input
+          size="small"
+          aria-label={session('groupSearch')}
+          placeholder={session('groupSearch')}
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
         />
       </div>
       {visibleSheets.length === 0 ? (
