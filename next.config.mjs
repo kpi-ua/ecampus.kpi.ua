@@ -34,6 +34,15 @@ const nextConfig = {
     },
   },
   output: 'standalone',
+  async headers() {
+    return [
+      {
+        source:
+          '/:file(favicon\\.ico|favicon\\.svg|favicon-48x48\\.png|apple-touch-icon\\.png|web-app-manifest-192x192\\.png|web-app-manifest-512x512\\.png|site\\.webmanifest)',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }],
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       {

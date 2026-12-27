@@ -309,6 +309,7 @@ export const ThingsTable = memo(function ThingsTable({ items, totalCount }: Prop
 
 - `'use client'` is line 1, no blank lines above it.
 - Use `@/` path aliases everywhere except true sibling imports (`./schema`, `./components/x`).
+- Internal links use `Link` from `@/i18n/routing`, which does not prefetch (KBX-1812). A `next/link` to an internal page needs `prefetch={false}`.
 - Import sorting is enforced by Oxfmt — let `pnpm run format` do it. Don't hand-order.
 - SVG icons: import from the central index at `@/app/images` (e.g. `import { PencilRegular, EyeBold } from '@/app/images'`). Lucide icons (`lucide-react`) are also used directly when no in-house icon exists.
 

@@ -1,5 +1,6 @@
 import { createNavigation } from 'next-intl/navigation';
 import { defineRouting } from 'next-intl/routing';
+import { createElement, type ComponentProps } from 'react';
 
 export enum LOCALE {
   UK = 'uk',
@@ -15,4 +16,10 @@ export const routing = defineRouting({
   defaultLocale: DEFAULT_LOCALE,
 });
 
-export const { Link, redirect, usePathname, useRouter } = createNavigation(routing);
+const { Link: NavigationLink, redirect, usePathname, useRouter } = createNavigation(routing);
+
+// Next.js prefetches every visible link by default, which made up most of the requests to ecampus (KBX-1812).
+export const Link = ({ prefetch = false, ...props }: ComponentProps<typeof NavigationLink>) =>
+  createElement(NavigationLink, { prefetch, ...props });
+
+export { redirect, usePathname, useRouter };
