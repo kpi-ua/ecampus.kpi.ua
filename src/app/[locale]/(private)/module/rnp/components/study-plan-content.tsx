@@ -33,7 +33,7 @@ interface Props {
 
 export const StudyPlanContent = ({ filters, overview }: Props) => {
   const t = useTranslations('private.rnp');
-  const { cycles, groupId, groups } = overview;
+  const { cycles, groupId, groups, semesters } = overview;
   const group = groups.find(({ id }) => id === groupId);
   const [isPending, startTransition] = useTransition();
   const [, setQuery] = useQueryStates(studyPlanSearchParams, { shallow: false, history: 'push', startTransition });
@@ -92,7 +92,7 @@ export const StudyPlanContent = ({ filters, overview }: Props) => {
                 <LoadingScreen className="min-h-56" />
               </div>
             ) : (
-              <StudyPlanTable cycles={cycles} view={section} group={group} />
+              <StudyPlanTable cycles={cycles} view={section} group={group} semesters={semesters} />
             )}
           </TabsContent>
         ))}

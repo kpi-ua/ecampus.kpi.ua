@@ -179,8 +179,8 @@ wants a `read:packages` token even to read: see "Run project locally" and "Build
 ## Working Study Plans
 
 The RNP module at `/module/rnp` shows a read-only study plan table. It fetches filter options and the
-selected plan from `GET /rnp/filters`. The overview groups disciplines by curriculum cycle and includes their workload,
-assessments and group semester hours. The UI chooses the columns for each view.
+selected plan from `GET /rnp/filters`. Each curriculum cycle in the overview contains module workloads,
+discipline assessments, and discipline hours for the selected group. The UI chooses the columns for each view.
 
 ## Locales
 

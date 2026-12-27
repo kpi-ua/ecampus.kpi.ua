@@ -393,7 +393,6 @@
       "columns": {
         "number": "No.",
         "discipline": "Credit module name",
-        "creditModules": "Credit module name(s)",
         "department": "Department name",
         "cycle": "Cycle",
         "credits": "ECTS credits",

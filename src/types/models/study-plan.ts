@@ -23,17 +23,21 @@ export interface StudyPlanFilterOptions {
   plan: StudyPlanFilter;
 }
 
+type StudyPlanAssessmentKind =
+  | 'Exam'
+  | 'Pass'
+  | 'GradedPass'
+  | 'ModuleTest'
+  | 'CourseProject'
+  | 'CourseWork'
+  | 'CalculationWork'
+  | 'HomeWork'
+  | 'Review';
+
 export interface StudyPlanAssessment {
+  kind: StudyPlanAssessmentKind;
   semester: number;
-  exam: boolean;
-  test: boolean;
-  differentiatedTest: boolean;
-  courseProject: boolean;
-  courseWork: boolean;
-  moduleTests: number;
-  calculationWorks: number;
-  homeWorks: number;
-  reviews: number;
+  count: number;
 }
 
 interface StudyPlanContactHours {
@@ -49,20 +53,27 @@ interface StudyPlanWorkload extends StudyPlanContactHours {
   independentWork: number;
 }
 
-interface StudyPlanSemesterWorkload extends StudyPlanContactHours {
-  semester: number;
+export interface StudyPlanEntry extends EntityIdName {
+  department: EntityIdName;
 }
 
-export interface StudyPlanDiscipline extends EntityIdName {
+interface StudyPlanModuleWorkload extends StudyPlanEntry {
   moduleId: number | null;
-  department: EntityIdName;
   workload: StudyPlanWorkload;
+}
+
+interface StudyPlanDisciplineAssessments extends StudyPlanEntry {
   assessments: StudyPlanAssessment[];
-  semesterHours: StudyPlanSemesterWorkload[];
+}
+
+interface StudyPlanDisciplineSemesterHours extends StudyPlanEntry {
+  hoursBySemester: Partial<Record<number, StudyPlanContactHours>>;
 }
 
 export interface StudyPlanCycle extends EntityIdName {
-  disciplines: StudyPlanDiscipline[];
+  moduleWorkloads: StudyPlanModuleWorkload[];
+  disciplineAssessments: StudyPlanDisciplineAssessments[];
+  disciplineSemesterHours: StudyPlanDisciplineSemesterHours[];
 }
 
 export const studyPlanViews = ['hours', 'controls', 'semesters'] as const;
@@ -75,5 +86,6 @@ export interface StudyPlanGroup extends EntityIdName {
 export interface StudyPlanOverview {
   groups: StudyPlanGroup[];
   groupId: number | null;
+  semesters: number[];
   cycles: StudyPlanCycle[];
 }
