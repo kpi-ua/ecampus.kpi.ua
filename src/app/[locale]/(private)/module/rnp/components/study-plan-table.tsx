@@ -11,9 +11,6 @@ interface Props {
   columnCount: number;
 }
 
-export const studyPlanGroupHeadingClass = 'text-center [&>span]:justify-center';
-export const studyPlanHourColumns = ['classroomHours', 'lecture', 'practice', 'laboratory'] as const;
-
 export const StudyPlanIdentityHeaders = ({ rowSpan }: { rowSpan: number }) => {
   const t = useTranslations('private.rnp.columns');
   return (

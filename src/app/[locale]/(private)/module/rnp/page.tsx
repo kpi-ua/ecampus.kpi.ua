@@ -7,9 +7,8 @@ import { Heading2, Paragraph } from '@/components/typography';
 import { type LocaleProps } from '@/types/locale-props';
 
 import { StudyPlanContent } from './components/study-plan-content';
+import { INTL_NAMESPACE } from './constants';
 import { loadStudyPlanSearchParams } from './search-params';
-
-const INTL_NAMESPACE = 'private.rnp';
 
 export async function generateMetadata({ params }: LocaleProps) {
   const { locale } = await params;

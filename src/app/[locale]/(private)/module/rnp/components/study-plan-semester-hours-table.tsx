@@ -1,14 +1,12 @@
 import { useFormatter, useTranslations } from 'next-intl';
+import { useMemo } from 'react';
 
 import { TableHead, TableRow } from '@/components/ui/table';
 import { type StudyPlanCycle, type StudyPlanGroup } from '@/types/models/study-plan';
 
-import {
-  StudyPlanIdentityHeaders,
-  StudyPlanTable,
-  studyPlanGroupHeadingClass,
-  studyPlanHourColumns,
-} from './study-plan-table';
+import { HOUR_COLUMNS, GROUP_HEADING_CLASS } from '../constants';
+import { getSemesterHoursRows } from '../utils';
+import { StudyPlanIdentityHeaders, StudyPlanTable } from './study-plan-table';
 
 interface Props {
   cycles: StudyPlanCycle[];
@@ -19,40 +17,23 @@ interface Props {
 export const StudyPlanSemesterHoursTable = ({ cycles, group, semesters }: Props) => {
   const t = useTranslations('private.rnp');
   const format = useFormatter();
-  const columnCount = semesters.length * studyPlanHourColumns.length;
-  const rowsByCycle = cycles.map(({ id, name, disciplineSemesterHours }) => ({
-    id,
-    name,
-    rows: disciplineSemesterHours.map((entry) => ({
-      entry,
-      cells: semesters.flatMap((semester) =>
-        studyPlanHourColumns.map((key) => {
-          const hours = entry.hoursBySemester[semester]?.[key];
-          return hours ? format.number(hours) : '—';
-        }),
-      ),
-    })),
-  }));
+  const columnCount = semesters.length * HOUR_COLUMNS.length;
+  const rowsByCycle = useMemo(
+    () => getSemesterHoursRows(cycles, semesters, format.number),
+    [cycles, semesters, format],
+  );
 
   return (
     <StudyPlanTable cycles={rowsByCycle} columnCount={columnCount}>
       <TableRow>
         <StudyPlanIdentityHeaders rowSpan={3} />
-        <TableHead scope="colgroup" colSpan={columnCount} className={studyPlanGroupHeadingClass}>
-          <span>
-            {group?.course ? t('headers.course', { course: group.course }) : t('headers.semesterHours')}
-            {group && <span className="block">{group.name}</span>}
-          </span>
+        <TableHead scope="colgroup" colSpan={columnCount} className={GROUP_HEADING_CLASS}>
+          {group?.course ? t('headers.course', { course: group.course }) : t('headers.semesterHours')}
         </TableHead>
       </TableRow>
       <TableRow>
         {semesters.map((semester) => (
-          <TableHead
-            key={semester}
-            scope="colgroup"
-            colSpan={studyPlanHourColumns.length}
-            className={studyPlanGroupHeadingClass}
-          >
+          <TableHead key={semester} scope="colgroup" colSpan={HOUR_COLUMNS.length} className={GROUP_HEADING_CLASS}>
             <span>
               {t('headers.semester', { semester })}
               <span className="block normal-case">{t('headers.semesterWeeks')}</span>
@@ -62,7 +43,7 @@ export const StudyPlanSemesterHoursTable = ({ cycles, group, semesters }: Props)
       </TableRow>
       <TableRow>
         {semesters.flatMap((semester) =>
-          studyPlanHourColumns.map((key) => (
+          HOUR_COLUMNS.map((key) => (
             <TableHead key={`${semester}-${key}`} scope="col">
               {t(`columns.${key}`)}
             </TableHead>
