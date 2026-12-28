@@ -8,21 +8,20 @@ import { Heading3, Paragraph } from '@/components/typography';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useServerErrorToast } from '@/hooks/use-server-error-toast';
-import { Link, useRouter } from '@/i18n/routing';
 import { EMPTY_VALUE } from '@/lib/constants/common';
 import { formatDate } from '@/lib/utils';
 import type { BravoChange, BravoReview } from '@/types/models/bravo-vk';
 
-import { getDictionaryPath } from '../routes';
-
 interface Props {
+  onSaved: () => Promise<unknown>;
+  onDivision: (id: number) => void;
   review: BravoReview;
 }
 
-export const BravoEmployee = ({ review }: Props) => {
+export const BravoEmployee = ({ onSaved, onDivision, review }: Props) => {
   const { person, campusId, account, conflict, candidates, jobs } = review;
   const t = useTranslations('private.bravo-vk');
-  const router = useRouter();
+
   const { errorToast } = useServerErrorToast();
   const [pending, startTransition] = useTransition();
   const handleSave = (change: BravoChange) => {
@@ -32,7 +31,7 @@ export const BravoEmployee = ({ review }: Props) => {
     startTransition(async () => {
       try {
         await saveBravoChange(person.id, change);
-        router.refresh();
+        await onSaved();
       } catch {
         errorToast();
       }
@@ -87,9 +86,9 @@ export const BravoEmployee = ({ review }: Props) => {
                 <TableCell>{work.document || EMPTY_VALUE}</TableCell>
                 <TableCell>
                   {work.divisionId > 0 ? (
-                    <Link prefetch={false} className="underline" href={getDictionaryPath('divisions', work.divisionId)}>
+                    <Button size="small" variant="tertiary" onClick={() => onDivision(work.divisionId)}>
                       {subdivision ?? t('divisionDetails', { id: work.divisionId })}
-                    </Link>
+                    </Button>
                   ) : (
                     EMPTY_VALUE
                   )}

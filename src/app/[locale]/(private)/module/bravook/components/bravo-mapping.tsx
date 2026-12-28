@@ -8,19 +8,18 @@ import { Paragraph } from '@/components/typography';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useServerErrorToast } from '@/hooks/use-server-error-toast';
-import { Link, useRouter } from '@/i18n/routing';
 import type { BravoSubdivision } from '@/types/models/bravo-vk';
 
-import { BRAVO_VK_PATH } from '../routes';
-
 interface Props {
+  onSaved: () => Promise<unknown>;
+  onStaff: (id: number) => void;
   id: number;
   subdivisions: BravoSubdivision[];
 }
 
-export const BravoMapping = ({ id, subdivisions }: Props) => {
+export const BravoMapping = ({ onSaved, onStaff, id, subdivisions }: Props) => {
   const t = useTranslations('private.bravo-vk');
-  const router = useRouter();
+
   const { errorToast } = useServerErrorToast();
   const [pending, startTransition] = useTransition();
   const [selected, setSelected] = useState('');
@@ -33,7 +32,7 @@ export const BravoMapping = ({ id, subdivisions }: Props) => {
     startTransition(async () => {
       try {
         await mapBravoDivision(id, Number(selected));
-        router.refresh();
+        await onSaved();
       } catch {
         errorToast();
       }
@@ -41,9 +40,9 @@ export const BravoMapping = ({ id, subdivisions }: Props) => {
   };
   return (
     <>
-      <Link prefetch={false} className="underline" href={`${BRAVO_VK_PATH}/employees/divisions/${id}`}>
+      <Button size="small" variant="tertiary" onClick={() => onStaff(id)}>
         {t('personnel')}
-      </Link>
+      </Button>
       {mapped.length ? (
         <Paragraph>
           {t('campusDivision')} · {mapped.map((row) => row.name).join(', ')}

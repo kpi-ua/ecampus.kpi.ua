@@ -1,18 +1,17 @@
 import { useTranslations } from 'next-intl';
 
 import { Paragraph } from '@/components/typography';
+import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Link } from '@/i18n/routing';
 import { EMPTY_VALUE } from '@/lib/constants/common';
 import { type BravoVkEmployee } from '@/types/models/bravo-vk';
 
-import { BRAVO_VK_PATH } from '../routes';
-
 interface Props {
+  onEmployee: (id: number) => void;
   employees: BravoVkEmployee[];
 }
 
-export const BravoVkEmployeeTable = ({ employees }: Props) => {
+export const BravoVkEmployeeTable = ({ onEmployee, employees }: Props) => {
   const t = useTranslations('private.bravo-vk');
 
   if (employees.length === 0) {
@@ -34,9 +33,9 @@ export const BravoVkEmployeeTable = ({ employees }: Props) => {
           <TableRow key={employee.id}>
             <TableCell>{employee.id}</TableCell>
             <TableCell>
-              <Link prefetch={false} className="underline" href={`${BRAVO_VK_PATH}/employees/${employee.id}`}>
+              <Button size="small" variant="tertiary" onClick={() => onEmployee(employee.id)}>
                 {employee.lastName || employee.id}
-              </Link>
+              </Button>
             </TableCell>
             <TableCell>{employee.firstName || EMPTY_VALUE}</TableCell>
             <TableCell>{employee.middleName || EMPTY_VALUE}</TableCell>

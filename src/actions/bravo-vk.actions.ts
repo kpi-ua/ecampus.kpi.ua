@@ -7,7 +7,7 @@ import {
   BRAVO_VK_PATH,
   bravoVkDictionaries,
   type BravoVkDictionaryKey,
-} from '@/app/[locale]/(private)/module/bravook/routes';
+} from '@/app/[locale]/(private)/module/bravook/constants';
 import { campusFetch } from '@/lib/client';
 import {
   type BravoReview,
