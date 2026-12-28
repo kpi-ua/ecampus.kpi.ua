@@ -6,13 +6,12 @@ import { CaretLeftRegular } from '@/app/images';
 import { Heading2, Paragraph } from '@/components/typography';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableEmptyRow, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Link } from '@/i18n/routing';
 import { EMPTY_VALUE } from '@/lib/constants/common';
-import { formatDate } from '@/lib/utils';
 import { type LocaleProps } from '@/types/locale-props';
 
 import { DeanPageLayout } from '../../../../../components/dean-page-layout';
+import { StudentJournalTable } from '../../components/student-journal-table';
 
 const INTL_NAMESPACE = 'private.dean';
 
@@ -52,27 +51,7 @@ export default async function StudentGradeJournalPage({ params }: Props) {
             </Paragraph>
           </div>
         </div>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t('date')}</TableHead>
-              <TableHead>{t('grade')}</TableHead>
-              <TableHead>{t('assessment')}</TableHead>
-              <TableHead>{t('lecturer')}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {journal.marks.length === 0 && <TableEmptyRow colSpan={4}>{t('empty')}</TableEmptyRow>}
-            {journal.marks.map((row, index) => (
-              <TableRow key={index}>
-                <TableCell>{formatDate(row.assessmentDate) || EMPTY_VALUE}</TableCell>
-                <TableCell>{row.mark ?? EMPTY_VALUE}</TableCell>
-                <TableCell>{row.assessment || EMPTY_VALUE}</TableCell>
-                <TableCell>{row.lecturer || EMPTY_VALUE}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <StudentJournalTable marks={journal.marks} />
       </Card>
     </DeanPageLayout>
   );

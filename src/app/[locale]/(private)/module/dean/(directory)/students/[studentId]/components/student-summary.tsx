@@ -6,7 +6,7 @@ import { StudyForm } from '@/types/enums/study-form';
 import { type StudentRecord } from '@/types/models/dean';
 
 interface Props {
-  student: StudentRecord;
+  student: Pick<StudentRecord, 'course' | 'department' | 'groupName' | 'studyForm' | 'speciality' | 'specialityCode'>;
 }
 
 export const StudentSummary = async ({ student }: Props) => {

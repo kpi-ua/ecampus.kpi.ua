@@ -74,7 +74,7 @@ export const menuIcon: Map<string, React.ReactNode> = new Map([
   ['voteresult', Notepad],
   ['vedomostadmin', UserSquare],
   ['adminvote', NotePencil],
-  ['zamdekan', UserSquare],
+  ['dean-deputy', UserSquare],
   ['zavkaf', UserSquare],
   ['dean', Lectern],
   ['ekk', Notebook],
