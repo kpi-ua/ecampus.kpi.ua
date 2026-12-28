@@ -32,24 +32,27 @@ export const forgetSignIn = async (adapter: DBAdapter, userId: string) => {
   await adapter.deleteMany({ model: 'user', where: [{ field: 'id', value: userId }] });
 };
 
-interface CookieSetter {
-  setCookie: (
-    name: string,
-    value: string,
-    options?: { domain?: string; httpOnly?: boolean; maxAge?: number; path?: string },
-  ) => unknown;
-}
+type SetCookie = (
+  name: string,
+  value: string,
+  options?: { domain?: string; httpOnly?: boolean; maxAge?: number; path?: string; secure?: boolean },
+) => unknown;
 
 /**
  * Sets the SID cookie the old campus (campus.kpi.ua) trades for a token of its own.
  */
-export const setLegacySessionCookie = (ctx: CookieSetter, legacySessionId: string | undefined) => {
+export const setLegacySessionCookie = (
+  setCookie: SetCookie,
+  legacySessionId: string | undefined,
+  maxAge = SESSION_ABSOLUTE_SECONDS,
+) => {
   if (legacySessionId) {
-    ctx.setCookie(SID_COOKIE_NAME, legacySessionId, {
+    setCookie(SID_COOKIE_NAME, legacySessionId, {
       domain: ROOT_COOKIE_DOMAIN,
       httpOnly: true,
-      maxAge: SESSION_ABSOLUTE_SECONDS,
+      maxAge,
       path: '/',
+      secure: process.env.NODE_ENV === 'production',
     });
   }
 };

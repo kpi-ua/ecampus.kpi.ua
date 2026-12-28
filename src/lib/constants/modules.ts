@@ -1,6 +1,8 @@
 import { ProfileArea } from '@/types/enums/profile-area';
 import { Module } from '@/types/module';
 
+export const LEGACY_LECTURER_ATTESTATION_PATH = 'tutor/index.php?mode=attestation';
+
 export const MODULES: Module[] = [
   { name: 'studysheet', isExternal: (profileArea: ProfileArea) => profileArea === ProfileArea.Employee },
   { name: 'student-attestation', isExternal: false },
@@ -22,14 +24,14 @@ export const MODULES: Module[] = [
   { name: 'lists', isExternal: true },
   { name: 'sessiyaNPP', isExternal: true },
   { name: 'plans', isExternal: true },
-  { name: 'attestation', isExternal: true },
+  { name: 'attestation', isExternal: true, legacyPath: LEGACY_LECTURER_ATTESTATION_PATH },
   { name: 'vedomost', isExternal: true },
   { name: 'vidpovidalniy', isExternal: true },
   { name: 'rating', isExternal: false },
   { name: 'k7-form', isExternal: false },
   { name: 'biblioteka', isExternal: false },
   { name: 'webometrics', isExternal: true },
-  { name: 'ekanat', isExternal: true },
+  { name: 'deans-office', isExternal: false },
   { name: 'editRNP', isExternal: true },
   { name: 'hignyak', isExternal: false },
   { name: 'rnpedit', isExternal: true },

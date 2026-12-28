@@ -84,7 +84,7 @@ function AsyncCombobox<T extends ComboboxOption>({
   const listboxId = React.useId();
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState('');
-  const [fetched, setFetched] = React.useState<T[]>([]);
+  const [fetched, setFetched] = React.useState<{ query: string; options: T[] }>();
   const [isLoading, setIsLoading] = React.useState(false);
   const labelsRef = React.useRef(new Map<OptionValue, string>());
   // Only the latest request may apply its result; earlier ones are stale.
@@ -94,7 +94,10 @@ function AsyncCombobox<T extends ComboboxOption>({
   const debouncedQuery = useDebounce(query, debounceMs);
   const trimmedQuery = debouncedQuery.trim();
   const isQueryTooShort = isAsync && trimmedQuery.length < minQueryLength;
-  const options = staticOptions ?? fetched;
+  const options = React.useMemo(
+    () => staticOptions ?? (fetched?.query === query.trim() ? fetched.options : []),
+    [staticOptions, fetched, query],
+  );
 
   React.useEffect(() => {
     for (const option of options) {
@@ -111,12 +114,12 @@ function AsyncCombobox<T extends ComboboxOption>({
     fetchOptions(trimmedQuery)
       .then((results) => {
         if (requestId === requestRef.current) {
-          setFetched(results);
+          setFetched({ query: trimmedQuery, options: results });
         }
       })
       .catch(() => {
         if (requestId === requestRef.current) {
-          setFetched([]);
+          setFetched(undefined);
         }
       })
       .finally(() => {
@@ -149,7 +152,8 @@ function AsyncCombobox<T extends ComboboxOption>({
   };
 
   const showClear = clearable && !disabled && selectedLabel != null;
-  const showEmpty = !isLoading && !isQueryTooShort && options.length === 0;
+  const showEmpty =
+    !isLoading && !isQueryTooShort && (!isAsync || trimmedQuery === query.trim()) && options.length === 0;
 
   return (
     <Popover open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>

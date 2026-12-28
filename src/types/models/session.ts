@@ -42,4 +42,5 @@ export interface KPIIDIdentity {
  */
 export interface Session extends CampusSessionData {
   publicId: string;
+  expiresAt: Date;
 }

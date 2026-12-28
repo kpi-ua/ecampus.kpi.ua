@@ -96,7 +96,7 @@ const completeKPIIDSignIn = async (ctx: AuthHookContext) => {
     user: { ...signedIn.user, kpiId: undefined, campus } as typeof signedIn.user,
   });
   ctx.setCookie(KPIID_ACCOUNTS_COOKIE_NAME, '', { path: ROOT_PATH, maxAge: 0 });
-  setLegacySessionCookie(ctx, active.sessionId);
+  setLegacySessionCookie(ctx.setCookie, active.sessionId);
 };
 
 /**
