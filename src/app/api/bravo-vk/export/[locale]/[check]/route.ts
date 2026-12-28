@@ -7,18 +7,18 @@ import { DEFAULT_LOCALE, LOCALE } from '@/i18n/routing';
 import { createCsvResponse } from '@/lib/csv-response';
 import { BravoVkCheck } from '@/types/models/bravo-vk';
 
-export async function GET(request: NextRequest) {
+export async function GET(_request: NextRequest, { params }: { params: Promise<{ locale: string; check: string }> }) {
   if (process.env.APP_ENV !== 'development') {
     return new Response(null, { status: constants.HTTP_STATUS_NOT_FOUND });
   }
 
-  const { searchParams } = request.nextUrl;
-  const check = Object.values(BravoVkCheck).find((value) => value === searchParams.get('check'));
+  const { locale: requestedLocale, check: requestedCheck } = await params;
+  const check = Object.values(BravoVkCheck).find((value) => value === requestedCheck);
   if (!check) {
     return new Response(null, { status: constants.HTTP_STATUS_BAD_REQUEST });
   }
 
-  const locale = searchParams.get('locale') === LOCALE.EN ? LOCALE.EN : DEFAULT_LOCALE;
+  const locale = requestedLocale === LOCALE.EN ? LOCALE.EN : DEFAULT_LOCALE;
   const [t, employees] = await Promise.all([
     getTranslations({ locale, namespace: 'private.bravo-vk' }),
     getBravoVkCheck(check),

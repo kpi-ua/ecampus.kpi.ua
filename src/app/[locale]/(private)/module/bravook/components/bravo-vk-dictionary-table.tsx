@@ -7,14 +7,15 @@ import { EMPTY_VALUE } from '@/lib/constants/common';
 import { parseAsId } from '@/lib/search-params';
 import { type BravoVkDictionary } from '@/types/models/bravo-vk';
 
+import { getDictionaryPath } from '../routes';
+
 interface Props {
   data: BravoVkDictionary;
   offset: number;
   divisionLinks: boolean;
-  path: string;
 }
 
-export const BravoVkDictionaryTable = ({ data, offset, divisionLinks, path }: Props) => {
+export const BravoVkDictionaryTable = ({ data, offset, divisionLinks }: Props) => {
   const t = useTranslations('private.bravo-vk');
 
   if (data.rows.length === 0) {
@@ -45,10 +46,7 @@ export const BravoVkDictionaryTable = ({ data, offset, divisionLinks, path }: Pr
                 return (
                   <TableCell key={column}>
                     {id && column === 'divisionName' ? (
-                      <Link
-                        className="underline"
-                        href={{ pathname: path, query: { dictionary: 'divisions', divisionId: id } }}
-                      >
+                      <Link className="underline" href={getDictionaryPath('divisions', id)}>
                         {value}
                       </Link>
                     ) : (

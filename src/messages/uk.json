@@ -381,7 +381,8 @@
         "work-modes": "Режими роботи",
         "divisions": "Підрозділи"
       },
-      "personnel": "Пошук працівників",
+      "personnel": "Працівники",
+      "checks": "Перевірки",
       "MissingSex": "Без вказаної статі",
       "MissingBirthDate": "Без дати народження",
       "InvalidNameCharacters": "Недопустимі символи у ПІБ",

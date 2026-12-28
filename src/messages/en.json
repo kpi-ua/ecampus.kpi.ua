@@ -381,7 +381,8 @@
         "work-modes": "Work schedules",
         "divisions": "Divisions"
       },
-      "personnel": "Personnel search",
+      "personnel": "Employees",
+      "checks": "Checks",
       "MissingSex": "Missing sex",
       "MissingBirthDate": "Missing date of birth",
       "InvalidNameCharacters": "Invalid name characters",
