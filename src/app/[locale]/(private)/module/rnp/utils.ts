@@ -9,7 +9,7 @@ export const toSelectOptions = (items: { id: number; name: string }[]) =>
 export const getFilterChange = (index: number, value: number | null) => ({
   ...Object.fromEntries(FILTER_FIELDS.slice(index + 1).map(([name]) => [name, null])),
   [FILTER_FIELDS[index][0]]: value,
-  groupId: null,
+  groupName: null,
 });
 
 const formatHours = (hours: number | undefined, formatNumber: (value: number) => string) =>

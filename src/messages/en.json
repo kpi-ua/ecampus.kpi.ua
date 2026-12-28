@@ -382,7 +382,7 @@
         "programId": "Professional study program",
         "studyFormId": "Mode of study",
         "planId": "Study plan XML code",
-        "groupId": "Study group",
+        "groupName": "Study group",
         "view": "Section"
       },
       "views": {

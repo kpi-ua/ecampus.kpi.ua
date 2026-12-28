@@ -1,4 +1,4 @@
-import { createLoader } from 'nuqs/server';
+import { createLoader, parseAsString } from 'nuqs/server';
 
 import { parseAsId } from '@/lib/search-params';
 
@@ -9,7 +9,7 @@ export const studyPlanSearchParams = {
   programId: parseAsId,
   studyFormId: parseAsId,
   planId: parseAsId,
-  groupId: parseAsId,
+  groupName: parseAsString,
 };
 
 export const loadStudyPlanSearchParams = createLoader(studyPlanSearchParams);

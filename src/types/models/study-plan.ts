@@ -82,7 +82,7 @@ export interface StudyPlanGroup extends EntityIdName {
 
 export interface StudyPlanOverview {
   groups: StudyPlanGroup[];
-  groupId: number | null;
+  groupName: string | null;
   semesters: number[];
   cycles: StudyPlanCycle[];
 }

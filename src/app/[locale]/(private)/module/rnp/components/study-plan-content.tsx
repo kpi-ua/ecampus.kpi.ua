@@ -24,12 +24,12 @@ interface Props {
 
 export const StudyPlanContent = ({ filters, overview }: Props) => {
   const t = useTranslations('private.rnp');
-  const { cycles, groupId, groups, semesters } = overview;
-  const group = groups.find(({ id }) => id === groupId);
+  const { cycles, groupName, groups, semesters } = overview;
+  const group = groups.find(({ name }) => name === groupName);
   const [isPending, startTransition] = useTransition();
   const [, setQuery] = useQueryStates(studyPlanSearchParams, { shallow: false, history: 'push', startTransition });
-  const handleGroupChange = (value: number | null) => {
-    void setQuery({ groupId: value });
+  const handleGroupChange = (value: string | null) => {
+    void setQuery({ groupName: value });
   };
   const handleFilterChange = (index: number, value: number | null) => {
     void setQuery(getFilterChange(index, value));
@@ -76,9 +76,9 @@ export const StudyPlanContent = ({ filters, overview }: Props) => {
             <Show when={groups.length > 0}>
               <FilterSelect
                 className="mb-5 w-fit max-w-full"
-                label={t('filters.groupId')}
-                options={toSelectOptions(groups)}
-                value={groupId}
+                label={t('filters.groupName')}
+                options={groups.map(({ name }) => ({ value: name, label: name }))}
+                value={groupName}
                 disabled={groups.length === 1}
                 onChange={handleGroupChange}
               />

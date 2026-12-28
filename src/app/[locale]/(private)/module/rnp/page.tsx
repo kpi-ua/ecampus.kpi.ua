@@ -26,7 +26,7 @@ export default async function StudyPlanPage({ searchParams }: { searchParams: Pr
   const [t, query] = await Promise.all([getTranslations(INTL_NAMESPACE), loadStudyPlanSearchParams(searchParams)]);
   const filters = await getStudyPlanFilters(query);
   const planId = filters.plan.selectedId;
-  const overview = planId === null ? null : await getStudyPlanOverview(planId, query.groupId);
+  const overview = planId === null ? null : await getStudyPlanOverview(planId, query.groupName);
 
   return (
     <SubLayout pageTitle={t('title')}>

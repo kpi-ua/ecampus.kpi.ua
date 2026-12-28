@@ -33,9 +33,9 @@ export const getStudyPlanFilters = async ({
 
 export const getStudyPlanOverview = async (
   planId: number,
-  groupId: number | null,
+  groupName: string | null,
 ): Promise<StudyPlanOverview | null> => {
-  const url = qs.stringifyUrl({ url: `rnp/${planId}`, query: { groupId } }, { skipNull: true });
+  const url = qs.stringifyUrl({ url: `rnp/${planId}`, query: { groupName } }, { skipNull: true });
   const response = await campusFetch<StudyPlanOverview>(url);
 
   if (response.status === constants.HTTP_STATUS_NOT_FOUND) {
