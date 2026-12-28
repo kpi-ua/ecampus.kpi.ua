@@ -7,7 +7,10 @@ import { EMPTY_VALUE } from '@/lib/constants/common';
 import { type StudentAttestation } from '@/types/models/dean';
 
 export async function StudentAttestationTable({ attestations }: { attestations: StudentAttestation[] }) {
-  const t = await getTranslations('private.dean');
+  const [t, status] = await Promise.all([
+    getTranslations('private.dean'),
+    getTranslations('global.attestation-statuses'),
+  ]);
   return (
     <Table>
       <TableHeader>
@@ -32,7 +35,7 @@ export async function StudentAttestationTable({ attestations }: { attestations: 
               <TableCell>
                 {row.result ? (
                   <AttestationBadge result={row.result} className="border whitespace-nowrap">
-                    {t(`attestationStatuses.${row.result}`)}
+                    {status(row.result)}
                   </AttestationBadge>
                 ) : (
                   EMPTY_VALUE
