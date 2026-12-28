@@ -1,11 +1,9 @@
 import { getTranslations } from 'next-intl/server';
-import { redirect } from 'next/navigation';
 
 import { getLecturerAttestationOptions, getLecturerAttestationResults } from '@/actions/lecturer-attestation.actions';
 import { SubLayout } from '@/app/[locale]/(private)/sub-layout';
 import { Heading1, Paragraph } from '@/components/typography';
 import { Card } from '@/components/ui/card';
-import { LEGACY_LECTURER_ATTESTATION_PATH } from '@/lib/constants/modules';
 import { LocaleProps } from '@/types/locale-props';
 
 import { AttestationFilters } from './components/attestation-filters';
@@ -26,10 +24,6 @@ export async function generateMetadata({ params }: LocaleProps) {
 }
 
 export default async function LecturerAttestationPage({ searchParams }: Props) {
-  if (process.env.APP_ENV !== 'development') {
-    redirect(`${process.env.OLD_CAMPUS_URL}/${LEGACY_LECTURER_ATTESTATION_PATH}`);
-  }
-
   const [t, query] = await Promise.all([
     getTranslations(INTL_NAMESPACE),
     loadLecturerAttestationSearchParams(searchParams),
