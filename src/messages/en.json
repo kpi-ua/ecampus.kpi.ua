@@ -1,5 +1,10 @@
 {
   "global": {
+    "attestation-statuses": {
+      "attested": "Attested",
+      "notAttested": "Not attested",
+      "notStudying": "Not studying"
+    },
     "metadata": {
       "title": "Campus KPI",
       "description": "Campus KPI"
@@ -478,11 +483,6 @@
       "contactType": "Contact type",
       "contactValue": "Contact",
       "lecturerSurveys": "Lecturer surveys",
-      "attestationStatuses": {
-        "attested": "Attested",
-        "notAttested": "Not attested",
-        "notStudying": "Not studying"
-      },
       "criterion": "Criterion",
       "responses": "Responses",
       "average": "Average",
@@ -1228,6 +1228,35 @@
         "link": "Link",
         "note": "Note"
       }
+    },
+    "lecturer-attestation": {
+      "study-year": "Academic year",
+      "semester": "Semester",
+      "semester-value": "Semester {semester}",
+      "title": "Calendar control",
+      "periods": "Attestation period",
+      "semester-option": "{year}, semester {semester}",
+      "discipline": "Credit module",
+      "group": "Study group",
+      "responsible": "Responsible lecturer",
+      "attestation-number": "Attestation {number}",
+      "period-open": "Calendar Control {number} is open for editing from {start} to {end}.",
+      "period-open-read-only": "Calendar Control {number} is active from {start} to {end}. Only the responsible lecturer can edit results.",
+      "period-closed": "Calendar Control {number} has ended. Results are read-only.",
+      "periods-closed": "{count, plural, one {The Calendar Control period has ended.} other {All Calendar Control periods have ended.}} Results are read-only.",
+      "period-upcoming": "Calendar Control {number} starts on {start}.",
+      "no-periods": "No attestation periods are available.",
+      "empty": "No teaching loads are available.",
+      "no-students": "No students found.",
+      "student": "Student name",
+      "search": "Search by name",
+      "result": "Attestation {number} result for {student}",
+      "save-success": "Mark saved",
+      "save-error": "Could not save the mark",
+      "save-details": "{student} · Attestation {number} · {mark}.",
+      "save-retry": "Select the mark again to retry.",
+      "load-error": "Could not load attestation data.",
+      "retry": "Try again"
     },
     "student-attestation": {
       "empty": {
