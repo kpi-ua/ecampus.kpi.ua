@@ -21,7 +21,6 @@ export const MODULES: Module[] = [
   { name: 'plans_individual', isExternal: true },
   { name: 'journals', isExternal: true },
   { name: 'np', isExternal: true },
-  { name: 'lists', isExternal: true },
   { name: 'sessiyaNPP', isExternal: true },
   { name: 'plans', isExternal: true },
   { name: 'attestation', isExternal: true, legacyPath: LEGACY_LECTURER_ATTESTATION_PATH },
