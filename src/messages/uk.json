@@ -366,6 +366,21 @@
   },
   "private": {
     "bravo-vk": {
+      "dictionaries": "Довідники",
+      "divisionDetails": "Підрозділ {id}",
+      "emptyDictionary": "Записів у довіднику не знайдено",
+      "dictionary": {
+        "division-types": "Типи підрозділів",
+        "positions": "Посади",
+        "scientific-degrees": "Наукові ступені",
+        "branches-of-science": "Галузі науки",
+        "scientific-ranks": "Вчені звання",
+        "sexes": "Стать",
+        "work-forms": "Види призначення",
+        "nationalities": "Громадянство",
+        "work-modes": "Режими роботи",
+        "divisions": "Підрозділи"
+      },
       "personnel": "Пошук працівників",
       "MissingSex": "Без вказаної статі",
       "MissingBirthDate": "Без дати народження",

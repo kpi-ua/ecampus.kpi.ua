@@ -366,6 +366,21 @@
   },
   "private": {
     "bravo-vk": {
+      "dictionaries": "Dictionaries",
+      "divisionDetails": "Division {id}",
+      "emptyDictionary": "No dictionary entries found",
+      "dictionary": {
+        "division-types": "Division types",
+        "positions": "Positions",
+        "scientific-degrees": "Scientific degrees",
+        "branches-of-science": "Branches of science",
+        "scientific-ranks": "Academic ranks",
+        "sexes": "Sex",
+        "work-forms": "Appointment types",
+        "nationalities": "Citizenships",
+        "work-modes": "Work schedules",
+        "divisions": "Divisions"
+      },
       "personnel": "Personnel search",
       "MissingSex": "Missing sex",
       "MissingBirthDate": "Missing date of birth",
