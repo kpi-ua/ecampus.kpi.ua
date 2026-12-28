@@ -34,6 +34,7 @@ type PaginationLinkProps = {
 
 const PaginationLink = ({ className = 'size-[32px]', isActive, size = 'small', ...props }: PaginationLinkProps) => (
   <Link
+    prefetch={false}
     aria-current={isActive ? 'page' : undefined}
     className={cn(
       `${buttonVariants({
