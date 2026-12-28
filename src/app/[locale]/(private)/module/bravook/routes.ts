@@ -2,10 +2,25 @@ import { notFound } from 'next/navigation';
 import { dash } from 'radash';
 
 import { parseAsId } from '@/lib/search-params';
-import { bravoVkDictionaries, BravoVkCheck, type BravoVkDictionaryKey } from '@/types/models/bravo-vk';
+import { BravoVkCheck } from '@/types/models/bravo-vk';
 
 export const BRAVO_VK_PATH = '/module/bravook';
 export const bravoVkChecks = Object.values(BravoVkCheck);
+
+export const bravoVkDictionaries = [
+  'division-types',
+  'positions',
+  'scientific-degrees',
+  'branches-of-science',
+  'scientific-ranks',
+  'sexes',
+  'work-forms',
+  'nationalities',
+  'work-modes',
+  'divisions',
+] as const;
+
+export type BravoVkDictionaryKey = (typeof bravoVkDictionaries)[number];
 
 export const getDictionaryPath = (dictionary: BravoVkDictionaryKey, divisionId?: number) =>
   `${BRAVO_VK_PATH}/dictionaries/${dictionary}${divisionId ? `/${divisionId}` : ''}`;

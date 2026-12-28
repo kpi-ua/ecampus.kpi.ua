@@ -3,14 +3,18 @@
 import { revalidatePath } from 'next/cache';
 import { notFound } from 'next/navigation';
 
-import { BRAVO_VK_PATH } from '@/app/[locale]/(private)/module/bravook/routes';
-import { campusFetch } from '@/lib/client';
-import type { BravoReview, BravoChange, BravoSubdivision } from '@/types/models/bravo-vk';
 import {
+  BRAVO_VK_PATH,
   bravoVkDictionaries,
+  type BravoVkDictionaryKey,
+} from '@/app/[locale]/(private)/module/bravook/routes';
+import { campusFetch } from '@/lib/client';
+import {
+  type BravoReview,
+  type BravoChange,
+  type BravoSubdivision,
   BravoVkCheck,
   type BravoVkDictionary,
-  type BravoVkDictionaryKey,
   type BravoVkEmployee,
 } from '@/types/models/bravo-vk';
 

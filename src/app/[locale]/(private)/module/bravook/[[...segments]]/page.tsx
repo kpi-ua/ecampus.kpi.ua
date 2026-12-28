@@ -14,7 +14,6 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Link } from '@/i18n/routing';
 import { PAGE_SIZE_DEFAULT } from '@/lib/constants/common';
-import { bravoVkDictionaries } from '@/types/models/bravo-vk';
 
 import { BravoDirectory } from '../components/bravo-directory';
 import { BravoEmployee } from '../components/bravo-employee';
@@ -24,7 +23,14 @@ import { BravoVkEmployeeTable } from '../components/bravo-vk-employee-table';
 import { BravoVkPagination } from '../components/bravo-vk-pagination';
 import { BravoVkSearch } from '../components/bravo-vk-search';
 import { BravoVkTabs } from '../components/bravo-vk-tabs';
-import { BRAVO_VK_PATH, bravoVkChecks, getCheckPath, getDictionaryPath, parseBravoVkRoute } from '../routes';
+import {
+  BRAVO_VK_PATH,
+  bravoVkDictionaries,
+  bravoVkChecks,
+  getCheckPath,
+  getDictionaryPath,
+  parseBravoVkRoute,
+} from '../routes';
 
 const INTL_NAMESPACE = 'private.bravo-vk';
 
