@@ -365,6 +365,21 @@
     }
   },
   "private": {
+    "bravo-vk": {
+      "personnel": "Пошук працівників",
+      "MissingSex": "Без вказаної статі",
+      "MissingBirthDate": "Без дати народження",
+      "InvalidNameCharacters": "Недопустимі символи у ПІБ",
+      "employeeId": "ID працівника",
+      "lastName": "Прізвище",
+      "firstName": "Ім’я",
+      "middleName": "По батькові",
+      "empty": "Працівників не знайдено",
+      "employeeName": "ПІБ працівника",
+      "search": "Пошук",
+      "legacy": "Відкрити Браво ВК у старому Кампусі",
+      "export": "Експорт CSV"
+    },
     "deans-office": {
       "title": "Деканат",
       "roster": "Список груп",

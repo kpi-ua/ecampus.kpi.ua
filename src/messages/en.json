@@ -365,6 +365,21 @@
     }
   },
   "private": {
+    "bravo-vk": {
+      "personnel": "Personnel search",
+      "MissingSex": "Missing sex",
+      "MissingBirthDate": "Missing date of birth",
+      "InvalidNameCharacters": "Invalid name characters",
+      "employeeId": "Employee ID",
+      "lastName": "Last name",
+      "firstName": "First name",
+      "middleName": "Middle name",
+      "empty": "No employees found",
+      "employeeName": "Employee name",
+      "search": "Search",
+      "legacy": "Open Bravo VK in legacy Campus",
+      "export": "Export CSV"
+    },
     "deans-office": {
       "title": "Dean’s office",
       "roster": "Group rosters",
