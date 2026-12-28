@@ -33,7 +33,7 @@ export const MODULES: Module[] = [
   { name: 'webometrics', isExternal: true },
   { name: 'deans-office', isExternal: false },
   { name: 'editRNP', isExternal: true },
-  { name: 'hignyak', isExternal: true },
+  { name: 'hignyak', isExternal: false },
   { name: 'rnpedit', isExternal: true },
   { name: 'rnpupd', isExternal: true },
   { name: 'rnpupd2', isExternal: true },
