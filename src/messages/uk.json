@@ -365,7 +365,7 @@
     }
   },
   "private": {
-    "dnvr-reporting": {
+    "dsr-reporting": {
       "unfilledSheet": "Відкрита без оцінок",
       "filledSheet": "Відкрита з оцінками",
       "expiredSheet": "Термін минув",

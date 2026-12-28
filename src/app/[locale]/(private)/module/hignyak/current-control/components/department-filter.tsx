@@ -19,7 +19,7 @@ export function DepartmentFilter({
   departmentId: number | null;
   path: ReturnType<typeof getCurrentControlPath>;
 }) {
-  const t = useTranslations('private.dnvr-reporting');
+  const t = useTranslations('private.dsr-reporting');
   const router = useRouter();
   const id = useId();
 

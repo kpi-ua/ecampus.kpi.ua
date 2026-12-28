@@ -1,21 +1,24 @@
 import { dash } from 'radash';
 
-import { DnvrAttestationReport } from '@/types/models/dnvr-reporting';
+import { DsrAttestationReport } from '@/types/models/dsr-reporting';
 
-export const DNVR_PATH = '/module/hignyak';
+// The Campus API still exposes this module under its original route.
+export const DSR_API_PATH = '/dnvr-reporting';
+
+export const DSR_PATH = '/module/hignyak';
 export const attestationPeriods = ['1', '2', '3'] as const;
-export const attestationReports = Object.values(DnvrAttestationReport);
+export const attestationReports = Object.values(DsrAttestationReport);
 export const currentControlViews = ['groups', 'lecturers', 'statistics', 'outward', 'summary'] as const;
 
 export type AttestationPeriod = (typeof attestationPeriods)[number];
 export type CurrentControlView = (typeof currentControlViews)[number];
 
-export function getAttestationPath(report?: DnvrAttestationReport | null) {
-  const path = `${DNVR_PATH}/attestation`;
+export function getAttestationPath(report?: DsrAttestationReport | null) {
+  const path = `${DSR_PATH}/attestation`;
   return report ? `${path}/${dash(report)}` : path;
 }
 
 export function getCurrentControlPath(view?: CurrentControlView) {
-  const path = `${DNVR_PATH}/current-control`;
+  const path = `${DSR_PATH}/current-control`;
   return view ? `${path}/${view}` : path;
 }

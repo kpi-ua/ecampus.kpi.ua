@@ -1,7 +1,7 @@
 import { type EducationLevel } from '@/types/enums/education-level';
 import { type MasterProgramType } from '@/types/enums/master-program-type';
 
-export interface DnvrStudentCount {
+export interface DsrStudentCount {
   faculty: string;
   facultyAbbreviation: string;
   course: number;
@@ -12,7 +12,7 @@ export interface DnvrStudentCount {
   disciplineAndGroup: string | null;
 }
 
-export enum DnvrAttestationReport {
+export enum DsrAttestationReport {
   FullyAttested = 'FullyAttested',
   FullyUnattested = 'FullyUnattested',
   ThreeOrMoreFailures = 'ThreeOrMoreFailures',

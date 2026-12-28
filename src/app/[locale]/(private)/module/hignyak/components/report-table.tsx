@@ -11,7 +11,7 @@ export async function ReportTable({
   headers: string[];
   rows: { id: string | number; cells: ReactNode[] }[];
 }) {
-  const t = await getTranslations('private.dnvr-reporting');
+  const t = await getTranslations('private.dsr-reporting');
   return (
     <Table>
       <TableHeader>

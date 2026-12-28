@@ -1,16 +1,16 @@
 import { getTranslations } from 'next-intl/server';
 
-import { getDnvrSheetFaculties } from '@/actions/dnvr-sheets.actions';
+import { getDsrSheetFaculties } from '@/actions/dsr-sheets.actions';
 import { Heading2 } from '@/components/typography';
 import { Link } from '@/i18n/routing';
 
 import { ReportTable } from '../../components/report-table';
-import { getDnvrSheetsPath, getSheetKind } from '../sheet-routes';
+import { getDsrSheetsPath, getSheetKind } from '../sheet-routes';
 
 export default async function Page({ params }: { params: Promise<{ kind: string }> }) {
   const kind = getSheetKind((await params).kind);
-  const [t, faculties] = await Promise.all([getTranslations('private.dnvr-reporting'), getDnvrSheetFaculties(kind)]);
-  const path = getDnvrSheetsPath(kind);
+  const [t, faculties] = await Promise.all([getTranslations('private.dsr-reporting'), getDsrSheetFaculties(kind)]);
+  const path = getDsrSheetsPath(kind);
 
   return (
     <>

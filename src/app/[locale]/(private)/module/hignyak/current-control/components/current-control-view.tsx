@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server';
-import { createLoader, parseAsInteger, type SearchParams } from 'nuqs/server';
+import { createLoader, type SearchParams } from 'nuqs/server';
 import qs from 'query-string';
 import { type ReactNode } from 'react';
 
@@ -10,30 +10,34 @@ import { Link } from '@/i18n/routing';
 import { campusFetch } from '@/lib/client';
 import { EMPTY_VALUE } from '@/lib/constants/common';
 import { getEducationLevelLabel } from '@/lib/education-level.utils';
+import { parseAsId } from '@/lib/search-params';
 import { formatDate } from '@/lib/utils';
 import { type EducationLevel } from '@/types/enums/education-level';
 import { type MasterProgramType } from '@/types/enums/master-program-type';
 import { type Department } from '@/types/models/department';
+import { type EntityIdName } from '@/types/models/entity-id-name';
 
-import { DnvrNavigation } from '../../components/dnvr-navigation';
-import { DnvrTabs } from '../../components/dnvr-tabs';
+import { DsrNavigation } from '../../components/dsr-navigation';
+import { DsrTabs } from '../../components/dsr-tabs';
 import { ReportTable } from '../../components/report-table';
-import { type CurrentControlView as View, currentControlViews, getCurrentControlPath } from '../../routes';
+import {
+  type CurrentControlView as View,
+  currentControlViews,
+  DSR_API_PATH,
+  DSR_PATH,
+  getCurrentControlPath,
+} from '../../routes';
 import { DepartmentFilter } from './department-filter';
 
-interface Item {
-  id: number;
-  name: string;
-}
 interface Group {
-  group: Item;
+  group: EntityIdName;
   course: number;
   disciplineCount: number;
   sheetCount: number;
 }
 interface Discipline {
-  group: Item;
-  discipline: Item;
+  group: EntityIdName;
+  discipline: EntityIdName;
   sheetCount: number;
   teachingDepartment?: string;
   teachingTypes?: string;
@@ -52,26 +56,26 @@ interface Activity {
 interface Sheet {
   sheetId: number;
   employeeSheetId: number;
-  employee: Item;
-  group: Item;
-  discipline: Item;
+  employee: EntityIdName;
+  group: EntityIdName;
+  discipline: EntityIdName;
   name: string;
   assessmentCount: number;
   markCount: number;
   course: number;
 }
 interface Mark {
-  student: Item;
-  assessment: Item | null;
+  student: EntityIdName;
+  assessment: EntityIdName | null;
   assessmentDate: string | null;
   sheetName: string;
   lecturer: string;
   mark: number | null;
 }
 interface Statistic {
-  group: Item;
-  discipline: Item;
-  teachingDepartment: Item;
+  group: EntityIdName;
+  discipline: EntityIdName;
+  teachingDepartment: EntityIdName;
   recipientDepartment: string;
   lecturers: string;
   markCount: number;
@@ -87,15 +91,15 @@ interface Summary {
 }
 
 const load = createLoader({
-  departmentId: parseAsInteger,
-  groupId: parseAsInteger,
-  employeeId: parseAsInteger,
-  disciplineId: parseAsInteger,
-  sheetId: parseAsInteger,
+  departmentId: parseAsId,
+  groupId: parseAsId,
+  employeeId: parseAsId,
+  disciplineId: parseAsId,
+  sheetId: parseAsId,
 });
 
 async function getRows<T>(endpoint: string) {
-  const response = await campusFetch<T[]>('/dnvr-reporting/current-control/' + endpoint);
+  const response = await campusFetch<T[]>(`${DSR_API_PATH}/current-control/${endpoint}`);
   if (!response.ok) {
     throw new Error(`Current control request failed: ${response.status}`);
   }
@@ -106,7 +110,7 @@ export async function CurrentControlView({ view, searchParams }: { view: View; s
   const { departmentId, groupId, employeeId, disciplineId, sheetId } = load(searchParams);
   const [modules, t, tEnums, departments] = await Promise.all([
     getTranslations('global.modules'),
-    getTranslations('private.dnvr-reporting'),
+    getTranslations('private.dsr-reporting'),
     getTranslations('global.enums'),
     getRows<Department>('departments'),
   ]);
@@ -268,11 +272,11 @@ export async function CurrentControlView({ view, searchParams }: { view: View; s
   }
 
   return (
-    <SubLayout pageTitle={t('currentControl')} breadcrumbs={[['/module/hignyak', modules('hignyak')]]}>
+    <SubLayout pageTitle={t('currentControl')} breadcrumbs={[[DSR_PATH, modules('hignyak')]]}>
       <Card className="col-span-full flex min-w-0 flex-col gap-4 p-4 sm:p-6">
-        <DnvrNavigation activeTab="current-control" />
+        <DsrNavigation activeTab="current-control" />
         <Heading2>{t('currentControl')}</Heading2>
-        <DnvrTabs
+        <DsrTabs
           activeTab={view}
           tabs={currentControlViews.map((value) => ({
             value,

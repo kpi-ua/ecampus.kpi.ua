@@ -1,11 +1,12 @@
 import { notFound } from 'next/navigation';
 
-import { dnvrSheetKinds, type DnvrSheetKind } from '@/types/models/dnvr-sheets';
+import { parseAsId } from '@/lib/search-params';
+import { dsrSheetKinds, type DsrSheetKind } from '@/types/models/dsr-sheets';
 
-import { DNVR_PATH } from '../routes';
+import { DSR_PATH } from '../routes';
 
-export function getSheetKind(value: string): DnvrSheetKind {
-  const kind = dnvrSheetKinds.find((item) => item === value);
+export function getSheetKind(value: string): DsrSheetKind {
+  const kind = dsrSheetKinds.find((item) => item === value);
   if (!kind) {
     notFound();
   }
@@ -14,14 +15,14 @@ export function getSheetKind(value: string): DnvrSheetKind {
 }
 
 export function getSheetRouteId(value: string) {
-  const id = Number(value);
-  if (!/^\d+$/.test(value) || id < 1 || id > 2147483647) {
+  const id = parseAsId.parse(value.replace(/^0+(?=\d)/, ''));
+  if (id === null) {
     notFound();
   }
 
   return id;
 }
 
-export function getDnvrSheetsPath(kind: DnvrSheetKind) {
-  return `${DNVR_PATH}/sheets/${kind}`;
+export function getDsrSheetsPath(kind: DsrSheetKind) {
+  return `${DSR_PATH}/sheets/${kind}`;
 }

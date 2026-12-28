@@ -14,7 +14,7 @@ interface Props {
   }[];
 }
 
-export function DnvrTabs({ activeTab, tabs }: Props) {
+export function DsrTabs({ activeTab, tabs }: Props) {
   return (
     <Tabs value={activeTab}>
       <TabsList size="small" className="max-w-full flex-wrap justify-start">

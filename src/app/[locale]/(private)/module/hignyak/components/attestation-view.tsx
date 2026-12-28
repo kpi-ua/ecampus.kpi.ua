@@ -1,21 +1,22 @@
 import { getTranslations } from 'next-intl/server';
 import { createLoader, parseAsInteger, parseAsStringEnum, type SearchParams } from 'nuqs/server';
 
-import { getDnvrStudentCounts } from '@/actions/dnvr-reporting.actions';
+import { getDsrStudentCounts } from '@/actions/dsr-reporting.actions';
 import { SubLayout } from '@/app/[locale]/(private)/sub-layout';
 import { Heading2 } from '@/components/typography';
 import { Card } from '@/components/ui/card';
+import { parseAsId } from '@/lib/search-params';
 import { EducationLevel } from '@/types/enums/education-level';
 import { MasterProgramType } from '@/types/enums/master-program-type';
-import { type DnvrAttestationReport } from '@/types/models/dnvr-reporting';
+import { type DsrAttestationReport } from '@/types/models/dsr-reporting';
 
 import { type AttestationPeriod, attestationReports, getAttestationPath } from '../routes';
 import { AttestationPeriodFilter } from './attestation-period-filter';
-import { DnvrNavigation } from './dnvr-navigation';
-import { DnvrTabs } from './dnvr-tabs';
+import { DsrNavigation } from './dsr-navigation';
+import { DsrTabs } from './dsr-tabs';
 import { StudentCountsTable } from './student-counts-table';
 const loadSearchParams = createLoader({
-  facultyId: parseAsInteger,
+  facultyId: parseAsId,
   educationLevel: parseAsStringEnum(Object.values(EducationLevel)),
   masterProgramType: parseAsStringEnum(Object.values(MasterProgramType)),
   course: parseAsInteger,
@@ -27,16 +28,16 @@ export async function AttestationView({
   searchParams,
 }: {
   period: AttestationPeriod | null;
-  report?: DnvrAttestationReport;
+  report?: DsrAttestationReport;
   searchParams: SearchParams;
 }) {
   const { facultyId, educationLevel, masterProgramType, course } = loadSearchParams(searchParams);
   const detail = Boolean(facultyId && course);
   const [modules, t, rows] = await Promise.all([
     getTranslations('global.modules'),
-    getTranslations('private.dnvr-reporting'),
+    getTranslations('private.dsr-reporting'),
     period
-      ? getDnvrStudentCounts({
+      ? getDsrStudentCounts({
           period: Number(period),
           report: report ?? undefined,
           facultyId: detail ? (facultyId ?? undefined) : undefined,
@@ -50,11 +51,11 @@ export async function AttestationView({
   return (
     <SubLayout pageTitle={modules('hignyak')}>
       <Card className="col-span-full flex min-w-0 flex-col gap-4 p-4 sm:p-6">
-        <DnvrNavigation activeTab="attestation" />
+        <DsrNavigation activeTab="attestation" />
         <Heading2>{t(report ?? (period ? 'participation' : 'attestationReports'))}</Heading2>
         <AttestationPeriodFilter period={period} report={report} />
         {period && (
-          <DnvrTabs
+          <DsrTabs
             activeTab={report ?? ''}
             tabs={attestationReports.map((value) => ({
               value,

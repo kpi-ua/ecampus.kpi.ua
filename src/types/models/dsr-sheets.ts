@@ -1,7 +1,7 @@
-export const dnvrSheetKinds = ['exam', 'practice'] as const;
-export type DnvrSheetKind = (typeof dnvrSheetKinds)[number];
+export const dsrSheetKinds = ['exam', 'practice'] as const;
+export type DsrSheetKind = (typeof dsrSheetKinds)[number];
 
-export interface DnvrSheetFacultyCount {
+export interface DsrSheetFacultyCount {
   facultyId: number;
   faculty: string;
   assessment: string | null;
@@ -9,7 +9,7 @@ export interface DnvrSheetFacultyCount {
   blockedCount: number;
 }
 
-export interface DnvrSheetSummary {
+export interface DsrSheetSummary {
   id: number;
   facultyId: number;
   faculty: string;
@@ -33,8 +33,8 @@ export interface DnvrSheetSummary {
   markCount: number;
 }
 
-export interface DnvrSheetDetails {
-  sheet: DnvrSheetSummary;
+export interface DsrSheetDetails {
+  sheet: DsrSheetSummary;
   students: {
     id: number;
     name: string;
@@ -50,7 +50,7 @@ export interface DnvrSheetDetails {
   }[];
 }
 
-export interface DnvrSheetSchedule {
+export interface DsrSheetSchedule {
   startsAt: string;
   examAt: string;
   locksAt: string;

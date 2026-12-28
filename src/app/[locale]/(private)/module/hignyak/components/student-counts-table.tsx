@@ -3,7 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Link } from '@/i18n/routing';
 import { getEducationLevelLabel } from '@/lib/education-level.utils';
-import { type DnvrAttestationReport, type DnvrStudentCount } from '@/types/models/dnvr-reporting';
+import { type DsrAttestationReport, type DsrStudentCount } from '@/types/models/dsr-reporting';
 
 import { type AttestationPeriod, getAttestationPath } from '../routes';
 
@@ -13,12 +13,12 @@ export async function StudentCountsTable({
   period,
   detail,
 }: {
-  rows: DnvrStudentCount[];
-  report: DnvrAttestationReport | null;
+  rows: DsrStudentCount[];
+  report: DsrAttestationReport | null;
   period?: AttestationPeriod;
   detail: boolean;
 }) {
-  const [t, tEnums] = await Promise.all([getTranslations('private.dnvr-reporting'), getTranslations('global.enums')]);
+  const [t, tEnums] = await Promise.all([getTranslations('private.dsr-reporting'), getTranslations('global.enums')]);
 
   return (
     <Table>

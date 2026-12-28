@@ -67,7 +67,7 @@
       "attestationresults": "Results of calendar control",
       "deans-office": "Dean’s office",
       "editRNP": "RNP Editing Ruslan",
-      "hignyak": "Reporting for DNVR",
+      "hignyak": "Reporting for DSR",
       "rnpedit": "RNP Editing Alexey",
       "rnpupd": "RNP Editing KM",
       "rnpupd2": "RNP Editing KM 2",
@@ -365,7 +365,7 @@
     }
   },
   "private": {
-    "dnvr-reporting": {
+    "dsr-reporting": {
       "unfilledSheet": "Open without marks",
       "filledSheet": "Open with marks",
       "expiredSheet": "Deadline passed",

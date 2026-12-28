@@ -1,12 +1,12 @@
 import { getTranslations } from 'next-intl/server';
 
-import { getDnvrSheet } from '@/actions/dnvr-sheets.actions';
+import { getDsrSheet } from '@/actions/dsr-sheets.actions';
 import { Heading2 } from '@/components/typography';
 import { Link } from '@/i18n/routing';
 import { EMPTY_VALUE } from '@/lib/constants/common';
 
 import { ReportTable } from '../../../components/report-table';
-import { getDnvrSheetsPath, getSheetKind, getSheetRouteId } from '../../sheet-routes';
+import { getDsrSheetsPath, getSheetKind, getSheetRouteId } from '../../sheet-routes';
 import { formatSheetDate } from '../components/sheet-date';
 import { getSheetStatus } from '../components/sheet-filter-options';
 
@@ -14,11 +14,8 @@ export default async function Page({ params }: { params: Promise<{ kind: string;
   const input = await params;
   const kind = getSheetKind(input.kind);
   const id = getSheetRouteId(input.id);
-  const [t, { sheet, students }] = await Promise.all([
-    getTranslations('private.dnvr-reporting'),
-    getDnvrSheet(kind, id),
-  ]);
-  const path = getDnvrSheetsPath(kind);
+  const [t, { sheet, students }] = await Promise.all([getTranslations('private.dsr-reporting'), getDsrSheet(kind, id)]);
+  const path = getDsrSheetsPath(kind);
   const fields = [
     [t('faculty'), sheet.faculty],
     [t('group'), sheet.groupName],

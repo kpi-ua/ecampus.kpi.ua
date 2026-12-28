@@ -1,6 +1,6 @@
 import { parseAsInteger, parseAsStringLiteral } from 'nuqs/server';
 
-import { type DnvrSheetSummary } from '@/types/models/dnvr-sheets';
+import { type DsrSheetSummary } from '@/types/models/dsr-sheets';
 
 export const sheetStatuses = [
   'unfilledSheet',
@@ -18,7 +18,7 @@ export const sheetFilters = {
   sheetType: parseAsStringLiteral(sheetTypes),
 };
 
-export function getSheetStatus(sheet: DnvrSheetSummary): (typeof sheetStatuses)[number] {
+export function getSheetStatus(sheet: DsrSheetSummary): (typeof sheetStatuses)[number] {
   if (sheet.isDeleted) {
     return 'deletedSheet';
   }
@@ -35,7 +35,7 @@ export function getSheetStatus(sheet: DnvrSheetSummary): (typeof sheetStatuses)[
   return sheet.markCount > 0 ? 'filledSheet' : 'unfilledSheet';
 }
 
-export function matchesSheetType(sheet: DnvrSheetSummary, type: (typeof sheetTypes)[number]) {
+export function matchesSheetType(sheet: DsrSheetSummary, type: (typeof sheetTypes)[number]) {
   switch (type) {
     case 'mainSheet':
       return !sheet.parentId;

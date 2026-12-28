@@ -6,7 +6,7 @@ import { dash } from 'radash';
 import { redirect } from '@/i18n/routing';
 
 import { AttestationView } from '../../components/attestation-view';
-import { attestationPeriods, attestationReports, DNVR_PATH, getAttestationPath } from '../../routes';
+import { attestationPeriods, attestationReports, DSR_PATH, getAttestationPath } from '../../routes';
 
 const loadPeriod = createLoader({ period: parseAsStringLiteral(attestationPeriods) });
 
@@ -30,7 +30,7 @@ export default async function Page({
   if (legacyPeriod || query.period === 'all') {
     return redirect({
       href: {
-        pathname: query.period === 'all' ? DNVR_PATH : getAttestationPath(report),
+        pathname: query.period === 'all' ? DSR_PATH : getAttestationPath(report),
         query: { ...query, period: query.period === 'all' ? 'all' : legacyPeriod },
       },
       locale: await getLocale(),

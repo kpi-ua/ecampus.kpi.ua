@@ -1,16 +1,17 @@
 'use client';
 
+import dayjs from 'dayjs';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useId, useState } from 'react';
 
-import { updateDnvrSheetSchedule } from '@/actions/dnvr-sheets.actions';
+import { updateDsrSheetSchedule } from '@/actions/dsr-sheets.actions';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useServerErrorToast } from '@/hooks/use-server-error-toast';
 import { useToast } from '@/hooks/use-toast';
-import { type DnvrSheetKind, type DnvrSheetSummary } from '@/types/models/dnvr-sheets';
+import { type DsrSheetKind, type DsrSheetSummary } from '@/types/models/dsr-sheets';
 
 const dateFields = [
   ['startsAt', 'opensAt'],
@@ -22,8 +23,8 @@ const flags = [
   ['isDeleted', 'deletedSheet'],
 ] as const;
 
-export function SheetScheduleForm({ kind, sheet }: { kind: DnvrSheetKind; sheet: DnvrSheetSummary }) {
-  const t = useTranslations('private.dnvr-reporting');
+export function SheetScheduleForm({ kind, sheet }: { kind: DsrSheetKind; sheet: DsrSheetSummary }) {
+  const t = useTranslations('private.dsr-reporting');
   const { errorToast } = useServerErrorToast();
   const { toast } = useToast();
   const [pending, setPending] = useState(false);
@@ -41,21 +42,34 @@ export function SheetScheduleForm({ kind, sheet }: { kind: DnvrSheetKind; sheet:
     const examAt = String(data.get('examAt') ?? '');
     const locksAt = String(data.get('locksAt') ?? '');
     const reason = String(data.get('reason') ?? '').trim();
-    if (!reason || startsAt > examAt || examAt > locksAt) {
+    const start = dayjs(startsAt);
+    const exam = dayjs(examAt);
+    const lock = dayjs(locksAt);
+    if (
+      !reason ||
+      !start.isValid() ||
+      !exam.isValid() ||
+      !lock.isValid() ||
+      start.isAfter(exam) ||
+      exam.isAfter(lock)
+    ) {
       toast({ variant: 'destructive', title: t('invalidSchedule') });
       return;
     }
 
     setPending(true);
     try {
-      const updated = await updateDnvrSheetSchedule(kind, sheet.id, {
-        startsAt,
-        examAt,
-        locksAt,
-        isBlocked: data.has('isBlocked'),
-        isDeleted: data.has('isDeleted'),
-        reason,
-      });
+      const updated = await updateDsrSheetSchedule(
+        { kind, id: sheet.id },
+        {
+          startsAt,
+          examAt,
+          locksAt,
+          isBlocked: data.has('isBlocked'),
+          isDeleted: data.has('isDeleted'),
+          reason,
+        },
+      );
       if (!updated) {
         errorToast();
         return;

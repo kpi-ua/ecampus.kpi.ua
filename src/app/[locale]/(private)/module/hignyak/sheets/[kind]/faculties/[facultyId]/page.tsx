@@ -1,12 +1,12 @@
 import { getTranslations } from 'next-intl/server';
 import { createLoader, type SearchParams } from 'nuqs/server';
 
-import { getDnvrFacultySheets } from '@/actions/dnvr-sheets.actions';
+import { getDsrFacultySheets } from '@/actions/dsr-sheets.actions';
 import { Heading2 } from '@/components/typography';
 import { Link } from '@/i18n/routing';
 
 import { ReportTable } from '../../../../components/report-table';
-import { getDnvrSheetsPath, getSheetKind, getSheetRouteId } from '../../../sheet-routes';
+import { getDsrSheetsPath, getSheetKind, getSheetRouteId } from '../../../sheet-routes';
 import { formatSheetDate } from '../../components/sheet-date';
 import { getSheetStatus, matchesSheetType, sheetFilters } from '../../components/sheet-filter-options';
 import { SheetFilters } from '../../components/sheet-filters';
@@ -25,10 +25,10 @@ export default async function Page({
   const facultyId = getSheetRouteId(input.facultyId);
   const [{ course, status, sheetType }, t, sheets] = await Promise.all([
     load(searchParams),
-    getTranslations('private.dnvr-reporting'),
-    getDnvrFacultySheets(kind, facultyId),
+    getTranslations('private.dsr-reporting'),
+    getDsrFacultySheets(kind, facultyId),
   ]);
-  const path = getDnvrSheetsPath(kind);
+  const path = getDsrSheetsPath(kind);
   const courses = [...new Set(sheets.map((row) => row.course))].sort((left, right) => left - right);
 
   const selectedCourse = course !== null && courses.includes(course) ? course : null;

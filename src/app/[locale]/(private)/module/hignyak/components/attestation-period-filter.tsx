@@ -6,7 +6,7 @@ import { useId } from 'react';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useRouter } from '@/i18n/routing';
-import { type DnvrAttestationReport } from '@/types/models/dnvr-reporting';
+import { type DsrAttestationReport } from '@/types/models/dsr-reporting';
 
 import { type AttestationPeriod, attestationPeriods, getAttestationPath } from '../routes';
 
@@ -15,9 +15,9 @@ export function AttestationPeriodFilter({
   report,
 }: {
   period: AttestationPeriod | null;
-  report?: DnvrAttestationReport;
+  report?: DsrAttestationReport;
 }) {
-  const t = useTranslations('private.dnvr-reporting');
+  const t = useTranslations('private.dsr-reporting');
   const router = useRouter();
   const id = useId();
   const handlePeriodChange = (value: string) => {
