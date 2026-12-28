@@ -17,15 +17,15 @@ export default async function Page({ params }: { params: Promise<{ kind: string;
   const [t, { sheet, students }] = await Promise.all([getTranslations('private.dsr-reporting'), getDsrSheet(kind, id)]);
   const path = getDsrSheetsPath(kind);
   const fields = [
-    [t('faculty'), sheet.faculty],
-    [t('group'), sheet.groupName],
+    [t('faculty'), sheet.faculty.name],
+    [t('group'), sheet.group.name],
     [t('assessments'), sheet.assessment],
     [t('discipline'), sheet.discipline],
     [t('lecturer'), sheet.lecturer],
     [t('createdBy'), sheet.createdBy],
-    [t('opensAt'), formatSheetDate(sheet.startsAt)],
+    [t('opensAt'), formatSheetDate(sheet.opensAt)],
     [t('examAt'), formatSheetDate(sheet.examAt)],
-    [t('locksAt'), formatSheetDate(sheet.locksAt)],
+    [t('locksAt'), formatSheetDate(sheet.closesAt)],
     [t('status'), t(getSheetStatus(sheet))],
   ];
 
@@ -33,8 +33,8 @@ export default async function Page({ params }: { params: Promise<{ kind: string;
     <>
       <Heading2>{t('sheetNumber', { id })}</Heading2>
       <div className="flex flex-wrap gap-4">
-        <Link className="underline" href={`${path}/faculties/${sheet.facultyId}`}>
-          {sheet.faculty}
+        <Link className="underline" href={`${path}/faculties/${sheet.faculty.id}`}>
+          {sheet.faculty.name}
         </Link>
         <Link className="underline" href={`${path}/${id}/schedule`}>
           {t('extendSheet')}
@@ -51,8 +51,8 @@ export default async function Page({ params }: { params: Promise<{ kind: string;
       <ReportTable
         headers={[t('student'), t('status'), t('marks'), t('nationalScale'), t('ects')]}
         rows={students.map((student) => ({
-          id: student.id,
-          cells: [student.name, student.status, student.mark, student.nationalScale, student.ects],
+          id: student.student.id,
+          cells: [student.student.name, student.status, student.mark, student.nationalScale, student.ects],
         }))}
       />
     </>

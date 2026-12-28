@@ -14,9 +14,9 @@ import { useToast } from '@/hooks/use-toast';
 import { type DsrSheetKind, type DsrSheetSummary } from '@/types/models/dsr-sheets';
 
 const dateFields = [
-  ['startsAt', 'opensAt'],
+  ['opensAt', 'opensAt'],
   ['examAt', 'examAt'],
-  ['locksAt', 'locksAt'],
+  ['closesAt', 'locksAt'],
 ] as const;
 const flags = [
   ['isBlocked', 'blockedSheet'],
@@ -38,13 +38,13 @@ export function SheetScheduleForm({ kind, sheet }: { kind: DsrSheetKind; sheet: 
 
     const form = event.currentTarget;
     const data = new FormData(form);
-    const startsAt = String(data.get('startsAt') ?? '');
+    const opensAt = String(data.get('opensAt') ?? '');
     const examAt = String(data.get('examAt') ?? '');
-    const locksAt = String(data.get('locksAt') ?? '');
+    const closesAt = String(data.get('closesAt') ?? '');
     const reason = String(data.get('reason') ?? '').trim();
-    const start = dayjs(startsAt);
+    const start = dayjs(opensAt);
     const exam = dayjs(examAt);
-    const lock = dayjs(locksAt);
+    const lock = dayjs(closesAt);
     if (
       !reason ||
       !start.isValid() ||
@@ -62,9 +62,9 @@ export function SheetScheduleForm({ kind, sheet }: { kind: DsrSheetKind; sheet: 
       const updated = await updateDsrSheetSchedule(
         { kind, id: sheet.id },
         {
-          startsAt,
+          opensAt,
           examAt,
-          locksAt,
+          closesAt,
           isBlocked: data.has('isBlocked'),
           isDeleted: data.has('isDeleted'),
           reason,
@@ -105,7 +105,12 @@ export function SheetScheduleForm({ kind, sheet }: { kind: DsrSheetKind; sheet: 
       ))}
       {flags.map(([name, label]) => (
         <div className="flex items-center gap-2" key={name}>
-          <Checkbox id={id + name} name={name} defaultChecked={sheet[name]} disabled={pending} />
+          <Checkbox
+            id={id + name}
+            name={name}
+            defaultChecked={name === 'isBlocked' ? sheet.status === 'Submitted' : sheet.isDeleted}
+            disabled={pending}
+          />
           <Label htmlFor={id + name}>{t(label)}</Label>
         </div>
       ))}

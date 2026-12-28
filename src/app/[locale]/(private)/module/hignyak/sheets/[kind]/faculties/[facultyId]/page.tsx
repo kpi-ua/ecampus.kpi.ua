@@ -41,7 +41,7 @@ export default async function Page({
 
   return (
     <>
-      <Heading2>{sheets[0]?.faculty ?? t('sheets')}</Heading2>
+      <Heading2>{sheets[0]?.faculty.name ?? t('sheets')}</Heading2>
       <Link className="self-start underline" href={path}>
         {t('faculties')}
       </Link>
@@ -69,13 +69,13 @@ export default async function Page({
               {row.id}
             </Link>,
             row.course,
-            row.groupName,
+            row.group.name,
             row.assessment,
             row.discipline,
             row.lecturer,
-            formatSheetDate(row.startsAt),
+            formatSheetDate(row.opensAt),
             formatSheetDate(row.examAt),
-            formatSheetDate(row.locksAt),
+            formatSheetDate(row.closesAt),
             t(getSheetStatus(row)),
             row.markCount,
             t(row.isSentToDean ? 'yes' : 'no'),

@@ -1,9 +1,10 @@
+import { type EntityIdName } from '@/types/models/entity-id-name';
+
 export const dsrSheetKinds = ['exam', 'practice'] as const;
 export type DsrSheetKind = (typeof dsrSheetKinds)[number];
 
 export interface DsrSheetFacultyCount {
-  facultyId: number;
-  faculty: string;
+  faculty: EntityIdName;
   assessment: string | null;
   createdCount: number;
   blockedCount: number;
@@ -11,9 +12,8 @@ export interface DsrSheetFacultyCount {
 
 export interface DsrSheetSummary {
   id: number;
-  facultyId: number;
-  faculty: string;
-  groupName: string;
+  faculty: EntityIdName;
+  group: EntityIdName;
   course: number;
   semester: number | null;
   parentId: number | null;
@@ -22,22 +22,19 @@ export interface DsrSheetSummary {
   discipline: string | null;
   lecturer: string;
   createdBy: string | null;
-  startsAt: string | null;
+  opensAt: string | null;
   examAt: string | null;
-  locksAt: string | null;
-  isBlocked: boolean;
+  closesAt: string | null;
+  status: 'Editing' | 'Submitted' | 'Closed' | 'Pending';
   isDeleted: boolean;
   isSentToDean: boolean;
-  isUpcoming: boolean;
-  isExpired: boolean;
   markCount: number;
 }
 
 export interface DsrSheetDetails {
   sheet: DsrSheetSummary;
   students: {
-    id: number;
-    name: string;
+    student: EntityIdName;
     status: string | null;
     mark: number | null;
     nationalScale: string | null;
@@ -51,9 +48,9 @@ export interface DsrSheetDetails {
 }
 
 export interface DsrSheetSchedule {
-  startsAt: string;
+  opensAt: string;
   examAt: string;
-  locksAt: string;
+  closesAt: string;
   isBlocked: boolean;
   isDeleted: boolean;
   reason: string;

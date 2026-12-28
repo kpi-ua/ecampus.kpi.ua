@@ -8,7 +8,7 @@ import { Card } from '@/components/ui/card';
 import { parseAsId } from '@/lib/search-params';
 import { EducationLevel } from '@/types/enums/education-level';
 import { MasterProgramType } from '@/types/enums/master-program-type';
-import { type DsrAttestationReport } from '@/types/models/dsr-reporting';
+import { DsrAttestationReport } from '@/types/models/dsr-reporting';
 
 import { type AttestationPeriod, attestationReports, getAttestationPath } from '../routes';
 import { AttestationPeriodFilter } from './attestation-period-filter';
@@ -32,7 +32,11 @@ export async function AttestationView({
   searchParams: SearchParams;
 }) {
   const { facultyId, educationLevel, masterProgramType, course } = loadSearchParams(searchParams);
-  const detail = Boolean(facultyId && course);
+  const detail = Boolean(
+    facultyId &&
+    course &&
+    (report === DsrAttestationReport.MissingWorkload || report === DsrAttestationReport.MissingAttestation),
+  );
   const [modules, t, rows] = await Promise.all([
     getTranslations('global.modules'),
     getTranslations('private.dsr-reporting'),

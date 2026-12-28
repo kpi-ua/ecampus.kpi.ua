@@ -16,7 +16,7 @@ import {
 
 async function getSheetData<T>(path: string) {
   const response = await campusFetch<T>(`${DSR_API_PATH}/sheets/${path}`);
-  if (response.status === constants.HTTP_STATUS_NOT_FOUND || response.status === constants.HTTP_STATUS_FORBIDDEN) {
+  if (response.status === constants.HTTP_STATUS_NOT_FOUND) {
     notFound();
   }
   if (!response.ok) {

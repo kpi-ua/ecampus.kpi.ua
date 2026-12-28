@@ -6,13 +6,13 @@ import { DsrTabs } from './dsr-tabs';
 export function DsrNavigation({
   activeTab,
 }: {
-  activeTab: 'student-counts' | 'attestation' | 'sheets' | 'current-control';
+  activeTab?: 'student-counts' | 'attestation' | 'sheets' | 'current-control';
 }) {
   const t = useTranslations('private.dsr-reporting');
 
   return (
     <DsrTabs
-      activeTab={activeTab}
+      activeTab={activeTab ?? ''}
       tabs={[
         { value: 'student-counts', label: t('studentCounts'), href: DSR_PATH },
         { value: 'attestation', label: t('attestationReports'), href: getAttestationPath() },

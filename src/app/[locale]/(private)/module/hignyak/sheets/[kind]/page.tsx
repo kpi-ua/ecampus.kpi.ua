@@ -18,10 +18,10 @@ export default async function Page({ params }: { params: Promise<{ kind: string 
       <ReportTable
         headers={[t('faculty'), t('assessments'), t('createdSheets'), t('blockedSheets')]}
         rows={faculties.map((row) => ({
-          id: `${row.facultyId}:${row.assessment ?? ''}`,
+          id: `${row.faculty.id}:${row.assessment ?? ''}`,
           cells: [
-            <Link key="faculty" className="underline" href={`${path}/faculties/${row.facultyId}`}>
-              {row.faculty}
+            <Link key="faculty" className="underline" href={`${path}/faculties/${row.faculty.id}`}>
+              {row.faculty.name}
             </Link>,
             row.assessment,
             row.createdCount,

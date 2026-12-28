@@ -22,13 +22,13 @@ export function getSheetStatus(sheet: DsrSheetSummary): (typeof sheetStatuses)[n
   if (sheet.isDeleted) {
     return 'deletedSheet';
   }
-  if (sheet.isBlocked) {
+  if (sheet.status === 'Submitted') {
     return 'blockedSheet';
   }
-  if (sheet.isExpired) {
+  if (sheet.status === 'Closed') {
     return 'expiredSheet';
   }
-  if (sheet.isUpcoming) {
+  if (sheet.status === 'Pending') {
     return 'upcomingSheet';
   }
 
