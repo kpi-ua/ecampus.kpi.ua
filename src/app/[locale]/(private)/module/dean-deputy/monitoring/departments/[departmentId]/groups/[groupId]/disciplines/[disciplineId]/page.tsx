@@ -32,7 +32,7 @@ export default async function DisciplineSheetsPage({ params }: Props) {
     notFound();
   }
   const t = await getTranslations(INTL_NAMESPACE);
-  const sheets = await getDeputyDeanSheets(groupId, disciplineId);
+  const sheets = await getDeputyDeanSheets({ groupId, disciplineId });
 
   return (
     <DeputyDeanPageLayout

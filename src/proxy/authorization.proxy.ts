@@ -19,6 +19,10 @@ const isAuthorized = (request: NextRequest, session: Session) => {
 
   const { module } = match;
 
+  if (module === 'dean-deputy' && process.env.APP_ENV !== 'development') {
+    return false;
+  }
+
   return getActiveAccount(session).modules.includes(module);
 };
 

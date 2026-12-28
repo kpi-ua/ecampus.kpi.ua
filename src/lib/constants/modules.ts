@@ -38,7 +38,7 @@ export const MODULES: Module[] = [
   { name: 'rnpupd', isExternal: true },
   { name: 'rnpupd2', isExternal: true },
   { name: 'voteresult', isExternal: true },
-  { name: 'dean-deputy', isExternal: false },
+  { name: 'dean-deputy', isExternal: true, legacyPath: 'tutor/index.php?mode=zamdekan' },
   { name: 'vedomostadmin', isExternal: false },
   { name: 'zavkaf', isExternal: true },
   { name: 'dean', isExternal: false },

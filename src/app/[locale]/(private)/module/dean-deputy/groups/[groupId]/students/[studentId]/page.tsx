@@ -54,7 +54,7 @@ export default async function StudentResultsPage({ params, searchParams }: Props
   }
   const [{ data: results, error: resultsError }, t, groups, agreements, { data: record, error: recordError }] =
     await Promise.all([
-      getDeputyDeanStudentResults(studentId, groupId, page),
+      getDeputyDeanStudentResults({ studentId, groupId, page }),
       getTranslations(INTL_NAMESPACE),
       getDeputyDeanGroups(),
       getDeputyDeanAgreements(groupId),

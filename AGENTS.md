@@ -119,7 +119,8 @@ Required in `.env.development` / `.env.production`:
 - `ROOT_COOKIE_DOMAIN` - domain of the `SID` cookie
 - `OLD_CAMPUS_URL` - Legacy campus URL
 - `NEXT_PUBLIC_RECAPTCHA_KEY` - reCAPTCHA v3 key
-- `APP_ENV` - `development` or `production`; in development, legacy modules open inside eCampus
+- `APP_ENV` - `development` or `production`; in development, legacy modules open inside eCampus.
+  The migrated Deputy Dean pages and CSV export require development. In other environments, the menu links to legacy Deputy Dean.
 - `KPI_ID_URL` - KPI ID server URL
 - `KPI_ID_APP_ID` - KPI ID OAuth app ID
 - `KPI_ID_APP_SECRET` - secret of that KPI ID client; ecampus redeems the authorization code itself

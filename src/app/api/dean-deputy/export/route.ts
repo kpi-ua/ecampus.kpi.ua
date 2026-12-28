@@ -16,6 +16,10 @@ import { createCsvResponse } from '@/lib/csv-response';
 import { parseAsId } from '@/lib/search-params';
 
 export async function GET(request: NextRequest) {
+  if (process.env.APP_ENV !== 'development') {
+    return new Response(null, { status: constants.HTTP_STATUS_NOT_FOUND });
+  }
+
   const params = request.nextUrl.searchParams;
   const locale = params.get('locale') === LOCALE.EN ? LOCALE.EN : DEFAULT_LOCALE;
   const t = await getTranslations({ locale, namespace: 'private.dean-deputy' });
