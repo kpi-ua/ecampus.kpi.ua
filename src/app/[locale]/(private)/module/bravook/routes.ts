@@ -23,8 +23,17 @@ export const parseBravoVkRoute = (segments: string[] = []) => {
     notFound();
   }
 
-  if (section === 'employees' && !key && page === 1) {
-    return { section, page } as const;
+  if (section === 'employees') {
+    if (!key || key === 'alphabet' || key === 'divisions') {
+      const divisionId = detail && key === 'divisions' ? parseAsId.parse(detail) : null;
+      if (!detail || divisionId) {
+        return { section, page, mode: key ?? 'search', divisionId, employeeId: null } as const;
+      }
+    }
+    const employeeId = key && parseAsId.parse(key);
+    if (employeeId && !detail && page === 1) {
+      return { section, page, mode: 'detail', employeeId, divisionId: null } as const;
+    }
   }
 
   if (section === 'dictionaries') {

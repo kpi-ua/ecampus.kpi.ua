@@ -1,14 +1,24 @@
 import { getTranslations } from 'next-intl/server';
-import { notFound } from 'next/navigation';
+import { notFound, unstable_rethrow } from 'next/navigation';
 
-import { getBravoVkCheck, getBravoVkDictionary } from '@/actions/bravo-vk.actions';
+import {
+  getBravoReview,
+  getBravoSubdivisions,
+  browseBravoEmployees,
+  getBravoVkCheck,
+  getBravoVkDictionary,
+} from '@/actions/bravo-vk.actions';
 import { SubLayout } from '@/app/[locale]/(private)/sub-layout';
+import { Paragraph } from '@/components/typography';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Link } from '@/i18n/routing';
 import { PAGE_SIZE_DEFAULT } from '@/lib/constants/common';
 import { bravoVkDictionaries } from '@/types/models/bravo-vk';
 
+import { BravoDirectory } from '../components/bravo-directory';
+import { BravoEmployee } from '../components/bravo-employee';
+import { BravoMapping } from '../components/bravo-mapping';
 import { BravoVkDictionaryTable } from '../components/bravo-vk-dictionary-table';
 import { BravoVkEmployeeTable } from '../components/bravo-vk-employee-table';
 import { BravoVkPagination } from '../components/bravo-vk-pagination';
@@ -39,8 +49,32 @@ export default async function BravoVkPage({ params }: Props) {
     getTranslations(INTL_NAMESPACE),
   ]);
   const route = parseBravoVkRoute(segments);
-  const data = route.section === 'dictionaries' ? await getBravoVkDictionary(route.dictionary, route.divisionId) : null;
-  const employees = route.section === 'checks' ? await getBravoVkCheck(route.check) : null;
+  const load = async <T,>(request: Promise<T>) => {
+    try {
+      return await request;
+    } catch (error) {
+      unstable_rethrow(error);
+      return null;
+    }
+  };
+  const personnel = route.section === 'employees' ? route : null;
+  const data =
+    route.section === 'dictionaries' ? await load(getBravoVkDictionary(route.dictionary, route.divisionId)) : null;
+  const employees = route.section === 'checks' ? await load(getBravoVkCheck(route.check)) : null;
+  const review = personnel?.employeeId ? await load(getBravoReview(personnel.employeeId)) : null;
+  const divisions =
+    personnel?.mode === 'divisions' && !personnel.divisionId ? await load(getBravoVkDictionary('divisions')) : null;
+  const directory =
+    personnel?.divisionId || personnel?.mode === 'alphabet'
+      ? await load(browseBravoEmployees(personnel.divisionId ?? undefined))
+      : null;
+  const mappingId = route.section === 'dictionaries' ? route.divisionId : undefined;
+  const subdivisions = mappingId ? await load(getBravoSubdivisions()) : null;
+  const unavailable =
+    (route.section === 'dictionaries' && !data) ||
+    (route.section === 'checks' && !employees) ||
+    (mappingId && !subdivisions) ||
+    (personnel && personnel.mode !== 'search' && !review && !divisions && !directory);
   const pagesCount = Math.max(1, Math.ceil((data?.rows.length ?? employees?.length ?? 0) / PAGE_SIZE_DEFAULT));
   const page = Math.min(route.page, pagesCount);
   const offset = (page - 1) * PAGE_SIZE_DEFAULT;
@@ -62,7 +96,7 @@ export default async function BravoVkPage({ params }: Props) {
             { href: getCheckPath(bravoVkChecks[0]), label: t('checks'), active: route.section === 'checks' },
           ]}
         />
-        {route.section === 'dictionaries' && data && (
+        {route.section === 'dictionaries' && (
           <>
             <BravoVkTabs
               label={t('dictionaries')}
@@ -77,14 +111,19 @@ export default async function BravoVkPage({ params }: Props) {
                 {t('dictionary.divisions')}
               </Link>
             )}
-            <BravoVkDictionaryTable
-              data={{ ...data, rows: data.rows.slice(offset, offset + PAGE_SIZE_DEFAULT) }}
-              offset={offset}
-              divisionLinks={route.dictionary === 'divisions' && !route.divisionId}
-            />
+            {data && (
+              <BravoVkDictionaryTable
+                data={{ ...data, rows: data.rows.slice(offset, offset + PAGE_SIZE_DEFAULT) }}
+                offset={offset}
+                divisionLinks={route.dictionary === 'divisions' && !route.divisionId}
+              />
+            )}
+            {mappingId && data?.rows.length && subdivisions ? (
+              <BravoMapping key={mappingId} id={mappingId} subdivisions={subdivisions} />
+            ) : null}
           </>
         )}
-        {route.section === 'checks' && employees && (
+        {route.section === 'checks' && (
           <>
             <BravoVkTabs
               label={t('checks')}
@@ -94,19 +133,45 @@ export default async function BravoVkPage({ params }: Props) {
                 active: route.check === check,
               }))}
             />
-            {employees.length > 0 && (
+            {employees && employees.length > 0 && (
               <Button asChild className="self-start" variant="secondary">
                 <a href={`/api/bravo-vk/export/${locale}/${route.check}`}>{t('export')}</a>
               </Button>
             )}
-            <BravoVkEmployeeTable employees={employees.slice(offset, offset + PAGE_SIZE_DEFAULT)} />
+            {employees && <BravoVkEmployeeTable employees={employees.slice(offset, offset + PAGE_SIZE_DEFAULT)} />}
           </>
         )}
-        {route.section === 'employees' && <BravoVkSearch />}
+        {personnel && (
+          <>
+            <BravoVkTabs
+              label={t('personnel')}
+              tabs={[
+                { href: `${BRAVO_VK_PATH}/employees`, label: t('search'), active: personnel.mode === 'search' },
+                {
+                  href: `${BRAVO_VK_PATH}/employees/alphabet`,
+                  label: t('alphabet'),
+                  active: personnel.mode === 'alphabet',
+                },
+                {
+                  href: `${BRAVO_VK_PATH}/employees/divisions`,
+                  label: t('dictionary.divisions'),
+                  active: personnel.mode === 'divisions',
+                },
+              ]}
+            />
+            {personnel.mode === 'search' && <BravoVkSearch />}
+            {review && <BravoEmployee key={review.person.id} review={review} />}
+            {(divisions || directory) && (
+              <BravoDirectory
+                key={currentPath + (personnel.divisionId ?? personnel.mode)}
+                divisions={divisions}
+                employees={directory}
+              />
+            )}
+          </>
+        )}
+        {unavailable && <Paragraph role="alert">{t('unavailable')}</Paragraph>}
         {pagesCount > 1 && <BravoVkPagination locale={locale} path={currentPath} page={page} pagesCount={pagesCount} />}
-        <a className="self-start underline" href={`${process.env.OLD_CAMPUS_URL}/tutor/index.php?mode=bravook`}>
-          {t('legacy')}
-        </a>
       </Card>
     </SubLayout>
   );

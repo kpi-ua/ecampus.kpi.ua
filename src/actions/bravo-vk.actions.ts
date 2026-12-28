@@ -1,8 +1,11 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
 import { notFound } from 'next/navigation';
 
+import { BRAVO_VK_PATH } from '@/app/[locale]/(private)/module/bravook/routes';
 import { campusFetch } from '@/lib/client';
+import type { BravoReview, BravoChange, BravoSubdivision } from '@/types/models/bravo-vk';
 import {
   bravoVkDictionaries,
   BravoVkCheck,
@@ -49,6 +52,44 @@ export const getBravoVkDictionary = async (key: BravoVkDictionaryKey, divisionId
     notFound();
   }
 
+  if (divisionId !== undefined) {
+    validateId(divisionId);
+  }
   const path = key === 'divisions' && divisionId ? `divisions/${divisionId}` : `dictionaries/${key}`;
   return readBravoVk<BravoVkDictionary>(`/bravo-vk/${path}`);
+};
+
+function validateId(id: number) {
+  if (!Number.isInteger(id) || id < 1 || id > 2147483647) {
+    notFound();
+  }
+}
+
+export const browseBravoEmployees = async (divisionId?: number) => {
+  if (divisionId !== undefined) {
+    validateId(divisionId);
+  }
+  return readBravoVk<BravoVkEmployee[]>(
+    divisionId ? `/bravo-vk/divisions/${divisionId}/employees` : '/bravo-vk/employees',
+  );
+};
+
+export const getBravoReview = async (id: number) => {
+  validateId(id);
+  return readBravoVk<BravoReview>(`/bravo-vk/employees/${id}`);
+};
+
+export const getBravoSubdivisions = async () => readBravoVk<BravoSubdivision[]>('/bravo-vk/subdivisions');
+
+export const saveBravoChange = async (id: number, change: BravoChange) => {
+  validateId(id);
+  await readBravoVk(`/bravo-vk/employees/${id}`, { method: 'POST', body: JSON.stringify(change) });
+  revalidatePath(BRAVO_VK_PATH, 'layout');
+};
+
+export const mapBravoDivision = async (id: number, subdivisionId: number) => {
+  validateId(id);
+  validateId(subdivisionId);
+  await readBravoVk(`/bravo-vk/divisions/${id}/subdivisions/${subdivisionId}`, { method: 'POST' });
+  revalidatePath(BRAVO_VK_PATH, 'layout');
 };

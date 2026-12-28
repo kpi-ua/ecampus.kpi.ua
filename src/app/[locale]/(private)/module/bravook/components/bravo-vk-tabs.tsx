@@ -12,6 +12,7 @@ export const BravoVkTabs = ({ label, tabs }: Props) => (
       {tabs.map((tab) => (
         <li key={tab.href} className="border-e border-neutral-400 px-4 first:ps-0 last:border-e-0">
           <Link
+            prefetch={false}
             href={tab.href}
             aria-current={tab.active ? 'page' : undefined}
             className={cn('text-basic-blue hover:underline', tab.active && 'text-amber-700')}

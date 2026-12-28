@@ -46,7 +46,7 @@ export const BravoVkDictionaryTable = ({ data, offset, divisionLinks }: Props) =
                 return (
                   <TableCell key={column}>
                     {id && column === 'divisionName' ? (
-                      <Link className="underline" href={getDictionaryPath('divisions', id)}>
+                      <Link prefetch={false} className="underline" href={getDictionaryPath('divisions', id)}>
                         {value}
                       </Link>
                     ) : (
