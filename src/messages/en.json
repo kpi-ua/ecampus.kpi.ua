@@ -366,6 +366,19 @@
   },
   "private": {
     "bravo-vk": {
+      "divisionFilters": {
+        "status": "Division status",
+        "type": "Division type",
+        "active": "Active",
+        "closed": "Closed",
+        "all": "All",
+        "academic": "Academic divisions",
+        "faculties": "Faculties and institutes",
+        "departments": "Departments",
+        "hide": "Hide",
+        "show": "Show",
+        "noMatches": "No divisions match the selected filters"
+      },
       "employeeDetails": "Employee {id}",
       "alphabet": "By surname",
       "all": "All",

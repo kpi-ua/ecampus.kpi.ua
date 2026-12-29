@@ -54,7 +54,7 @@ export const BravoDictionary = ({ dictionary, divisionId }: DictionaryProps) => 
   }
   return (
     <>
-      <BravoVkDictionaryTable data={data} linkDivisions={dictionary === 'divisions' && !divisionId} />
+      <BravoVkDictionaryTable data={data} isDivisionList={dictionary === 'divisions' && !divisionId} />
       {divisionId &&
         data.rows.length > 0 &&
         (subdivisions.isPending ? (

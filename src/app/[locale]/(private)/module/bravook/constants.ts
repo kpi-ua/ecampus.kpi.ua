@@ -38,3 +38,20 @@ export const sectionPaths = {
 export const getEmployeePath = (id: number) => `${sectionPaths.personnel}/${id}`;
 export const getDivisionPath = (id: number) => `${BRAVO_VK_PATH}/dictionaries/divisions/${id}`;
 export const getDivisionStaffPath = (id: number) => `${BRAVO_VK_PATH}/personnel/divisions/${id}`;
+
+const faculties = [150357, 152689];
+const departments = [150358];
+export const academicDivisionTypes = [150356, ...faculties, ...departments];
+
+export const divisionFilterGroups = {
+  status: [
+    { label: 'active', keys: ['active'] },
+    { label: 'closed', keys: ['closed'] },
+  ],
+  type: [
+    { label: 'all', keys: [...academicDivisionTypes, 'other'] },
+    { label: 'academic', keys: academicDivisionTypes },
+    { label: 'faculties', keys: faculties },
+    { label: 'departments', keys: departments },
+  ],
+} as const;
