@@ -3,14 +3,14 @@ import { useState } from 'react';
 
 import { Paragraph } from '@/components/typography';
 import { Badge } from '@/components/ui/badge';
+import { FilterSelect } from '@/components/ui/filter-select';
 import { Table, TableBody, TableCell, TableEmptyRow, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Link } from '@/i18n/routing';
 import { EMPTY_VALUE } from '@/lib/constants/common';
 import { parseAsId } from '@/lib/search-params';
 import { type BravoVkDictionary } from '@/types/models/bravo-vk';
 
-import { academicDivisionTypes, getDivisionPath } from '../constants';
-import { BravoDivisionFilters } from './bravo-division-filters';
+import { divisionStatuses, divisionTypes, getDivisionPath } from '../constants';
 
 interface Props {
   isDivisionList: boolean;
@@ -20,7 +20,8 @@ interface Props {
 export const BravoVkDictionaryTable = ({ isDivisionList, data }: Props) => {
   const t = useTranslations('private.bravo-vk');
 
-  const [hidden, setHidden] = useState<Set<string | number>>(new Set());
+  const [statusFilter, setStatusFilter] = useState<(typeof divisionStatuses)[number] | null>(null);
+  const [typeFilter, setTypeFilter] = useState<(typeof divisionTypes)[number]['value'] | null>(null);
 
   if (data.rows.length === 0) {
     return <Paragraph className="my-0 py-8 text-center text-muted-foreground">{t('emptyDictionary')}</Paragraph>;
@@ -31,16 +32,35 @@ export const BravoVkDictionaryTable = ({ isDivisionList, data }: Props) => {
   const typeColumn = data.columns.indexOf('divisionTypeId');
   const statusOf = (row: BravoVkDictionary['rows'][number]) =>
     String(row[endColumn] ?? '').trim() ? 'closed' : 'active';
-  const rows = isDivisionList
-    ? data.rows.filter((row) => {
-        const type = Number(row[typeColumn]);
-        const group = academicDivisionTypes.includes(type) ? type : 'other';
-        return !hidden.has(statusOf(row)) && !hidden.has(group);
-      })
-    : data.rows;
+  const typeIds: readonly number[] | undefined = divisionTypes.find(({ value }) => value === typeFilter)?.ids;
+  const rows =
+    isDivisionList && (statusFilter || typeIds)
+      ? data.rows.filter(
+          (row) =>
+            (!statusFilter || statusOf(row) === statusFilter) &&
+            (!typeIds || typeIds.includes(Number(row[typeColumn]))),
+        )
+      : data.rows;
   return (
     <>
-      {isDivisionList && <BravoDivisionFilters hidden={hidden} onChange={setHidden} />}
+      {isDivisionList && (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <FilterSelect
+            label={t('divisionFilters.status')}
+            allLabel={t('divisionFilters.all')}
+            value={statusFilter}
+            options={divisionStatuses.map((value) => ({ value, label: t(`divisionFilters.${value}`) }))}
+            onChange={setStatusFilter}
+          />
+          <FilterSelect
+            label={t('divisionFilters.type')}
+            allLabel={t('divisionFilters.all')}
+            value={typeFilter}
+            options={divisionTypes.map(({ value }) => ({ value, label: t(`divisionFilters.${value}`) }))}
+            onChange={setTypeFilter}
+          />
+        </div>
+      )}
       <Table>
         <TableHeader>
           <TableRow>

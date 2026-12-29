@@ -375,8 +375,6 @@
         "academic": "Academic divisions",
         "faculties": "Faculties and institutes",
         "departments": "Departments",
-        "hide": "Hide",
-        "show": "Show",
         "noMatches": "No divisions match the selected filters"
       },
       "employeeDetails": "Employee {id}",
