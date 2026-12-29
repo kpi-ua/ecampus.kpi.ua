@@ -11,9 +11,9 @@ import {
   getBravoVkCheck,
   getBravoVkDictionary,
 } from '@/actions/bravo-vk.actions';
+import { LoadingScreen } from '@/components/loading-screen';
 import { Paragraph } from '@/components/typography';
 import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { BravoVkCheck } from '@/types/models/bravo-vk';
 
@@ -47,7 +47,7 @@ export const BravoDictionary = ({ dictionary, divisionId, onDivision }: Dictiona
     retry: false,
   });
   if (isPending) {
-    return <Skeleton className="h-24" />;
+    return <LoadingScreen className="h-24" />;
   }
   if (!data) {
     return <Unavailable />;
@@ -61,7 +61,7 @@ export const BravoDictionary = ({ dictionary, divisionId, onDivision }: Dictiona
       {divisionId &&
         data.rows.length > 0 &&
         (subdivisions.isPending ? (
-          <Skeleton className="h-12" />
+          <LoadingScreen className="h-12" />
         ) : subdivisions.data ? (
           <BravoMapping
             id={divisionId}
@@ -88,7 +88,7 @@ export const BravoChecks = ({ check, onEmployee }: EmployeeProps & { check: Brav
     gcTime: 0,
   });
   if (isPending) {
-    return <Skeleton className="h-24" />;
+    return <LoadingScreen className="h-24" />;
   }
   if (!data) {
     return <Unavailable />;
@@ -109,7 +109,7 @@ export const BravoPersonnel = ({ divisionId, onEmployee }: EmployeeProps & { div
     gcTime: 0,
   });
   if (isPending) {
-    return <Skeleton className="h-24" />;
+    return <LoadingScreen className="h-24" />;
   }
   if (!data) {
     return <Unavailable />;
@@ -157,7 +157,7 @@ export const BravoReviewPanel = ({ id, onDivision }: ReviewProps) => {
     gcTime: 0,
   });
   if (isPending) {
-    return <Skeleton className="h-24" />;
+    return <LoadingScreen className="h-24" />;
   }
   if (!data) {
     return <Unavailable />;

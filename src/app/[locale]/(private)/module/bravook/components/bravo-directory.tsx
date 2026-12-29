@@ -5,10 +5,10 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { getBravoVkDictionary } from '@/actions/bravo-vk.actions';
+import { LoadingScreen } from '@/components/loading-screen';
 import { Paragraph } from '@/components/typography';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
 import { parseAsId } from '@/lib/search-params';
 
 interface Props {
@@ -24,7 +24,7 @@ export const BravoDirectory = ({ onDivision }: Props) => {
     retry: false,
   });
   if (isPending) {
-    return <Skeleton className="h-24" />;
+    return <LoadingScreen className="h-24" />;
   }
   if (!data) {
     return <Paragraph role="alert">{t('unavailable')}</Paragraph>;
