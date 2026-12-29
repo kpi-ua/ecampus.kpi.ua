@@ -15,9 +15,9 @@ import { LoadingScreen } from '@/components/loading-screen';
 import { Paragraph } from '@/components/typography';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import type { BravoVkCheck } from '@/types/models/bravo-vk';
+import { BravoVkCheck } from '@/types/models/bravo-vk';
 
-import type { BravoVkDictionaryKey } from '../constants';
+import { UKRAINIAN_ALPHABET, type BravoVkDictionaryKey } from '../constants';
 import { BravoEmployee } from './bravo-employee';
 import { BravoMapping } from './bravo-mapping';
 import { BravoVkDictionaryTable } from './bravo-vk-dictionary-table';
@@ -93,10 +93,16 @@ export const BravoChecks = ({ check, onEmployee }: EmployeeProps & { check: Brav
   if (!data) {
     return <Unavailable />;
   }
-  return <BravoVkEmployeeTable employees={data} onEmployee={onEmployee} />;
+  return (
+    <BravoVkEmployeeTable
+      employees={data}
+      onEmployee={onEmployee}
+      highlightInvalid={check === BravoVkCheck.InvalidNameCharacters}
+    />
+  );
 };
 
-const letters = ['all', ...'АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ'];
+const letters = ['all', ...UKRAINIAN_ALPHABET];
 
 export const BravoPersonnel = ({ divisionId, onEmployee }: EmployeeProps & { divisionId?: number }) => {
   const t = useTranslations('private.bravo-vk');
