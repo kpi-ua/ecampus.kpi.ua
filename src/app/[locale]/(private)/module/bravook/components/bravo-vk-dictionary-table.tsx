@@ -25,7 +25,6 @@ export const BravoVkDictionaryTable = ({ onDivision, data }: Props) => {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>№</TableHead>
           {data.columns.map((column) => (
             <TableHead key={column}>{column}</TableHead>
           ))}
@@ -33,11 +32,9 @@ export const BravoVkDictionaryTable = ({ onDivision, data }: Props) => {
       </TableHeader>
       <TableBody>
         {data.rows.map((row, index) => {
-          const number = index + 1;
           const id = onDivision ? parseAsId.parse(String(row[idColumn] ?? '')) : null;
           return (
-            <TableRow key={number}>
-              <TableCell>{number}</TableCell>
+            <TableRow key={index}>
               {data.columns.map((column, cell) => {
                 const value = row[cell] == null || row[cell] === '' ? EMPTY_VALUE : String(row[cell]);
                 return (
