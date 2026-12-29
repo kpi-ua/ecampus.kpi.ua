@@ -56,3 +56,10 @@ export interface BravoReview {
     action: 'current' | 'blocked' | 'add' | 'update';
   }[];
 }
+
+export interface BravoDirectoryRow {
+  divisionId: number;
+  abbreviation: string | null;
+  dcSubdivisionId: number;
+  divisionName: string | null;
+}

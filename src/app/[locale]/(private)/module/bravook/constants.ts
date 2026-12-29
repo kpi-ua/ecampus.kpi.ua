@@ -37,6 +37,7 @@ export const sectionPaths = {
 
 export const getEmployeePath = (id: number) => `${sectionPaths.personnel}/${id}`;
 export const getDivisionPath = (id: number) => `${BRAVO_VK_PATH}/dictionaries/divisions/${id}`;
+export const getFacultyDepartmentsPath = (id: number) => `${BRAVO_VK_PATH}/personnel/divisions/faculties/${id}`;
 export const getDivisionStaffPath = (id: number) => `${BRAVO_VK_PATH}/personnel/divisions/${id}`;
 
 const faculties = [150357, 152689];

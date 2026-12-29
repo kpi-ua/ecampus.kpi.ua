@@ -12,6 +12,7 @@ import { campusFetch } from '@/lib/client';
 import {
   type BravoReview,
   type BravoChange,
+  type BravoDirectoryRow,
   type BravoSubdivision,
   BravoVkCheck,
   type BravoVkDictionary,
@@ -81,6 +82,14 @@ export const browseBravoEmployees = async (divisionId?: number) => {
 export const getBravoReview = async (id: number) => {
   validateId(id);
   return readBravoVk<BravoReview>(`/bravo-vk/employees/${id}`);
+};
+
+export const getBravoDirectory = async (facultyId?: number) => {
+  if (facultyId !== undefined) {
+    validateId(facultyId);
+    return readBravoVk<BravoDirectoryRow[]>(`/bravo-vk/faculties/${facultyId}/departments`);
+  }
+  return readBravoVk<BravoDirectoryRow[]>('/bravo-vk/faculties');
 };
 
 export const getBravoSubdivisions = async () => readBravoVk<BravoSubdivision[]>('/bravo-vk/subdivisions');

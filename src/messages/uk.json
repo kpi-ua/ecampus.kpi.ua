@@ -402,6 +402,9 @@
       "update": "Оновити",
       "campusDivision": "Підрозділ Кампусу",
       "dictionaries": "Довідники",
+      "directoryTitle": "Довідник підрозділів",
+      "facultyDepartments": "Кафедри факультету або інституту {id}",
+      "goTo": "Перейти",
       "divisionDetails": "Підрозділ {id}",
       "emptyDictionary": "Записів у довіднику не знайдено",
       "dictionary": {

@@ -11,7 +11,7 @@ type Props =
   | { kind: 'dictionary'; dictionary: BravoVkDictionaryKey; divisionId?: number }
   | { kind: 'check'; check: BravoVkCheck }
   | { kind: 'search' }
-  | { kind: 'divisions' }
+  | { kind: 'divisions'; facultyId?: number }
   | { kind: 'alphabet'; letter?: string; divisionId?: number }
   | { kind: 'employee'; id: number };
 
@@ -24,7 +24,7 @@ export const BravoVkContent = (props: Props) => {
     case 'search':
       return <BravoVkSearch />;
     case 'divisions':
-      return <BravoDirectory />;
+      return <BravoDirectory facultyId={props.facultyId} />;
     case 'alphabet':
       return <BravoPersonnel divisionId={props.divisionId} letter={props.letter} />;
     case 'employee':

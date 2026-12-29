@@ -402,6 +402,9 @@
       "update": "Update",
       "campusDivision": "Campus subdivision",
       "dictionaries": "Dictionaries",
+      "directoryTitle": "Division directory",
+      "facultyDepartments": "Departments of faculty or institute {id}",
+      "goTo": "Go to",
       "divisionDetails": "Division {id}",
       "emptyDictionary": "No dictionary entries found",
       "dictionary": {

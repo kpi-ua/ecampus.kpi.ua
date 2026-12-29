@@ -22,7 +22,13 @@ export const BravoNavigation = ({ children }: { children: ReactNode }) => {
   const t = useTranslations('private.bravo-vk');
   const modules = useTranslations('global.modules');
   const router = useRouter();
-  const { section, view, id, letter } = useParams<{ section: string; view: string; id?: string; letter?: string }>();
+  const { section, view, id, letter, facultyId } = useParams<{
+    section: string;
+    view: string;
+    id?: string;
+    letter?: string;
+    facultyId?: string;
+  }>();
   const active = bravoVkSections.find((value) => value === section);
   if (!active) {
     return children;
@@ -44,6 +50,10 @@ export const BravoNavigation = ({ children }: { children: ReactNode }) => {
     [sectionPaths[active], t(active)],
   ];
   let title = selected.label;
+  if (facultyId) {
+    breadcrumbs.push([`${base}/${view}`, title]);
+    title = t('facultyDepartments', { id: facultyId });
+  }
   if (id) {
     breadcrumbs.push([`${base}/${view}`, title]);
     title = view === 'alphabet' ? id : view === 'search' ? t('employeeDetails', { id }) : t('divisionDetails', { id });
