@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { useTranslations, useLocale } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import {
@@ -12,12 +12,9 @@ import {
   getBravoVkDictionary,
 } from '@/actions/bravo-vk.actions';
 import { Paragraph } from '@/components/typography';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useServerErrorToast } from '@/hooks/use-server-error-toast';
-import { saveAsBlob } from '@/lib/save-as-blob';
 import type { BravoVkCheck } from '@/types/models/bravo-vk';
 
 import type { BravoVkDictionaryKey } from '../constants';
@@ -90,30 +87,12 @@ interface EmployeeProps {
 }
 
 export const BravoChecks = ({ check, onEmployee }: EmployeeProps & { check: BravoVkCheck }) => {
-  const locale = useLocale();
-  const t = useTranslations('private.bravo-vk');
-  const { errorToast } = useServerErrorToast();
-  const [exporting, setExporting] = useState(false);
   const { data, isPending } = useQuery({
     queryKey: ['bravook', 'checks', check],
     queryFn: () => getBravoVkCheck(check),
     retry: false,
     gcTime: 0,
   });
-  const handleExport = async () => {
-    setExporting(true);
-    try {
-      const response = await fetch(`/api/bravo-vk/export/${locale}/${check}`);
-      if (!response.ok) {
-        throw new Error('Export failed');
-      }
-      await saveAsBlob(response, `bravo-vk-${check}.csv`);
-    } catch {
-      errorToast();
-    } finally {
-      setExporting(false);
-    }
-  };
   if (isPending) {
     return <Skeleton className="h-24" />;
   }
@@ -121,14 +100,7 @@ export const BravoChecks = ({ check, onEmployee }: EmployeeProps & { check: Brav
     return <Unavailable />;
   }
   return (
-    <>
-      {data.length > 0 && (
-        <Button variant="secondary" loading={exporting} onClick={handleExport}>
-          {t('export')}
-        </Button>
-      )}
-      <BravoRows rows={data}>{(rows) => <BravoVkEmployeeTable employees={rows} onEmployee={onEmployee} />}</BravoRows>
-    </>
+    <BravoRows rows={data}>{(rows) => <BravoVkEmployeeTable employees={rows} onEmployee={onEmployee} />}</BravoRows>
   );
 };
 

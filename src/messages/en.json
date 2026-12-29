@@ -417,8 +417,7 @@
       "middleName": "Middle name",
       "empty": "No employees found",
       "employeeName": "Employee name",
-      "search": "Search",
-      "export": "Export CSV"
+      "search": "Search"
     },
     "deans-office": {
       "title": "Dean’s office",

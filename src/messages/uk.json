@@ -417,8 +417,7 @@
       "middleName": "По батькові",
       "empty": "Працівників не знайдено",
       "employeeName": "ПІБ працівника",
-      "search": "Пошук",
-      "export": "Експорт CSV"
+      "search": "Пошук"
     },
     "deans-office": {
       "title": "Деканат",
