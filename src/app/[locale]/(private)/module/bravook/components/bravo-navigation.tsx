@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useParams } from 'next/navigation';
+import { useParams, useSelectedLayoutSegments } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import { SubLayout } from '@/app/[locale]/(private)/sub-layout';
@@ -22,9 +22,8 @@ export const BravoNavigation = ({ children }: { children: ReactNode }) => {
   const t = useTranslations('private.bravo-vk');
   const modules = useTranslations('global.modules');
   const router = useRouter();
-  const { section, view, id, letter, facultyId } = useParams<{
-    section: string;
-    view: string;
+  const [section, view] = useSelectedLayoutSegments();
+  const { id, letter, facultyId } = useParams<{
     id?: string;
     letter?: string;
     facultyId?: string;

@@ -4,6 +4,8 @@ import type { ReactNode } from 'react';
 
 import type { LocaleProps } from '@/types/locale-props';
 
+import { BravoNavigation } from './components/bravo-navigation';
+
 export const generateMetadata = async ({ params }: LocaleProps) => {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'global.modules' });
@@ -14,5 +16,5 @@ export default function BravoVkLayout({ children }: { children: ReactNode }) {
   if (process.env.APP_ENV !== 'development') {
     notFound();
   }
-  return children;
+  return <BravoNavigation>{children}</BravoNavigation>;
 }
