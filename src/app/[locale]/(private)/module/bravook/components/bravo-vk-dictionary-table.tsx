@@ -1,18 +1,20 @@
 import { useTranslations } from 'next-intl';
 
 import { Paragraph } from '@/components/typography';
-import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Link } from '@/i18n/routing';
 import { EMPTY_VALUE } from '@/lib/constants/common';
 import { parseAsId } from '@/lib/search-params';
 import { type BravoVkDictionary } from '@/types/models/bravo-vk';
 
+import { getDivisionPath } from '../constants';
+
 interface Props {
-  onDivision?: (id: number) => void;
+  linkDivisions: boolean;
   data: BravoVkDictionary;
 }
 
-export const BravoVkDictionaryTable = ({ onDivision, data }: Props) => {
+export const BravoVkDictionaryTable = ({ linkDivisions, data }: Props) => {
   const t = useTranslations('private.bravo-vk');
 
   if (data.rows.length === 0) {
@@ -32,17 +34,21 @@ export const BravoVkDictionaryTable = ({ onDivision, data }: Props) => {
       </TableHeader>
       <TableBody>
         {data.rows.map((row, index) => {
-          const id = onDivision ? parseAsId.parse(String(row[idColumn] ?? '')) : null;
+          const id = linkDivisions ? parseAsId.parse(String(row[idColumn] ?? '')) : null;
           return (
             <TableRow key={index}>
               {data.columns.map((column, cell) => {
                 const value = row[cell] == null || row[cell] === '' ? EMPTY_VALUE : String(row[cell]);
                 return (
                   <TableCell key={column}>
-                    {onDivision && id && column === 'divisionName' ? (
-                      <Button size="small" variant="tertiary" onClick={() => onDivision(id)}>
+                    {linkDivisions && id && column === 'divisionName' ? (
+                      <Link
+                        prefetch={false}
+                        className="text-basic-blue underline underline-offset-2"
+                        href={getDivisionPath(id)}
+                      >
                         {value}
-                      </Button>
+                      </Link>
                     ) : (
                       value
                     )}

@@ -1,20 +1,19 @@
 import { useTranslations } from 'next-intl';
 
 import { Paragraph } from '@/components/typography';
-import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Link } from '@/i18n/routing';
 import { EMPTY_VALUE } from '@/lib/constants/common';
 import { type BravoVkEmployee } from '@/types/models/bravo-vk';
 
-import { allowedNameCharacters } from '../constants';
+import { allowedNameCharacters, getEmployeePath } from '../constants';
 
 interface Props {
   highlightInvalid?: boolean;
-  onEmployee: (id: number) => void;
   employees: BravoVkEmployee[];
 }
 
-export const BravoVkEmployeeTable = ({ onEmployee, employees, highlightInvalid = false }: Props) => {
+export const BravoVkEmployeeTable = ({ employees, highlightInvalid = false }: Props) => {
   const t = useTranslations('private.bravo-vk');
 
   const renderName = (name: string) => {
@@ -56,9 +55,13 @@ export const BravoVkEmployeeTable = ({ onEmployee, employees, highlightInvalid =
           <TableRow key={employee.id}>
             <TableCell>{employee.id}</TableCell>
             <TableCell>
-              <Button size="small" variant="tertiary" onClick={() => onEmployee(employee.id)}>
+              <Link
+                prefetch={false}
+                className="text-basic-blue underline underline-offset-2"
+                href={getEmployeePath(employee.id)}
+              >
                 {employee.lastName ? renderName(employee.lastName) : employee.id}
-              </Button>
+              </Link>
             </TableCell>
             <TableCell>{renderName(employee.firstName)}</TableCell>
             <TableCell>{renderName(employee.middleName)}</TableCell>

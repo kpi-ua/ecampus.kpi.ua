@@ -12,11 +12,7 @@ import { type BravoVkEmployee } from '@/types/models/bravo-vk';
 
 import { BravoVkEmployeeTable } from './bravo-vk-employee-table';
 
-interface Props {
-  onEmployee: (id: number) => void;
-}
-
-export const BravoVkSearch = ({ onEmployee }: Props) => {
+export const BravoVkSearch = () => {
   const t = useTranslations('private.bravo-vk');
   const { errorToast } = useServerErrorToast();
   const [name, setName] = useState('');
@@ -53,7 +49,7 @@ export const BravoVkSearch = ({ onEmployee }: Props) => {
           {t('search')}
         </Button>
       </form>
-      {employees && <BravoVkEmployeeTable onEmployee={onEmployee} employees={employees} />}
+      {employees && <BravoVkEmployeeTable employees={employees} />}
     </>
   );
 };

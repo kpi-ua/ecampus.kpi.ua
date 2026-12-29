@@ -18,7 +18,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useRouter } from '@/i18n/routing';
 import { BravoVkCheck } from '@/types/models/bravo-vk';
 
-import { BRAVO_VK_PATH, letters, type BravoVkDictionaryKey } from '../constants';
+import { getDivisionStaffPath, BRAVO_VK_PATH, letters, type BravoVkDictionaryKey } from '../constants';
 import { BravoEmployee } from './bravo-employee';
 import { BravoMapping } from './bravo-mapping';
 import { BravoVkDictionaryTable } from './bravo-vk-dictionary-table';
@@ -32,10 +32,9 @@ const Unavailable = () => {
 interface DictionaryProps {
   dictionary: BravoVkDictionaryKey;
   divisionId?: number;
-  onDivision: (id: number) => void;
 }
 
-export const BravoDictionary = ({ dictionary, divisionId, onDivision }: DictionaryProps) => {
+export const BravoDictionary = ({ dictionary, divisionId }: DictionaryProps) => {
   const { data, isPending } = useQuery({
     queryKey: divisionId ? ['bravook', 'division', divisionId] : ['bravook', 'dictionary', dictionary],
     queryFn: () => getBravoVkDictionary(dictionary, divisionId),
@@ -55,21 +54,13 @@ export const BravoDictionary = ({ dictionary, divisionId, onDivision }: Dictiona
   }
   return (
     <>
-      <BravoVkDictionaryTable
-        data={data}
-        onDivision={dictionary === 'divisions' && !divisionId ? onDivision : undefined}
-      />
+      <BravoVkDictionaryTable data={data} linkDivisions={dictionary === 'divisions' && !divisionId} />
       {divisionId &&
         data.rows.length > 0 &&
         (subdivisions.isPending ? (
           <LoadingScreen className="h-12" />
         ) : subdivisions.data ? (
-          <BravoMapping
-            id={divisionId}
-            subdivisions={subdivisions.data}
-            onSaved={subdivisions.refetch}
-            onStaff={onDivision}
-          />
+          <BravoMapping id={divisionId} subdivisions={subdivisions.data} onSaved={subdivisions.refetch} />
         ) : (
           <Unavailable />
         ))}
@@ -77,11 +68,7 @@ export const BravoDictionary = ({ dictionary, divisionId, onDivision }: Dictiona
   );
 };
 
-interface EmployeeProps {
-  onEmployee: (id: number) => void;
-}
-
-export const BravoChecks = ({ check, onEmployee }: EmployeeProps & { check: BravoVkCheck }) => {
+export const BravoChecks = ({ check }: { check: BravoVkCheck }) => {
   const { data, isPending } = useQuery({
     queryKey: ['bravook', 'checks', check],
     queryFn: () => getBravoVkCheck(check),
@@ -97,24 +84,18 @@ export const BravoChecks = ({ check, onEmployee }: EmployeeProps & { check: Brav
   return (
     <BravoVkEmployeeTable
       employees={data}
-      onEmployee={onEmployee}
+
       highlightInvalid={check === BravoVkCheck.InvalidNameCharacters}
     />
   );
 };
 
-export const BravoPersonnel = ({
-  divisionId,
-  letter = 'all',
-  onEmployee,
-}: EmployeeProps & { divisionId?: number; letter?: string }) => {
+export const BravoPersonnel = ({ divisionId, letter = 'all' }: { divisionId?: number; letter?: string }) => {
   const t = useTranslations('private.bravo-vk');
   const [filter, setFilter] = useState('');
   const router = useRouter();
   const handleLetterChange = (value: string) => {
-    const base = divisionId
-      ? `${BRAVO_VK_PATH}/personnel/divisions/${divisionId}`
-      : `${BRAVO_VK_PATH}/personnel/alphabet`;
+    const base = divisionId ? getDivisionStaffPath(divisionId) : `${BRAVO_VK_PATH}/personnel/alphabet`;
     router.push(value === 'all' ? base : `${base}/${value}`);
   };
   const { data, isPending } = useQuery({
@@ -151,7 +132,7 @@ export const BravoPersonnel = ({
           value={filter}
           onChange={(event) => setFilter(event.target.value)}
         />
-        <BravoVkEmployeeTable employees={matches} onEmployee={onEmployee} />
+        <BravoVkEmployeeTable employees={matches} />
       </TabsContent>
     </Tabs>
   );
@@ -159,10 +140,9 @@ export const BravoPersonnel = ({
 
 interface ReviewProps {
   id: number;
-  onDivision: (id: number) => void;
 }
 
-export const BravoReviewPanel = ({ id, onDivision }: ReviewProps) => {
+export const BravoReviewPanel = ({ id }: ReviewProps) => {
   const { data, isPending, refetch } = useQuery({
     queryKey: ['bravook', 'employee', id],
     queryFn: () => getBravoReview(id),
@@ -175,5 +155,5 @@ export const BravoReviewPanel = ({ id, onDivision }: ReviewProps) => {
   if (!data) {
     return <Unavailable />;
   }
-  return <BravoEmployee review={data} onSaved={refetch} onDivision={onDivision} />;
+  return <BravoEmployee review={data} onSaved={refetch} />;
 };

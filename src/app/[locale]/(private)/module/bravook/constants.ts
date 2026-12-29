@@ -34,3 +34,7 @@ export const sectionPaths = {
   personnel: `${BRAVO_VK_PATH}/personnel/search`,
   checks: `${BRAVO_VK_PATH}/checks/${dash(BravoVkCheck.MissingSex)}`,
 };
+
+export const getEmployeePath = (id: number) => `${sectionPaths.personnel}/${id}`;
+export const getDivisionPath = (id: number) => `${BRAVO_VK_PATH}/dictionaries/divisions/${id}`;
+export const getDivisionStaffPath = (id: number) => `${BRAVO_VK_PATH}/personnel/divisions/${id}`;

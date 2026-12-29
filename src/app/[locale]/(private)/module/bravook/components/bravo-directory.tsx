@@ -7,15 +7,13 @@ import { useState } from 'react';
 import { getBravoVkDictionary } from '@/actions/bravo-vk.actions';
 import { LoadingScreen } from '@/components/loading-screen';
 import { Paragraph } from '@/components/typography';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Link } from '@/i18n/routing';
 import { parseAsId } from '@/lib/search-params';
 
-interface Props {
-  onDivision: (id: number) => void;
-}
+import { getDivisionStaffPath } from '../constants';
 
-export const BravoDirectory = ({ onDivision }: Props) => {
+export const BravoDirectory = () => {
   const t = useTranslations('private.bravo-vk');
   const [filter, setFilter] = useState('');
   const { data, isPending } = useQuery({
@@ -48,9 +46,13 @@ export const BravoDirectory = ({ onDivision }: Props) => {
       <ul className="divide-y">
         {units.map((unit) => (
           <li key={unit.id}>
-            <Button variant="tertiary" className="text-left whitespace-normal" onClick={() => onDivision(unit.id)}>
+            <Link
+              prefetch={false}
+              className="text-basic-blue underline underline-offset-2"
+              href={getDivisionStaffPath(unit.id)}
+            >
               {unit.name} ({unit.id})
-            </Button>
+            </Link>
           </li>
         ))}
         {!units.length && <li>{t('emptyDictionary')}</li>}

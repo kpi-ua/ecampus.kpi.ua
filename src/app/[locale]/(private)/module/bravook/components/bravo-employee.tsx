@@ -8,17 +8,19 @@ import { Heading3, Paragraph } from '@/components/typography';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useServerErrorToast } from '@/hooks/use-server-error-toast';
+import { Link } from '@/i18n/routing';
 import { EMPTY_VALUE } from '@/lib/constants/common';
 import { formatDate } from '@/lib/utils';
 import type { BravoChange, BravoReview } from '@/types/models/bravo-vk';
 
+import { getDivisionPath } from '../constants';
+
 interface Props {
   onSaved: () => Promise<unknown>;
-  onDivision: (id: number) => void;
   review: BravoReview;
 }
 
-export const BravoEmployee = ({ onSaved, onDivision, review }: Props) => {
+export const BravoEmployee = ({ onSaved, review }: Props) => {
   const { person, campusId, account, conflict, candidates, jobs } = review;
   const t = useTranslations('private.bravo-vk');
 
@@ -86,9 +88,13 @@ export const BravoEmployee = ({ onSaved, onDivision, review }: Props) => {
                 <TableCell>{work.document || EMPTY_VALUE}</TableCell>
                 <TableCell>
                   {work.divisionId > 0 ? (
-                    <Button size="small" variant="tertiary" onClick={() => onDivision(work.divisionId)}>
+                    <Link
+                      prefetch={false}
+                      className="text-basic-blue underline underline-offset-2"
+                      href={getDivisionPath(work.divisionId)}
+                    >
                       {subdivision ?? t('divisionDetails', { id: work.divisionId })}
-                    </Button>
+                    </Link>
                   ) : (
                     EMPTY_VALUE
                   )}

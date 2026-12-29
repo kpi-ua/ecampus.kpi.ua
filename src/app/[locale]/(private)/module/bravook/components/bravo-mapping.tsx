@@ -8,16 +8,18 @@ import { Paragraph } from '@/components/typography';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useServerErrorToast } from '@/hooks/use-server-error-toast';
+import { Link } from '@/i18n/routing';
 import type { BravoSubdivision } from '@/types/models/bravo-vk';
+
+import { getDivisionStaffPath } from '../constants';
 
 interface Props {
   onSaved: () => Promise<unknown>;
-  onStaff: (id: number) => void;
   id: number;
   subdivisions: BravoSubdivision[];
 }
 
-export const BravoMapping = ({ onSaved, onStaff, id, subdivisions }: Props) => {
+export const BravoMapping = ({ onSaved, id, subdivisions }: Props) => {
   const t = useTranslations('private.bravo-vk');
 
   const { errorToast } = useServerErrorToast();
@@ -40,9 +42,9 @@ export const BravoMapping = ({ onSaved, onStaff, id, subdivisions }: Props) => {
   };
   return (
     <>
-      <Button size="small" variant="tertiary" onClick={() => onStaff(id)}>
+      <Link prefetch={false} className="text-basic-blue underline underline-offset-2" href={getDivisionStaffPath(id)}>
         {t('personnel')}
-      </Button>
+      </Link>
       {mapped.length ? (
         <Paragraph>
           {t('campusDivision')} · {mapped.map((row) => row.name).join(', ')}
