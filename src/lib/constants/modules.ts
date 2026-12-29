@@ -43,7 +43,7 @@ export const MODULES: Module[] = [
   { name: 'zavkaf', isExternal: true },
   { name: 'dean', isExternal: false },
   { name: 'ekk', isExternal: true },
-  { name: 'bravook', isExternal: true },
+  { name: 'bravook', isExternal: true, legacyPath: 'tutor/index.php?mode=bravook' },
   { name: 'yiystat', isExternal: false },
   { name: 'adminpanel', isExternal: true },
   { name: 'mob', isExternal: true },
