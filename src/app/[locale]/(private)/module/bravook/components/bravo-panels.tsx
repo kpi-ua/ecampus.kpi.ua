@@ -20,7 +20,6 @@ import type { BravoVkCheck } from '@/types/models/bravo-vk';
 import type { BravoVkDictionaryKey } from '../constants';
 import { BravoEmployee } from './bravo-employee';
 import { BravoMapping } from './bravo-mapping';
-import { BravoRows } from './bravo-rows';
 import { BravoVkDictionaryTable } from './bravo-vk-dictionary-table';
 import { BravoVkEmployeeTable } from './bravo-vk-employee-table';
 
@@ -55,15 +54,10 @@ export const BravoDictionary = ({ dictionary, divisionId, onDivision }: Dictiona
   }
   return (
     <>
-      <BravoRows rows={data.rows}>
-        {(rows, offset) => (
-          <BravoVkDictionaryTable
-            data={{ ...data, rows }}
-            offset={offset}
-            onDivision={dictionary === 'divisions' && !divisionId ? onDivision : undefined}
-          />
-        )}
-      </BravoRows>
+      <BravoVkDictionaryTable
+        data={data}
+        onDivision={dictionary === 'divisions' && !divisionId ? onDivision : undefined}
+      />
       {divisionId &&
         data.rows.length > 0 &&
         (subdivisions.isPending ? (
@@ -99,9 +93,7 @@ export const BravoChecks = ({ check, onEmployee }: EmployeeProps & { check: Brav
   if (!data) {
     return <Unavailable />;
   }
-  return (
-    <BravoRows rows={data}>{(rows) => <BravoVkEmployeeTable employees={rows} onEmployee={onEmployee} />}</BravoRows>
-  );
+  return <BravoVkEmployeeTable employees={data} onEmployee={onEmployee} />;
 };
 
 const letters = ['all', ...'АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ'];
@@ -145,9 +137,7 @@ export const BravoPersonnel = ({ divisionId, onEmployee }: EmployeeProps & { div
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
           />
-          <BravoRows key={query} rows={matches}>
-            {(rows) => <BravoVkEmployeeTable employees={rows} onEmployee={onEmployee} />}
-          </BravoRows>
+          <BravoVkEmployeeTable employees={matches} onEmployee={onEmployee} />
         </TabsContent>
       ))}
     </Tabs>

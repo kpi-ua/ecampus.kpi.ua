@@ -10,10 +10,9 @@ import { type BravoVkDictionary } from '@/types/models/bravo-vk';
 interface Props {
   onDivision?: (id: number) => void;
   data: BravoVkDictionary;
-  offset: number;
 }
 
-export const BravoVkDictionaryTable = ({ onDivision, data, offset }: Props) => {
+export const BravoVkDictionaryTable = ({ onDivision, data }: Props) => {
   const t = useTranslations('private.bravo-vk');
 
   if (data.rows.length === 0) {
@@ -34,7 +33,7 @@ export const BravoVkDictionaryTable = ({ onDivision, data, offset }: Props) => {
       </TableHeader>
       <TableBody>
         {data.rows.map((row, index) => {
-          const number = offset + index + 1;
+          const number = index + 1;
           const id = onDivision ? parseAsId.parse(String(row[idColumn] ?? '')) : null;
           return (
             <TableRow key={number}>

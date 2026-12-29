@@ -368,8 +368,6 @@
     "bravo-vk": {
       "alphabet": "By surname",
       "all": "All",
-      "previous": "Previous",
-      "next": "Next",
       "unavailable": "Could not load Bravo VK data. Please try again.",
       "campusId": "Campus employee ID",
       "account": "Account",

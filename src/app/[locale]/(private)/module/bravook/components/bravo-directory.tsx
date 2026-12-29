@@ -11,8 +11,6 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { parseAsId } from '@/lib/search-params';
 
-import { BravoRows } from './bravo-rows';
-
 interface Props {
   onDivision: (id: number) => void;
 }
@@ -47,20 +45,16 @@ export const BravoDirectory = ({ onDivision }: Props) => {
         value={filter}
         onChange={(event) => setFilter(event.target.value)}
       />
-      <BravoRows key={query} rows={units}>
-        {(rows) => (
-          <ul className="divide-y">
-            {rows.map((unit) => (
-              <li key={unit.id}>
-                <Button variant="tertiary" className="text-left whitespace-normal" onClick={() => onDivision(unit.id)}>
-                  {unit.name} ({unit.id})
-                </Button>
-              </li>
-            ))}
-            {!rows.length && <li>{t('emptyDictionary')}</li>}
-          </ul>
-        )}
-      </BravoRows>
+      <ul className="divide-y">
+        {units.map((unit) => (
+          <li key={unit.id}>
+            <Button variant="tertiary" className="text-left whitespace-normal" onClick={() => onDivision(unit.id)}>
+              {unit.name} ({unit.id})
+            </Button>
+          </li>
+        ))}
+        {!units.length && <li>{t('emptyDictionary')}</li>}
+      </ul>
     </>
   );
 };
