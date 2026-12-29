@@ -14,12 +14,11 @@ import type { BravoSubdivision } from '@/types/models/bravo-vk';
 import { getDivisionStaffPath } from '../constants';
 
 interface Props {
-  onSaved: () => Promise<unknown>;
   id: number;
   subdivisions: BravoSubdivision[];
 }
 
-export const BravoMapping = ({ onSaved, id, subdivisions }: Props) => {
+export const BravoMapping = ({ id, subdivisions }: Props) => {
   const t = useTranslations('private.bravo-vk');
 
   const { errorToast } = useServerErrorToast();
@@ -34,7 +33,6 @@ export const BravoMapping = ({ onSaved, id, subdivisions }: Props) => {
     startTransition(async () => {
       try {
         await mapBravoDivision(id, Number(selected));
-        await onSaved();
       } catch {
         errorToast();
       }

@@ -4,13 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
-import {
-  browseBravoEmployees,
-  getBravoReview,
-  getBravoSubdivisions,
-  getBravoVkCheck,
-  getBravoVkDictionary,
-} from '@/actions/bravo-vk.actions';
+import { browseBravoEmployees, getBravoReview, getBravoVkCheck } from '@/actions/bravo-vk.actions';
 import { LoadingScreen } from '@/components/loading-screen';
 import { Paragraph } from '@/components/typography';
 import { Input } from '@/components/ui/input';
@@ -18,54 +12,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useRouter } from '@/i18n/routing';
 import { BravoVkCheck } from '@/types/models/bravo-vk';
 
-import { getDivisionStaffPath, BRAVO_VK_PATH, letters, type BravoVkDictionaryKey } from '../constants';
+import { getDivisionStaffPath, BRAVO_VK_PATH, letters } from '../constants';
 import { BravoEmployee } from './bravo-employee';
-import { BravoMapping } from './bravo-mapping';
-import { BravoVkDictionaryTable } from './bravo-vk-dictionary-table';
 import { BravoVkEmployeeTable } from './bravo-vk-employee-table';
 
 const Unavailable = () => {
   const t = useTranslations('private.bravo-vk');
   return <Paragraph role="alert">{t('unavailable')}</Paragraph>;
-};
-
-interface DictionaryProps {
-  dictionary: BravoVkDictionaryKey;
-  divisionId?: number;
-}
-
-export const BravoDictionary = ({ dictionary, divisionId }: DictionaryProps) => {
-  const { data, isPending } = useQuery({
-    queryKey: divisionId ? ['bravook', 'division', divisionId] : ['bravook', 'dictionary', dictionary],
-    queryFn: () => getBravoVkDictionary(dictionary, divisionId),
-    retry: false,
-  });
-  const subdivisions = useQuery({
-    queryKey: ['bravook', 'subdivisions'],
-    queryFn: () => getBravoSubdivisions(),
-    enabled: !!divisionId,
-    retry: false,
-  });
-  if (isPending) {
-    return <LoadingScreen className="h-24" />;
-  }
-  if (!data) {
-    return <Unavailable />;
-  }
-  return (
-    <>
-      <BravoVkDictionaryTable data={data} isDivisionList={dictionary === 'divisions' && !divisionId} />
-      {divisionId &&
-        data.rows.length > 0 &&
-        (subdivisions.isPending ? (
-          <LoadingScreen className="h-12" />
-        ) : subdivisions.data ? (
-          <BravoMapping id={divisionId} subdivisions={subdivisions.data} onSaved={subdivisions.refetch} />
-        ) : (
-          <Unavailable />
-        ))}
-    </>
-  );
 };
 
 export const BravoChecks = ({ check }: { check: BravoVkCheck }) => {

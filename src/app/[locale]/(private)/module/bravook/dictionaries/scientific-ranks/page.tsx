@@ -1,5 +1,39 @@
-import { BravoDictionary } from '../../components/bravo-panels';
+import { getTranslations } from 'next-intl/server';
 
-export default function Page() {
-  return <BravoDictionary dictionary="scientific-ranks" />;
+import { getBravoVkDictionary } from '@/actions/bravo-vk.actions';
+import { Paragraph } from '@/components/typography';
+import { Table, TableHeader, TableHead, TableRow, TableBody, TableCell } from '@/components/ui/table';
+import { EMPTY_VALUE } from '@/lib/constants/common';
+
+const INTL_NAMESPACE = 'private.bravo-vk';
+
+export default async function Page() {
+  const [t, rows] = await Promise.all([
+    getTranslations(INTL_NAMESPACE),
+    getBravoVkDictionary('scientific-ranks').catch(() => null),
+  ]);
+  if (!rows) {
+    return <Paragraph role="alert">{t('unavailable')}</Paragraph>;
+  }
+  if (!rows.length) {
+    return <Paragraph className="my-0 py-8 text-center text-muted-foreground">{t('emptyDictionary')}</Paragraph>;
+  }
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>scientificRankId</TableHead>
+          <TableHead>scientificRankName</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {rows.map((row, index) => (
+          <TableRow key={row.scientificRankId || index}>
+            <TableCell>{row.scientificRankId || EMPTY_VALUE}</TableCell>
+            <TableCell>{row.scientificRankName || EMPTY_VALUE}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
 }
