@@ -58,16 +58,7 @@ export const BravoVkDictionaryTable = ({ isDivisionList, data }: Props) => {
             const status = isDivisionList ? statusOf(row) : null;
             const id = isDivisionList ? parseAsId.parse(String(row[idColumn] ?? '')) : null;
             return (
-              <TableRow
-                key={id ?? index}
-                className={
-                  status
-                    ? status === 'active'
-                      ? 'bg-green-50 hover:bg-green-100'
-                      : 'bg-orange-50 hover:bg-orange-100'
-                    : undefined
-                }
-              >
+              <TableRow key={id ?? index}>
                 {status && (
                   <TableCell>
                     <Badge variant={status === 'active' ? 'success' : 'error'}>{t(`divisionFilters.${status}`)}</Badge>
