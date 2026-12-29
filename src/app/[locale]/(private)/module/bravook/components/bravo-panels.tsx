@@ -15,9 +15,10 @@ import { LoadingScreen } from '@/components/loading-screen';
 import { Paragraph } from '@/components/typography';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useRouter } from '@/i18n/routing';
 import { BravoVkCheck } from '@/types/models/bravo-vk';
 
-import { UKRAINIAN_ALPHABET, type BravoVkDictionaryKey } from '../constants';
+import { BRAVO_VK_PATH, letters, type BravoVkDictionaryKey } from '../constants';
 import { BravoEmployee } from './bravo-employee';
 import { BravoMapping } from './bravo-mapping';
 import { BravoVkDictionaryTable } from './bravo-vk-dictionary-table';
@@ -102,12 +103,20 @@ export const BravoChecks = ({ check, onEmployee }: EmployeeProps & { check: Brav
   );
 };
 
-const letters = ['all', ...UKRAINIAN_ALPHABET];
-
-export const BravoPersonnel = ({ divisionId, onEmployee }: EmployeeProps & { divisionId?: number }) => {
+export const BravoPersonnel = ({
+  divisionId,
+  letter = 'all',
+  onEmployee,
+}: EmployeeProps & { divisionId?: number; letter?: string }) => {
   const t = useTranslations('private.bravo-vk');
   const [filter, setFilter] = useState('');
-  const [letter, setLetter] = useState('all');
+  const router = useRouter();
+  const handleLetterChange = (value: string) => {
+    const base = divisionId
+      ? `${BRAVO_VK_PATH}/personnel/divisions/${divisionId}`
+      : `${BRAVO_VK_PATH}/personnel/alphabet`;
+    router.push(value === 'all' ? base : `${base}/${value}`);
+  };
   const { data, isPending } = useQuery({
     queryKey: ['bravook', 'employees', divisionId],
     queryFn: () => browseBravoEmployees(divisionId),
@@ -127,7 +136,7 @@ export const BravoPersonnel = ({ divisionId, onEmployee }: EmployeeProps & { div
       [e.lastName, e.firstName, e.middleName].join(' ').toLowerCase().includes(query),
   );
   return (
-    <Tabs value={letter} onValueChange={setLetter}>
+    <Tabs value={letter} activationMode="manual" onValueChange={handleLetterChange}>
       <TabsList size="small" className="flex-wrap justify-start" aria-label={t('alphabet')}>
         {letters.map((value) => (
           <TabsTrigger key={value} value={value}>
@@ -135,17 +144,15 @@ export const BravoPersonnel = ({ divisionId, onEmployee }: EmployeeProps & { div
           </TabsTrigger>
         ))}
       </TabsList>
-      {letters.map((value) => (
-        <TabsContent key={value} value={value}>
-          <Input
-            aria-label={t('search')}
-            placeholder={t('search')}
-            value={filter}
-            onChange={(event) => setFilter(event.target.value)}
-          />
-          <BravoVkEmployeeTable employees={matches} onEmployee={onEmployee} />
-        </TabsContent>
-      ))}
+      <TabsContent value={letter}>
+        <Input
+          aria-label={t('search')}
+          placeholder={t('search')}
+          value={filter}
+          onChange={(event) => setFilter(event.target.value)}
+        />
+        <BravoVkEmployeeTable employees={matches} onEmployee={onEmployee} />
+      </TabsContent>
     </Tabs>
   );
 };

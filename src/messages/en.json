@@ -366,6 +366,7 @@
   },
   "private": {
     "bravo-vk": {
+      "employeeDetails": "Employee {id}",
       "alphabet": "By surname",
       "all": "All",
       "unavailable": "Could not load Bravo VK data. Please try again.",

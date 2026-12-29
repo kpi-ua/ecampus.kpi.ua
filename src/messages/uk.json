@@ -366,6 +366,7 @@
   },
   "private": {
     "bravo-vk": {
+      "employeeDetails": "Працівник {id}",
       "alphabet": "За абеткою",
       "all": "Усі",
       "unavailable": "Не вдалося завантажити дані Браво ВК. Спробуйте ще раз.",
