@@ -8,20 +8,27 @@ import { TableBody, TableRow, TableCell, TableEmptyRow } from '@/components/ui/t
 import { Link } from '@/i18n/routing';
 import { EMPTY_VALUE } from '@/lib/constants/common';
 import { parseAsId } from '@/lib/search-params';
+import type { BravoDivisionGroups } from '@/types/models/bravo-vk';
 
 import { divisionStatuses, divisionTypes, getDivisionPath } from '../../constants';
 
 interface Filters {
   statusFilter: (typeof divisionStatuses)[number] | null;
-  typeFilter: (typeof divisionTypes)[number]['value'] | null;
+  typeFilter: (typeof divisionTypes)[number] | null;
 }
-const FilterContext = createContext<Filters>({ statusFilter: null, typeFilter: null });
-export const DivisionFilters = ({ children }: { children: ReactNode }) => {
+interface FilterProps {
+  children: ReactNode;
+  groups?: BravoDivisionGroups;
+}
+const FilterContext = createContext<{ statusFilter: Filters['statusFilter']; typeIds?: number[] }>({
+  statusFilter: null,
+});
+export const DivisionFilters = ({ children, groups }: FilterProps) => {
   const t = useTranslations('private.bravo-vk');
   const [statusFilter, setStatusFilter] = useState<Filters['statusFilter']>(null);
   const [typeFilter, setTypeFilter] = useState<Filters['typeFilter']>(null);
   return (
-    <FilterContext value={{ statusFilter, typeFilter }}>
+    <FilterContext value={{ statusFilter, typeIds: typeFilter ? groups?.[typeFilter] : undefined }}>
       <div className="grid gap-4 lg:grid-cols-2">
         <FilterSelect
           label={t('divisionFilters.status')}
@@ -30,13 +37,15 @@ export const DivisionFilters = ({ children }: { children: ReactNode }) => {
           options={divisionStatuses.map((value) => ({ value, label: t(`divisionFilters.${value}`) }))}
           onChange={setStatusFilter}
         />
-        <FilterSelect
-          label={t('divisionFilters.type')}
-          allLabel={t('divisionFilters.all')}
-          value={typeFilter}
-          options={divisionTypes.map(({ value }) => ({ value, label: t(`divisionFilters.${value}`) }))}
-          onChange={setTypeFilter}
-        />
+        {groups && (
+          <FilterSelect
+            label={t('divisionFilters.type')}
+            allLabel={t('divisionFilters.all')}
+            value={typeFilter}
+            options={divisionTypes.map((value) => ({ value, label: t(`divisionFilters.${value}`) }))}
+            onChange={setTypeFilter}
+          />
+        )}
       </div>
       {children}
     </FilterContext>
@@ -49,8 +58,7 @@ interface Props {
 const statusOf = (row: Record<string, string>) => (row.divisionDateEnd?.trim() ? 'closed' : 'active');
 export const DivisionRows = ({ rows }: Props) => {
   const t = useTranslations('private.bravo-vk');
-  const { statusFilter, typeFilter } = useContext(FilterContext);
-  const typeIds: readonly number[] | undefined = divisionTypes.find(({ value }) => value === typeFilter)?.ids;
+  const { statusFilter, typeIds } = useContext(FilterContext);
   const filtered = rows.filter(
     (row) =>
       (!statusFilter || statusOf(row) === statusFilter) && (!typeIds || typeIds.includes(Number(row.divisionTypeId))),

@@ -11,7 +11,14 @@ export interface BravoVkEmployee {
   middleName: string;
 }
 
+export interface BravoDivisionGroups {
+  academic: number[];
+  faculties: number[];
+  departments: number[];
+}
+
 export interface BravoVkDictionary {
+  divisionGroups?: BravoDivisionGroups;
   columns: string[];
   rows: (string | number | boolean | null)[][];
 }

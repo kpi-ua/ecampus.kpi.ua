@@ -40,11 +40,5 @@ export const getDivisionPath = (id: number) => `${BRAVO_VK_PATH}/dictionaries/di
 export const getFacultyDepartmentsPath = (id: number) => `${BRAVO_VK_PATH}/personnel/divisions/faculties/${id}`;
 export const getDivisionStaffPath = (id: number) => `${BRAVO_VK_PATH}/personnel/divisions/${id}`;
 
-const faculties = [150357, 152689];
-const departments = [150358];
 export const divisionStatuses = ['active', 'closed'] as const;
-export const divisionTypes = [
-  { value: 'academic', ids: [150356, ...faculties, ...departments] },
-  { value: 'faculties', ids: faculties },
-  { value: 'departments', ids: departments },
-] as const;
+export const divisionTypes = ['academic', 'faculties', 'departments'] as const;

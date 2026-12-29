@@ -61,10 +61,15 @@ export const getBravoVkDictionary = async (key: BravoVkDictionaryKey, divisionId
     validateId(divisionId);
   }
   const path = key === 'divisions' && divisionId ? `divisions/${divisionId}` : `dictionaries/${key}`;
-  const { columns, rows } = await readBravoVk<BravoVkDictionary>(`/bravo-vk/${path}`);
-  return rows.map((row) =>
-    Object.fromEntries(columns.map((column, index) => [column, String(row[index] ?? '')] as const)),
-  );
+  return dictionaryRows(await readBravoVk<BravoVkDictionary>(`/bravo-vk/${path}`));
+};
+
+const dictionaryRows = ({ columns, rows }: BravoVkDictionary) =>
+  rows.map((row) => Object.fromEntries(columns.map((column, index) => [column, String(row[index] ?? '')] as const)));
+
+export const getBravoDivisions = async () => {
+  const data = await readBravoVk<BravoVkDictionary>('/bravo-vk/dictionaries/divisions');
+  return { rows: dictionaryRows(data), groups: data.divisionGroups };
 };
 
 function validateId(id: number) {
